@@ -294,7 +294,8 @@ The status also decides what the skills do with a use case:
 
 A status holds for the text it was set on. When a use case at `Reviewed`, `Implemented`, or later, or a requirement
 it links, is changed afterwards, `/spec-review` warns (`SPEC_CHANGED_AFTER_STATUS`, from the Git history) and `/next`
-names the spec review for a `Reviewed` use case and the coverage audit for a later one. No skill sets the status back:
+names the spec review for a `Reviewed` use case and the coverage audit for a later one. `/use-case-spec`, which made
+the change, suggests the status that fits it. No skill sets the status back:
 when the review or the audit finds gaps, you do; when the review says ready again, you commit `Reviewed` anew; and when
 the audit confirms the use case or the change was only wording, you accept that state with
 `spec_lint.py --update-baseline`.
@@ -336,7 +337,9 @@ cases do not count. Verified is derived from a status, not from a test run: the 
 `spec_lint.py --trace` shows the derived status next to the stored one, the lint warns with `REQ_STATUS_DRIFT` when they
 differ, and `/requirements` sets the stored value when it updates the catalog. It writes no status outside the six
 named here: a conflict between requirements is an open question in `docs/open_questions.md`, not a status. When a use case moves (see
-[Use case status](#use-case-status)), its requirements follow.
+[Use case status](#use-case-status)), its requirements follow the next time `/requirements` updates the catalog;
+until then `/spec-review` reports the difference as `REQ_STATUS_DRIFT`. There is no need to run `/requirements` after
+every status change: run it before a review, an acceptance, or a release.
 
 ### Open questions
 
