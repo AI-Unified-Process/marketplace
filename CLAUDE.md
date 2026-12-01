@@ -273,6 +273,8 @@ Why: [`docs/design/spec-review.md`](docs/design/spec-review.md).
   `Done`. The ADR row is advice and comes last.
 - Read-only: it never runs the next command, writes no file, and never changes the Git state. The Studio never runs it
   (`LEFT_OUT`).
+- A status that differs from the last commit is a `Note:` line, not a step and not a lint finding: committing is the
+  user's, and the commit is the reference of `SPEC_CHANGED_AFTER_STATUS`.
 - A review's verdict is not stored; the status is the memory. `Draft` → `/spec-review`, `Reviewed` → the product
   owner's approval (a step without a slash), a `Reviewed` use case changed since → `/spec-review` again (#66).
 - Combined stack plugins pass `--stack-plugin`; their commands replace the layer plugins' ones in the `CONSTRUCTION`
