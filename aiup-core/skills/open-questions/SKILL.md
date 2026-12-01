@@ -92,7 +92,7 @@ withdrawal. Dates are ISO dates (`2026-10-26`). A section ends at the next `## `
 together and the body between them, as above. Every field line ends with two spaces, a Markdown line break, as in the
 header of a use case; without them a Markdown viewer joins the field lines into one paragraph.
 
-A field line this table does not name belongs to someone else — a tool such as the Studio, or the team — and is
+A field line this table does not name belongs to someone else — another tool, or the team — and is
 kept as it is, in its place, whenever a skill changes the section. The lint ignores it.
 
 ### Elements

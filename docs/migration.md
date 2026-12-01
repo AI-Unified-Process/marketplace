@@ -169,6 +169,18 @@ the file before the first run after the update, and change any links to the old 
 git mv docs/open-questions.md docs/open_questions.md
 ```
 
+## Coming from aiup-core 3.22
+
+`aiup-core` 3.23.0 changed the messages of three findings of `validate_use_case.py`, which no longer name the tool that
+reads the use case: `SUBBULLET_FLATTENED`, `NUMBERING`, and `RULE_NUMBERING`. A baseline entry is a fingerprint of the
+code, the file, the element, and the message, so the entries of these three findings in
+`docs/.spec-lint-baseline.json` stop matching: the findings fail the build again, and the old entries are reported as
+`BASELINE_STALE`. A project with a baseline accepts them once more after the update and commits the file:
+
+```text
+python3 <path to spec_lint.py> --docs docs --update-baseline
+```
+
 ## What the layer plugins add
 
 - A REST API without a UI, or any other combination from the catalog, which a combined plugin could not express.
