@@ -141,8 +141,11 @@ is the only file the skill writes, and only with `html`.
   is what sends `/spec-review` and `/use-case-coverage` round in circles.
 - Do not close gaps yourself, and do not close one "quickly because it is only one line". A
   one-line fix from the auditor is still an unreviewed change to a verdict you have just issued.
-- The agent cannot run builds or tests. Before repeating any `Tested` suggestion, ask whether the
-  suite passes.
+- The agent cannot run builds or tests; you can. Before repeating a `Tested` suggestion, say whether
+  the suite passes: when this conversation holds a test run made after the last change to the code or
+  the tests, name its result; otherwise offer to run the test commands of the Commands table in
+  `docs/architecture/stack.md` and run them only if the user says yes. Ask the user only when neither
+  is possible. A red or unknown run keeps the suggestion at `Implemented`.
 - Pass the `### Suggested status` on as a suggestion, and name the line that would change. Do not
   edit the specification's `**Status:**` line as part of this report.
 - Open questions are not yours to close: offer `/open-questions answer OQ-XXX` for an `Open` one

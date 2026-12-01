@@ -56,3 +56,8 @@ specifications.)
   step says "if it is a system our system calls", and a name that is a primary actor elsewhere is skipped. A test case
   is offered for automation only when every use case it chains is implemented and the stack has an E2E layer. Release
   notes changed since the tag belong to the next version, so `/release-notes` is not offered again.
+- **An uncommitted status is a note, not a step.** The commit that sets a status is the reference
+  `SPEC_CHANGED_AFTER_STATUS` compares with; a status set but not committed has none yet, and a change made before the
+  commit goes unnoticed. The script names such use cases in a `Note:` line (a new file only when it is no longer
+  `Draft`). It is no step, because committing is the user's and no skill changes the Git state, and it is no lint
+  finding, because the lint's result must not depend on the working tree.

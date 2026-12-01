@@ -2595,6 +2595,31 @@ def done_at(docs, tag):
     return done
 
 
+def uncommitted_statuses(docs, specs):
+    """The ids of the use cases whose status differs from the last commit.
+
+    The commit that sets a status is the reference SPEC_CHANGED_AFTER_STATUS
+    compares with; a status set but not committed has none yet. A file the
+    last commit does not hold counts unless it is still Draft: a new draft
+    is ordinary work, not a status someone set."""
+    if git_output(docs, "rev-parse", "--git-dir") is None:
+        return []
+    has_head = git_output(docs, "rev-parse", "--verify", "-q", "HEAD")
+    found = []
+    for uid, spec in sorted(specs.items()):
+        now = status_of(spec.status, UC_STATUS)
+        rel = os.path.relpath(spec.path, docs).replace(os.sep, "/")
+        text = git_output(docs, "show", "HEAD:./" + rel) if has_head \
+            else None
+        if text is None:
+            if now and now != "Draft":
+                found.append(uid)
+        elif status_of(Spec(rel, text.splitlines()).status,
+                       UC_STATUS) != now:
+            found.append(uid)
+    return found
+
+
 # From harmless to worst: what /next offers /user-guide for comes last.
 GUIDE_STATES = ("unchanged", "edited", "no-spec", "unstamped", "spec-changed",
                 "edited+spec-changed")
@@ -2883,6 +2908,16 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
         state.setdefault("notes", []).append(
             "guide_anchor.py (user-guide skill) not found; the user guide "
             "is not checked")
+    # Not a step: committing is the user's, and no skill changes the Git
+    # state. A reminder, because the commit is the reference of
+    # SPEC_CHANGED_AFTER_STATUS.
+    uncommitted = uncommitted_statuses(docs, specs) if in_git else []
+    state["uncommitted_status"] = uncommitted
+    if uncommitted:
+        state.setdefault("notes", []).append(
+            "the status of " + ", ".join(uncommitted) + " is not committed "
+            "yet; commit it when you set a status, so that a later change "
+            "of the specification can be compared with it")
     return {"state": state, "next": candidates[:2], "pending": candidates}
 
 
@@ -4737,6 +4772,24 @@ endlegend
             git_fixture(root, "init", "-q")
             git_fixture(root, "add", "-A")
             git_fixture(root, "commit", "-q", "-m", "reviewed")
+            state = next_step(root, validator, bpmn, anchors)["state"]
+            if state["uncommitted_status"] or state.get("notes"):
+                failures.append("next: a committed status needs no reminder, "
+                                "got " + str(state))
+            with open(uc2, encoding="utf-8") as handle:
+                draft = handle.read()
+            with open(uc2, "w", encoding="utf-8") as handle:
+                handle.write(draft.replace("**Status:** Draft",
+                                           "**Status:** Reviewed", 1))
+            result = next_step(root, validator, bpmn, anchors)
+            notes = result["state"].get("notes", [])
+            if result["state"]["uncommitted_status"] != ["UC-002"] \
+                    or not any("UC-002 is not committed" in n for n in notes) \
+                    or "Note: the status of UC-002" not in render_next(result):
+                failures.append("next: an uncommitted status should be "
+                                "named in a note, got " + str(result["state"]))
+            with open(uc2, "w", encoding="utf-8") as handle:
+                handle.write(draft)
             with open(uc1, "a", encoding="utf-8") as handle:
                 handle.write("\n- A new rule.\n")
             stale = [f for f in lint(root, validator, bpmn)
