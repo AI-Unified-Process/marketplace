@@ -90,10 +90,11 @@ second one is precise.
 Java projects only. A project coming from `aiup-nestjs-nextjs` has no annotation: its tests carry the id in
 `describe('UC-XXX: …')`, which stays. Skip to the next section.
 
-The combined plugins created the annotation in `src/main/java/<root package>/usecase/UseCase.java`. The layer test
-skills search the **test** sources of the module under test for `@interface UseCase`, reuse it when it is there, and
-otherwise create it in `src/test/java/<root package>/usecase/UseCase.java`. An annotation left in `src/main/java`
-means a second copy in `src/test/java` on the next test run, with the same short name.
+The combined plugins created the annotation in `src/main/java/<root package>/usecase/UseCase.java`
+(`aiup-vaadin-jooq` before 2.25.7, `aiup-angular-jpa` before 0.12.7). The layer test skills search the **test** sources
+of the module under test for `@interface UseCase`, reuse it when it is there, and otherwise create it in
+`src/test/java/<root package>/usecase/UseCase.java`. An annotation left in `src/main/java` means a second copy in
+`src/test/java` on the next test run, with the same short name.
 
 Move the file before the first `/use-case-test`:
 
@@ -166,6 +167,18 @@ the file before the first run after the update, and change any links to the old 
 
 ```text
 git mv docs/open-questions.md docs/open_questions.md
+```
+
+## Coming from aiup-core 3.22
+
+`aiup-core` 3.23.0 changed the messages of three findings of `validate_use_case.py`, which no longer name the tool that
+reads the use case: `SUBBULLET_FLATTENED`, `NUMBERING`, and `RULE_NUMBERING`. A baseline entry is a fingerprint of the
+code, the file, the element, and the message, so the entries of these three findings in
+`docs/.spec-lint-baseline.json` stop matching: the findings fail the build again, and the old entries are reported as
+`BASELINE_STALE`. A project with a baseline accepts them once more after the update and commits the file:
+
+```text
+python3 <path to spec_lint.py> --docs docs --update-baseline
 ```
 
 ## What the layer plugins add
