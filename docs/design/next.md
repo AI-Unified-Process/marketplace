@@ -16,7 +16,7 @@ specifications.)
   requirements, the diagram, use case and test case statuses, open questions, ADRs, and the lint findings after the
   baseline. `--next` reuses it and adds only three readers: the Layers and `## External systems` tables of
   `docs/architecture/stack.md`, the anchors of `docs/user_guide/` (with `guide_anchor.py` of `/user-guide`, imported
-  by glob like the other sibling scripts), and the latest Git tag with the use cases at that tag. The skill is thin,
+  from a fixed path like the other sibling scripts), and the latest Git tag with the use cases at that tag. The skill is thin,
   like `/spec-review`: it picks the construction commands, runs the script, and presents the result.
 - **The script orders, not the agent.** The same state gives the same next step on every run. An agent that ranks
   the steps itself would give a different answer to the same question, and a guide that is not reliable is not

@@ -14,8 +14,10 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
   activity mapping, a use case's actors against the diagram's links, copied rule text, weak words, glossary Avoid
   synonyms) plus a baseline file (`docs/.spec-lint-baseline.json`) for brownfield projects.
   It does **not** copy the per-file checks or the BPMN parser: it imports `validate_use_case.py` and
-  `bpmn_paths.py` at runtime from the sibling skill folders by glob (`*use-case-spec/`, `*test-case/`, host prefixes
-  allowed) and reports an INFO finding when one is missing. Keep one copy of each script.
+  `bpmn_paths.py` at runtime from one fixed path each in the sibling skill folders (`use-case-spec/`, `test-case/`,
+  with the host prefix of its own folder, such as `tessl__`). It never searches with a glob and executes what
+  matches: Snyk rated that an unexpected code-loading surface (E004, critical). A sibling that fails to import is
+  reported on stderr, not swallowed. It reports an INFO finding when one is missing. Keep one copy of each script.
   `--trace` prints the traceability matrix (requirement → use case → business rules → test cases, test case →
   process → use cases) and a requirement coverage summary (linked → in a test case → Verified, with the gaps by
   id) from the same parsed documents instead of findings; `--report` prints all of it plus the findings as one

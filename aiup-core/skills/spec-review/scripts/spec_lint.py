@@ -67,9 +67,9 @@ that the overview's packages, the module folders, and the place of every
 specification agree.
 
 The per-file structure checks and the BPMN activity parsing are not copied
-here: the linter imports validate_use_case.py and bpmn_paths.py from the
-sibling use-case-spec and test-case skill folders (a host may prefix the
-folder names, e.g. tessl__use-case-spec). When a sibling is not installed,
+here: the linter imports validate_use_case.py and bpmn_paths.py from fixed
+paths in the sibling use-case-spec and test-case skill folders, with this
+folder's host prefix (e.g. tessl__use-case-spec next to tessl__spec-review). When a sibling is not installed,
 its checks are skipped and an INFO finding says so.
 
 With Git history, a use case at Reviewed, or at Implemented or later, is
@@ -351,21 +351,37 @@ class Finding:
 # Sibling skill scripts
 # ---------------------------------------------------------------------------
 
-def load_sibling(pattern, module_name):
-    """Import a script of a sibling skill folder, or return None."""
+OWN_SKILL = "spec-review"
+
+
+def load_sibling(skill, script, module_name):
+    """Import one script of a sibling skill folder, or return None.
+
+    The path is fixed, never searched for: <skills folder>/<prefix><skill>/
+    scripts/<script>, where <prefix> is the host prefix of this skill's own
+    folder (tessl__ for tessl__spec-review, empty otherwise). Nothing else is
+    loaded. A sibling that is installed but fails to import is reported on
+    stderr and treated as missing, so a broken sibling cannot break the
+    linter without a trace.
+    """
     skill_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    skills_root = os.path.dirname(skill_dir)
+    own = os.path.basename(skill_dir)
+    prefix = own[:-len(OWN_SKILL)] if own.endswith(OWN_SKILL) else ""
+    path = os.path.join(os.path.dirname(skill_dir), prefix + skill, "scripts",
+                        script)
+    if not os.path.isfile(path):
+        return None
     # never leave __pycache__ folders in another skill's installed folder
     sys.dont_write_bytecode = True
-    for path in sorted(glob.glob(os.path.join(skills_root, pattern))):
-        spec = importlib.util.spec_from_file_location(module_name, path)
-        module = importlib.util.module_from_spec(spec)
-        try:
-            spec.loader.exec_module(module)
-        except Exception:  # a broken sibling must not break the linter
-            continue
-        return module
-    return None
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception as error:  # noqa: BLE001 - reported, then skipped
+        print(own + ": cannot import " + path + ": " + str(error),
+              file=sys.stderr)
+        return None
+    return module
 
 
 # ---------------------------------------------------------------------------
@@ -4121,9 +4137,9 @@ def self_test_tolerance(failures, validator, bpmn, anchors):
 
 def self_test():
     failures = []
-    validator = load_sibling("*use-case-spec/scripts/validate_use_case.py",
+    validator = load_sibling("use-case-spec", "validate_use_case.py",
                              "validate_use_case")
-    bpmn = load_sibling("*test-case/scripts/bpmn_paths.py", "bpmn_paths")
+    bpmn = load_sibling("test-case", "bpmn_paths.py", "bpmn_paths")
     if validator is None or bpmn is None:
         failures.append("sibling scripts validate_use_case.py and "
                         "bpmn_paths.py must be found in the repository")
@@ -4608,7 +4624,7 @@ endlegend
                             % (sorted(ADRS_BROKEN_EXPECTED - found),
                                sorted(found - ADRS_BROKEN_EXPECTED)))
 
-    anchors = load_sibling("*user-guide/scripts/guide_anchor.py",
+    anchors = load_sibling("user-guide", "guide_anchor.py",
                            "guide_anchor")
     if anchors is None:
         failures.append("next: guide_anchor.py must be found in the "
@@ -5144,7 +5160,7 @@ def main(argv):
             print(render_trace(matrix))
         return 0
 
-    bpmn = load_sibling("*test-case/scripts/bpmn_paths.py", "bpmn_paths")
+    bpmn = load_sibling("test-case", "bpmn_paths.py", "bpmn_paths")
     if args.impact:
         try:
             result = impact(args.docs, bpmn, args.impact)
@@ -5157,11 +5173,11 @@ def main(argv):
             print(render_impact(result))
         return 0
 
-    validator = load_sibling("*use-case-spec/scripts/validate_use_case.py",
+    validator = load_sibling("use-case-spec", "validate_use_case.py",
                              "validate_use_case")
     baseline = args.baseline or os.path.join(args.docs, BASELINE_NAME)
     if args.next:
-        anchors = load_sibling("*user-guide/scripts/guide_anchor.py",
+        anchors = load_sibling("user-guide", "guide_anchor.py",
                                "guide_anchor")
         result = next_step(args.docs, validator, bpmn, anchors,
                            args.stack_plugin,

@@ -35,7 +35,7 @@ and `/test-case BP-XXX` cites it in the `**Process:**` line.
 - **The agent never writes diagram coordinates.** `skills/business-process/scripts/bpmn_layout.py` (standard library
   only) adds DI for elements without a shape and keeps every existing shape byte for byte, so a layout tidied in a
   modeler survives reruns; it rewrites only the `BPMNDiagram` block. It imports `parse_xml` from `bpmn_paths.py` in
-  the sibling test-case skill folder by glob, like `spec_lint.py` — keep one copy of the parser.
+  the sibling test-case skill folder at one fixed path, like `spec_lint.py` — keep one copy of the parser.
 - **An open outcome is reported, never recorded.** Drawing an end event or a gateway can force a choice the
   requirements leave open. The skill models the closest reading, reports it with the element that leaves it open, and
   hands off to its owner (`/requirements`, `/use-case-spec`, or `/open-questions`); it reads `docs/open_questions.md`
