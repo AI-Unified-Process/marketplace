@@ -282,13 +282,13 @@ in the section "Entity model" of `references/modules.md`.
 
 First run the use case spec validator bundled with the `/use-case-spec` skill
 over every spec file you wrote and fix everything it reports (the script is
-bundled with that skill — locate it with a glob for
-`**/*use-case-spec/scripts/validate_use_case.py`; the skill folder may carry a host prefix such
-as `tessl__use-case-spec`, and the path never resolves relative to this skill's folder). Given the folder, it
+bundled with that skill, at a fixed path, never searched for: `scripts/validate_use_case.py` in the
+`use-case-spec` skill folder next to the folder of this skill, with the same host prefix
+(`tessl__use-case-spec` next to `tessl__reverse-engineer`); run that file and no other). Given the folder, it
 checks every use case file in it and in the module folders:
 
 ```bash
-python3 <path found by the glob>/validate_use_case.py --strict docs/use_cases
+python3 <skills folder>/<prefix>use-case-spec/scripts/validate_use_case.py --strict docs/use_cases
 ```
 
 Then check the three documents agree:

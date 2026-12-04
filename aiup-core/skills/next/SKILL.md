@@ -50,9 +50,9 @@ it never reads commit messages or authors.
 
 ## Workflow
 
-1. **Locate the script.** It is `spec_lint.py`, bundled with the `/spec-review` skill. Locate it with a glob for
-   `**/*spec-review/scripts/spec_lint.py`; the skill folder may carry a host prefix such as `tessl__spec-review`, and
-   the path never resolves relative to this skill's folder. It finds the scripts of `/use-case-spec`, `/test-case`, and
+1. **Locate the script.** It is `spec_lint.py`, bundled with the `/spec-review` skill. Its path is fixed, never searched
+   for: `scripts/spec_lint.py` in the `spec-review` skill folder next to the folder of this skill, with the same host
+   prefix (`tessl__spec-review` next to `tessl__next`). Run that file and no other. It finds the scripts of `/use-case-spec`, `/test-case`, and
    `/user-guide` next to it on its own.
 2. **Pick the construction commands.** A project uses either layer plugins, recorded in `docs/architecture/stack.md`,
    or one combined stack plugin. When a combined stack plugin is installed (you can run its `/implement`), pass its
@@ -71,8 +71,8 @@ it never reads commit messages or authors.
 3. **Run it** from the project root:
 
    ```bash
-   python3 <path found by the glob>/spec_lint.py --docs docs --next
-   python3 <path found by the glob>/spec_lint.py --docs docs --next --format json   # for `all`
+   python3 <skills folder>/<prefix>spec-review/scripts/spec_lint.py --docs docs --next
+   python3 <skills folder>/<prefix>spec-review/scripts/spec_lint.py --docs docs --next --format json   # for `all`
    ```
 
    It writes nothing and always exits 0. It applies the lint baseline `docs/.spec-lint-baseline.json` when there is

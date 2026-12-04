@@ -108,6 +108,11 @@ while IFS= read -r f; do
   error "$f: Tessl does not publish this file type; wrap it in Markdown as $f.md with one fenced code block"
 done < <(find aiup-*/skills -type f ! -name '*.md' ! -name '*.py' ! -path '*/__pycache__/*' ! -name .DS_Store | sort)
 
+# A script of another skill is run from its fixed sibling path, never from whatever a glob matches (Snyk E004).
+while IFS= read -r hit; do
+  error "$hit: name the script of another skill by its fixed sibling path, never by a glob"
+done < <(grep -rnE 'glob for `[^`]*scripts/[^`]*\.py`' aiup-*/skills aiup-*/agents --include='*.md' | sort)
+
 if [ "$fail" -ne 0 ]; then
   echo "$fail skill link problem(s) found." >&2
   exit 1

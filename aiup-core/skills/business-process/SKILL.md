@@ -250,9 +250,10 @@ When the process already exists (`BP-XXX` given, or the proposed list names an e
    event per outcome. Check every step against an existing use case; stop at [Missing use cases](#missing-use-cases).
    Check every end event and gateway for [open outcomes](#open-outcomes).
 4. Write or update the semantic model from the template, then run `scripts/bpmn_layout.py` on the file.
-5. Validate with the path enumerator of the test-case skill — locate it with a glob for
-   `**/*test-case/scripts/bpmn_paths.py`; the skill folder may carry a host prefix such as `tessl__test-case`:
-   `python3 <that path> docs/processes/BP-XXX-<name>.bpmn`. It must report the process with its `bpId`, no
+5. Validate with the path enumerator of the test-case skill — it lies at a fixed path, never
+   searched for: `scripts/bpmn_paths.py` in the `test-case` skill folder next to the folder of this skill, with the
+   same host prefix (`tessl__test-case` next to `tessl__business-process`). Run that file and no other:
+   `python3 <skills folder>/<prefix>test-case/scripts/bpmn_paths.py docs/processes/BP-XXX-<name>.bpmn`. It must report the process with its `bpId`, no
    warnings, every activity with a `ucId` that is a use case of the diagram, and one path per expected journey. Fix
    and rerun until it does.
 6. Run the Completeness Checklist below; fix anything that fails.

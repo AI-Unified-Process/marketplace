@@ -226,6 +226,10 @@ or `../../rules/mcp-servers.md` resolves to nothing. Rules, enforced by `scripts
   never linked with `../`: "locate it with a glob for `**/*use-case-spec/references/use-case.md`; the skill folder may
   carry a host prefix such as `tessl__use-case-spec`". Keep one copy of such files; do not duplicate them into every
   skill that needs them.
+- A script of another skill that a skill runs is never located by a glob (Snyk E004: the agent would run whatever
+  matches). Name its fixed path: the sibling skill folder next to the skill's own folder, with the same host prefix
+  (`tessl__spec-review/scripts/spec_lint.py` next to `tessl__open-questions`), as `load_sibling` of `spec_lint.py`
+  does. Run that file and no other.
 - Skills hand off to other skills by slash command (`/coverage-check`), not by a link to the other `SKILL.md`.
 - A skill folder holds only `.md` and `.py` files. Tessl publishes nothing else and drops the rest silently, so a
   `references/process.bpmn` or `references/Example.java` exists in the repository but not in the installed skill

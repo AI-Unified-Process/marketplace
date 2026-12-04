@@ -115,19 +115,20 @@ scope, priority, budget, a deadline — belongs in the team's issue tracker, not
 ### Checking the File
 
 Whoever appends or changes a section — this skill or any other — checks the file right after writing, with the lint
-of `/spec-review`: locate `spec_lint.py` with a glob for `**/*spec-review/scripts/spec_lint.py` (the folder may carry
-a host prefix such as `tessl__spec-review`) and run
+of `/spec-review`. Its path is fixed, never searched for: `spec_lint.py` lies in `scripts/` of the `spec-review` skill
+folder next to the folder of this skill, with the same host prefix — `<skills folder>/spec-review/scripts/spec_lint.py`,
+or `<skills folder>/tessl__spec-review/scripts/spec_lint.py` next to `tessl__open-questions`. Run that file and no other:
 
 ```bash
-python3 <that path> --docs docs --questions
+python3 <skills folder>/<prefix>spec-review/scripts/spec_lint.py --docs docs --questions
 ```
 
 It reports only the findings in `docs/open_questions.md`: a missing field, an element of no known form or naming more
 than one element, a duplicate id, an element that points to nothing. It leaves out `OQ_UNRESOLVED` (an `Answered`
 question whose answer is not in the specification yet): only the skill that changes the specification fixes that one,
 and the full lint of `/spec-review` still reports it. Fix every finding on a section you wrote and run
-it again until none is left; a finding on a section someone else wrote goes into your report, unchanged. When the
-script cannot be found, check each section you wrote against the field table and "Elements" above by hand.
+it again until none is left; a finding on a section someone else wrote goes into your report, unchanged. When no
+file is at that path, check each section you wrote against the field table and "Elements" above by hand.
 
 ### Statuses
 

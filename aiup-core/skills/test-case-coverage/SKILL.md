@@ -69,8 +69,10 @@ in one line before delegating (`Auditing TC-001, mode both.`).
 
 5. Present the returned report unchanged, and on a rerun add the comparison — the sections of `/use-case-coverage`
    named in [Instructions](#instructions).
-6. With `html`, write the report as `docs/coverage/TC-XXX.html` with the script of `/use-case-coverage`: locate it
-   with a glob for `**/*use-case-coverage/scripts/coverage_report.py` and follow its section "HTML Report".
+6. With `html`, write the report as `docs/coverage/TC-XXX.html` with the script of `/use-case-coverage`: it lies at a
+   fixed path, never searched for: `scripts/coverage_report.py` in the `use-case-coverage` skill folder next to the
+   folder of this skill, with the same host prefix (`tessl__use-case-coverage` next to `tessl__test-case-coverage`).
+   Run that file and no other, and follow its section "HTML Report".
 7. Offer the gap-closing commands — see [After the Report](#after-the-report). Then stop.
 
 With no id: if the conversation has just been working on a specific `TC-*`, propose that one and ask. Otherwise list
