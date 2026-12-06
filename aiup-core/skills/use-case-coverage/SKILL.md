@@ -8,12 +8,13 @@ description: >
   tests have drifted away from the specification. Use when the user asks to
   "check coverage", "run a coverage check", "is UC-001 fully implemented", "is
   UC-001 completely tested", "audit the use case", "show me the coverage
-  matrix", "do a traceability check", "what is still missing for UC-001", or
+  matrix", "what is still missing for UC-001", or
   "can I set the status to Tested". This is specification coverage, not line
   coverage. It reports only, with `html` also as docs/coverage/UC-XXX.html.
+  Units after the id (UC-003 BR-002) scope it to a changed spec.
   For projects that record layer plugins in docs/architecture/stack.md; the deprecated aiup-vaadin-jooq and
-  aiup-angular-jpa have /coverage-check. When the user wants the gaps closed rather than listed,
-  use /use-case-implement or /use-case-test instead. A TC-XXX journey is
+  aiup-angular-jpa have /coverage-check. To close the gaps instead,
+  use /use-case-implement or /use-case-test. A TC-XXX journey is
   /test-case-coverage.
 ---
 
@@ -52,6 +53,7 @@ Everything is parsed out of `$ARGUMENTS`; the tokens may appear in any order.
 | `both`, or no mode token at all                            | mode `both` (the default)                                                  |
 | `wip`, `--wip`, `work in progress`, `in progress`, `draft` | pass the work-in-progress qualifier through                                |
 | `html`, `--html`                                           | also write the report as HTML — see [HTML Report](#html-report)            |
+| `Step 3`, `A1`, `BR-002`, `Pre-1`, `Post-S-1`, `Post-F-1`, `NFR-004`, `C-001` | a scoped audit of those units of one use case — see [Scoped Audit](#scoped-audit) |
 | two or more ids                                            | a bounded sweep of exactly those ids                                       |
 | nothing                                                    | see [Sweeps](#sweeps)                                                      |
 
@@ -67,8 +69,8 @@ Three parsing rules carry weight:
 
 ## Workflow
 
-1. Parse `$ARGUMENTS` into the id or ids, the mode, the work-in-progress flag, and the `html` flag. With no id, go
-   to [Sweeps](#sweeps).
+1. Parse `$ARGUMENTS` into the id or ids, the mode, the work-in-progress flag, the units, and the `html` flag. With no
+   id, go to [Sweeps](#sweeps).
 2. Confirm the specification exists: `docs/use_cases/**/UC-XXX-*.md`.
    Stop and ask if it does not.
 3. State the resolved arguments in one line.
@@ -81,13 +83,14 @@ Three parsing rules carry weight:
 ## Delegation
 
 Hand the audit to the read-only `uc-coverage-layered` sub-agent of `aiup-core` (it may appear as
-`aiup-core:uc-coverage-layered`). Pass exactly the id, the mode, and — when it applies —
-`work in progress`, and nothing else:
+`aiup-core:uc-coverage-layered`). Pass exactly the id, the mode, and — when they apply —
+`work in progress` and the units, and nothing else:
 
 ```text
 UC-001 both
 UC-001 tests
 UC-001 implementation work in progress
+UC-003 both units: BR-002, NFR-004
 ```
 
 Do not add a summary of the specification, a list of the files you believe implement it, or what
@@ -98,6 +101,25 @@ Present the report as it came back — the heading, the score line, the full mat
 `### Drift`, `### Open questions`, and `### Suggested status`. Do not summarize it into prose, do
 not drop the covered rows to save space, and do not change a verdict. The matrix is the
 deliverable; if you disagree with a verdict, say so underneath it and leave the row alone.
+
+## Scoped Audit
+
+A full audit re-checks every unit of the use case. When a use case at `Implemented` or later changed after its status
+was set, `/spec-review` (`SPEC_CHANGED_AFTER_STATUS`) and `/next` name the units the change reaches, and the user may
+pass them: `/use-case-coverage UC-003 BR-002 NFR-004`.
+
+- Units are the unit ids of the audit: `Step n`, `A<n>`, `BR-XXX`, `Pre-n`, `Post-S-n`, `Post-F-n`, an `NFR-XXX` or
+  `C-XXX` the use case links. Accept `step 3` as `Step 3`. A functional requirement is no unit: the steps realize
+  it, so an `FR-XXX` token means the full audit; say so in the line of resolved arguments.
+- Only with exactly one id. With two or more ids and units, ask which id the units belong to.
+- State them in the line of resolved arguments (`Auditing UC-003, mode both, units BR-002, NFR-004.`) and pass them
+  as `units: …`. The agent still finds its own evidence; the units narrow what it audits, not where it looks.
+- The report is partial: its matrix has the named units only, and it suggests no status. When every unit is
+  `Covered` or `n/a`, the status holds for this change: the user accepts the state with
+  `spec_lint.py --update-baseline` (the `/spec-review` skill's script), which clears the finding until the next
+  change. Offer the command; do not run it. A gap sets the status back, as after a full audit.
+- When the user is unsure what the change reaches, or the agent reports that it reaches more than the named units,
+  offer the full audit.
 
 ## HTML Report
 
@@ -147,14 +169,15 @@ is the only file the skill writes, and only with `html`.
   `docs/architecture/stack.md` and run them only if the user says yes. Ask the user only when neither
   is possible. A red or unknown run keeps the suggestion at `Implemented`.
 - Pass the `### Suggested status` on as a suggestion, and name the line that would change. Do not
-  edit the specification's `**Status:**` line as part of this report.
+  edit the specification's `**Status:**` line as part of this report. After a scoped audit, see
+  [Scoped Audit](#scoped-audit).
 - Open questions are not yours to close: offer `/open-questions answer OQ-XXX` for an `Open` one
   and the skill that resolves an `Answered` one, and never record a gap of the report as a question.
 
 ## Repeated Runs
 
 The agent starts from scratch every time and does not know its previous verdicts; you do. When
-this conversation already holds a report for the same id and mode, add one section under the
+this conversation already holds a report for the same id, mode, and units, add one section under the
 report — the matrix itself stays exactly as the agent returned it:
 
 ```markdown

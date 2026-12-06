@@ -179,11 +179,13 @@ user asks to fix it; polishing the wording of a ready use case is not a reason f
 - a use case at `Reviewed` that changed after its status was set (`SPEC_CHANGED_AFTER_STATUS`) → this review is the
   fresh one: when it says ready, the user commits the `Reviewed` status anew, which clears the finding; otherwise the
   user sets the use case back to `Draft`
-- a use case at `Implemented` or later that changed after its status was set (`SPEC_CHANGED_AFTER_STATUS`) → `/use-case-coverage UC-XXX` (with
-  the deprecated aiup-vaadin-jooq or aiup-angular-jpa `/coverage-check UC-XXX`). When the audit finds gaps, the user sets the status back
-  and the work runs again; a status set anew and committed clears the finding. When the audit confirms the use case,
-  or the change was only wording, the user accepts this state with `--update-baseline`; the next change is reported
-  again
+- a use case at `Implemented` or later that changed after its status was set (`SPEC_CHANGED_AFTER_STATUS`) → the
+  finding names what changed. A person judges it first: a change of wording only is accepted with `--update-baseline`,
+  without an audit. Otherwise `/use-case-coverage UC-XXX` with the units the finding names (`/use-case-coverage UC-003
+  BR-002 NFR-004`), or without units when it reaches the whole use case (with the deprecated aiup-vaadin-jooq or
+  aiup-angular-jpa always `/coverage-check UC-XXX`). When the audit finds gaps, the user sets the status back and the
+  work runs again; a status set anew and committed clears the finding. When the audit confirms the use case, the user
+  accepts this state with `--update-baseline`; the next change is reported again
 - an ADR without an NFR or constraint (`ADR_UNLINKED`) → `/architecture-decision ADR-XXX link NFR-YYY`; when the
   quality or constraint it serves is not in the requirements yet, `/requirements` first
 - an ADR linking a rejected or deferred requirement, or out of step with the ADR that supersedes it (`ADR_STALE`) →

@@ -40,6 +40,13 @@ specifications.)
   its status was committed (`SPEC_CHANGED_AFTER_STATUS`) is reviewed again. A receipt that stores the verdict outside
   `docs/` was proposed and declined: it would make `/spec-review` write state, and the semantic verdict it stored is
   not deterministic. Open findings stay with `/spec-review`'s own hand-off to the skill that owns the fix.
+- **Changed use cases are one step, a person first (#83).** A use case at `Implemented` or later that changed after
+  its status was set used to be one full coverage audit after the other, also for one word. The step now lists every
+  changed use case with what changed and the audit narrowed to the units the change reaches
+  (`/use-case-coverage UC-003 BR-002 NFR-004`), so the user sees the whole set at once. A person judges each change
+  first: wording only is accepted with `--update-baseline`, without an audit. When no change needs an audit, the step
+  is `Acceptance of the changes to UC-XXX`, a person's decision. The audits of the combined plugins take no units, so
+  they keep the full audit.
 - **What the baseline accepts is no next step.** An uncovered functional requirement, a missing specification, or a
   lint error that the team accepted into `docs/.spec-lint-baseline.json` does not come back as a step.
 - **Read-only.** Like `/spec-review` and the coverage audits, `/next` never runs the next command and writes no file.

@@ -72,6 +72,21 @@ this state and not every later one. Test results stay out: reading them would ti
 stack's report format (see #43). The check also covers `Reviewed`: that status stands for a review that said ready,
 and a review says nothing about text written after it either, so `/next` asks for the review again (#66).
 
+The check names what changed, element by element, keyed like the units of the coverage audit (`Step 3`, `A2 new`,
+`BR-001`, `Pre-1`, `requirement link +NFR-004`, `NFR-004 in the catalog`), and at `Implemented` or later the units
+an audit of the change has to cover (#83). Saying only that something changed sent every edit, one word or one new
+link, through a full audit of the whole use case, a large share of a usage window for a change a person can judge in
+seconds. So a person judges first, and accepts a change of wording only with `--update-baseline`, without an audit;
+the script cannot tell "must" from "must not", and it does not try. Otherwise the audit runs on the units the change
+reaches. A changed step brings the alternative flows whose trigger names it. The whole use case is reached when a
+step is added or removed (the steps after it are renumbered), when a pre- or postcondition is removed (the ones after
+it move up), when a field outside the units changes (Goal, Trigger, an actor, Layers, a mockup), and when a
+functional requirement is linked or rewritten, because the steps realize it and no unit stands for it. A new NFR or
+constraint link is a real change, not wording: since #84 a use case links only one whose limit its tests can check,
+so it reaches the audit of that requirement. A removed link reaches nothing. Naming the change changes the message,
+and with it the baseline fingerprint of this code: an accepted state from before is reported once more and accepted
+again.
+
 The review's verdict is not stored. The semantic part is advisory and not deterministic, and a receipt of it would be
 a second record of the state next to the status, outside the specification and outside Git's history of it. The
 author records a ready verdict by setting `Draft` to `Reviewed`; that keeps `/spec-review` read-only, and the status
