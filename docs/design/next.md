@@ -26,7 +26,9 @@ specifications.)
   later step reads them. An uncovered requirement counts only once every use case of the diagram has a specification:
   before that, it is most likely a link of a specification not yet written, and the diagram, which needs no change,
   would be asked for again and again (#65). Inside Construction, blocking questions and lint errors come first,
-  because they stop the steps after them. Then the use cases, from `Implemented` down to a missing specification:
+  because they stop the steps after them. An answer that blocks nothing but is not yet in the specification comes
+  next: `/use-case-implement` records the reading the user chose as such a question, and the tests that follow take
+  the specification as their oracle, so its owner (`/use-case-spec UC-XXX`) writes it in first. Then the use cases, from `Implemented` down to a missing specification:
   work that has started is finished before new work begins, which keeps the work in progress small. Transition comes
   last. The ADR row is advice and comes after everything else, because the script cannot tell whether an NFR or
   constraint asks for a decision.

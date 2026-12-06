@@ -2919,10 +2919,20 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
 
     # Construction gates: blocking questions, then the lint.
     blocking = []
+    settled = []
     for question in read_open_questions(project):
         if oq_status(question) in OQ_ACTIVE and normalize(oq_value(
                 question, "Blocking")) in ("yes", "ja"):
             blocking.append(question)
+        elif oq_status(question) == "Answered":
+            settled.append(question)
+
+    def owner_of(question):
+        element = oq_value(question, "Element")
+        match = ELEMENT_UC.match(element)
+        return ("/use-case-spec " + match.group(1) if match
+                else "/entity-model" if ELEMENT_ENTITY.match(element)
+                else "/requirements")
     open_ones = [q for q in blocking if oq_status(q) == "Open"]
     if open_ones:
         q = open_ones[0]
@@ -2933,14 +2943,10 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
     answered = [q for q in blocking if oq_status(q) == "Answered"]
     if answered:
         q = answered[0]
-        element = oq_value(q, "Element")
-        match = ELEMENT_UC.match(element)
-        owner = ("/use-case-spec " + match.group(1) if match
-                 else "/entity-model" if ELEMENT_ENTITY.match(element)
-                 else "/requirements")
-        add("Construction", owner, [x["id"] for x in answered],
-            "blocking question " + q["id"] + " (" + element + ") is "
-            "answered, but the answer is not in the specification yet")
+        add("Construction", owner_of(q), [x["id"] for x in answered],
+            "blocking question " + q["id"] + " (" + oq_value(q, "Element")
+            + ") is answered, but the answer is not in the specification "
+            "yet")
     errors = [f for f in findings if f.severity == ERROR
               and f.code not in ("SPEC_MISSING", "OQ_BLOCKING")]
     if errors:
@@ -2948,6 +2954,17 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
             "the spec lint reports %d error(s), first %s at %s:%d"
             % (len(errors), errors[0].code, doc_path(project, errors[0].path),
                errors[0].line))
+    # A non-blocking answer, such as a reading /use-case-implement built:
+    # the code follows it, the specification not yet (OQ_UNRESOLVED), and
+    # the tests take the specification as their oracle. One step for the
+    # owner of the first such question, with all of that owner's questions.
+    if settled:
+        owner = owner_of(settled[0])
+        same = [x for x in settled if owner_of(x) == owner]
+        q = same[0]
+        add("Construction", owner, [x["id"] for x in same],
+            "question " + q["id"] + " (" + oq_value(q, "Element") + ") is "
+            "answered, but the answer is not in the specification yet")
 
     # Construction progress: the use case closest to Done first. Layer
     # plugins build nothing without the stack file.
@@ -4940,6 +4957,27 @@ endlegend
         if got[:1] != ["/use-case-spec UC-001"]:
             failures.append("next: answered blocking question should lead "
                             "to /use-case-spec UC-001, got " + str(got))
+        os.remove(os.path.join(root, "open_questions.md"))
+        write_fixture(root, {"open_questions.md": "# Open Questions\n\n"
+                             "## OQ-001: Which data does a guest need?\n\n"
+                             "**Element:** UC-002 step 2\n**Raised by:** "
+                             "/use-case-implement\n**Blocking:** No\n"
+                             "**Status:** Answered\n**Answer:** The name "
+                             "only\n\n## OQ-002: Which order?\n\n"
+                             "**Element:** UC-002 step 3\n**Raised by:** "
+                             "/use-case-implement\n**Blocking:** No\n"
+                             "**Status:** Answered\n**Answer:** By date\n"
+                             "\n## OQ-003: How long is a name?\n\n"
+                             "**Element:** UC-001 step 1\n**Raised by:** "
+                             "/use-case-spec\n**Blocking:** No\n"
+                             "**Status:** Open\n"})
+        result = next_step(root, validator, bpmn, anchors)
+        got = [(c["command"], c["ids"]) for c in result["pending"]]
+        if got[:1] != [("/use-case-spec UC-002", ["OQ-001", "OQ-002"])] \
+                or [c for c, _ in got[1:2]] != ["/use-case-test UC-001"]:
+            failures.append("next: answered non-blocking questions should "
+                            "lead to /use-case-spec UC-002 before the tests, "
+                            "got " + str(got))
         os.remove(os.path.join(root, "open_questions.md"))
 
         status(uc1, "Tested")

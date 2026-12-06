@@ -49,8 +49,8 @@ A link is not evidence, so the coverage does not treat it as such. An `Obsolete`
 not count. An NFR or constraint no use case links is listed as system-wide, outside the count: the lint calls that
 fine, so a coverage figure that counts it as a gap could never reach 100 %.
 
-The same holds the other way round. A system-wide quality (availability, a performance budget for all pages,
-transport encryption) linked on every `**Requirements:**` line does not become use-case coverage: no test of one use
+The same holds the other way round. A system-wide quality (availability, any performance requirement — a response
+time, a throughput, a number of concurrent users, even one that names a single screen —, transport encryption) linked on every `**Requirements:**` line does not become use-case coverage: no test of one use
 case can observe it, so every linking use case stays partial in `/use-case-coverage`, and the requirement turns
 `Verified` through use case statuses that never tested it. So `/use-case-spec` links only an NFR or constraint that sets a
 limit a test of the use case can check, and the semantic review reports a system-wide one that is linked anyway. What

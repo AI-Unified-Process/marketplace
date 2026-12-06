@@ -133,7 +133,7 @@ a validation rule, a term that neither the entity model nor the glossary defines
 2. Read the requirements the use case links on its `**Requirements:**` line — exactly those `FR-*`,
    `NFR-*`, and `C-*` rows of `docs/requirements.md`, not the whole catalog. The functional
    requirements explain the intent where a step is terse; every linked NFR and constraint is a limit
-   the implementation must honour (a maximum, a response time, a mandatory external system, an
+   the implementation must honour (a maximum, a mandatory external system, an
    accessibility level). When the line is missing or an id does not resolve, say so in your report
    and suggest `/spec-review UC-XXX` — do not guess which requirements apply
 3. Read the entity model from `docs/entity_model.md` (with a `## Modules` table, also the module files `docs/entity_model/*.md` it links)

@@ -130,6 +130,7 @@ first, so work that has started is finished before new work begins.
 | Construction | a blocking question is `Open`                                             | `/open-questions answer OQ-XXX`                     |
 | Construction | a blocking question is `Answered`, not yet in the specification           | `/use-case-spec`, `/requirements`, or `/entity-model`, whichever owns its element |
 | Construction | the spec lint reports errors                                              | `/spec-review`                                      |
+| Construction | a question that blocks nothing is `Answered` (a reading `/use-case-implement` built), not yet in the specification | the owner of its element, as above: `/use-case-spec UC-XXX` before the tests |
 | Construction | use cases at `Implemented` or later changed after their status was set (one step lists them all, each with what changed) | `/use-case-coverage UC-XXX <units>`, or the person's acceptance |
 | Construction | a use case is `Implemented`                                               | `/use-case-test UC-XXX`, then `/use-case-coverage UC-XXX` |
 | Construction | a test case is `Approved`, every use case it chains is implemented, and the stack has an E2E layer | `/test-case-implement TC-XXX` |
