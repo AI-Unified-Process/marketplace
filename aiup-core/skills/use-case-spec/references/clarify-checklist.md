@@ -20,7 +20,7 @@ specification when you update one — against the categories below and mark each
 | Failing steps            | For each step: can the input be invalid, a check fail, the actor decide differently, an external system refuse or not answer? |
 | Business rules           | Which limits, thresholds, deadlines, rounding, or state transitions apply — with concrete values?                              |
 | Data                     | Do the business objects and attributes the steps use exist in the entity model? Which are mandatory, which unique?            |
-| Quality and constraints  | Which `NFR-*` and `C-*` apply (response time, audit, privacy, permissions)?                                                    |
+| Quality and constraints  | Which `NFR-*` and `C-*` set a limit a test of this use case could check (response time, audit, privacy, permissions)? Not the system-wide ones (availability, hosting). |
 | Terminology              | Does the source use a word the glossary lists under Avoid, or two words for the same thing?                                    |
 
 ## What deserves a question

@@ -47,7 +47,16 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 A link is not evidence, so the coverage does not treat it as such. An `Obsolete` test case verifies nothing and does
 not count. An NFR or constraint no use case links is listed as system-wide, outside the count: the lint calls that
-fine, so a coverage figure that counts it as a gap could never reach 100 %. `UC_NO_REQUIREMENT` is the way back up,
+fine, so a coverage figure that counts it as a gap could never reach 100 %.
+
+The same holds the other way round. A system-wide quality (availability, a performance budget for all pages,
+transport encryption) linked on every `**Requirements:**` line does not become use-case coverage: no test of one use
+case can observe it, so every linking use case stays partial in `/use-case-coverage`, and the requirement turns
+`Verified` through use case statuses that never tested it. So `/use-case-spec` links only an NFR or constraint that sets a
+limit a test of the use case can check, and the semantic review reports a system-wide one that is linked anyway. What
+realizes a system-wide one is an architecture decision, so the coverage names the ADRs that link it, or `no ADR`: that
+is where such a requirement can be seen to be missing, without a lint rule, because whether it needs a decision is
+the team's call. `UC_NO_REQUIREMENT` is the way back up,
 a use case nothing justifies, and only INFO because `/reverse-engineer` writes such use cases.
 
 `SPEC_CHANGED_AFTER_STATUS` covers the other way evidence decays: `Verified` is derived from a status, and a status

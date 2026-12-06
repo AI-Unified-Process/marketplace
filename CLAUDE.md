@@ -277,7 +277,10 @@ Skills follow the AI Unified Process phases: Inception, Elaboration, Constructio
   `--output <file>`, the JSON result file the caller names (outside `docs/`).
 - Business rules stay numbered per use case; there is no syntax for entity references in use cases.
 - A link is no evidence: an `Obsolete` test case counts for nothing, and an NFR or constraint no use case links is
-  system-wide, outside the coverage count.
+  system-wide, outside the coverage count, listed with the ADRs that link it (`no ADR` when none does).
+- A use case links only an NFR or constraint that sets a limit its tests can check; a system-wide quality
+  (availability, a budget for all pages, transport encryption) belongs to an ADR and a system-level test, and the
+  semantic review reports it when a use case links it.
 - `SPEC_CHANGED_AFTER_STATUS` covers `Reviewed` and `Implemented` or later, stays WARN, compares with the commit that
   gave the use case its current status (a move of the file sets none, and the deeper relative links of a move into a
   module folder change nothing), finds nothing without Git history, and never changes a status.

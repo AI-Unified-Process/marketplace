@@ -170,7 +170,7 @@ cases and a use case never lists its test cases; the reverse direction is comput
 
 | From          | To                                 | Written as                                                                    |
 |---------------|------------------------------------|-------------------------------------------------------------------------------|
-| Use case      | FR, NFR, C                         | The `**Requirements:**` line: the FRs it realizes, the NFRs and Cs that apply |
+| Use case      | FR, NFR, C                         | The `**Requirements:**` line: the FRs it realizes, the NFRs and Cs a test of it can check |
 | Use case      | Another use case's rule            | `UC-XXX BR-YYY` in the text                                                   |
 | Test case     | Use cases                          | The Use Case column of the Flow table, linked to the specification            |
 | Test case     | Process                            | The `**Process:**` line: `BP-XXX` linked to the `.bpmn` file, and the path    |
@@ -243,7 +243,7 @@ qualifier. An `FR-*` id is never named there, because the use case realizes its 
   this exist, and what realizes it" for one id. Its Requirement Coverage table answers "are all requirements
   covered": active requirements linked to a use case, with every linking use case in a test case, and Verified. An
   `Obsolete` test case does not count, and an NFR or constraint no use case links is listed as system-wide, outside
-  the count.
+  the count, with the ADRs that link it (`no ADR` when none does).
   `/spec-review report` puts the counts, the coverage, the matrix, and the lint findings on one HTML page,
   `docs/spec-report.html`; `/spec-review report FR-014` narrows it to one id. That page, and a JSON result file a
   caller asks for with `--output <file>`, are the only files the skill writes.

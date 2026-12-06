@@ -189,8 +189,14 @@ diagram belongs to `/use-case-diagram`.
 The lint checks that every listed id exists and that every FR is covered; it cannot tell whether a use case forgot a
 quality attribute or a constraint that applies to it. Compare by topic: a response-time NFR for searches and a use
 case whose main step is a search; a data-protection NFR and a use case that records personal data; a constraint that
-names an external system and the use case that calls it. Report an NFR or a constraint that clearly applies but is
-not listed, and name the id.
+names an external system and the use case that calls it. Report an NFR or a constraint that sets a limit inside
+this use case a test of it could check but is not listed, and name the id.
+
+Report the opposite too: a listed NFR or constraint that states a system-wide quality no test of this use case can
+observe (availability, uptime, scalability, a performance budget for all pages, transport encryption, the hosting
+platform). It belongs to no single use case: an architecture decision realizes it and a system-level test verifies
+it, and on the `**Requirements:**` line it only leaves the use case's coverage partial. Recommend removing the id;
+the coverage then lists it as system-wide, with the ADRs that link it. Severity `info`.
 
 This is also where UI, API, and technical detail that a use case must respect belongs: a use case does not describe
 it in its steps (see §3) but references the NFR or constraint that states it. Report detail in a step that should
