@@ -91,7 +91,8 @@ Markdown tables (or JSON with --format json), followed by the requirement
 coverage: how many active requirements are linked to a use case, have every
 such use case in a test case, and are Verified by their use cases' status,
 with the ids that stop at each stage. An Obsolete test case does not count,
-and an NFR or constraint no use case links is listed as system-wide. It reads
+and an NFR or constraint no use case links is listed as system-wide, with
+the ADRs that link it ("no ADR" when none does). It reads
 docs/ only; whether code and
 tests realize the use cases is /use-case-coverage (layer plugins) or
 /coverage-check (the deprecated aiup-vaadin-jooq and aiup-angular-jpa).
@@ -2095,16 +2096,17 @@ def trace(docs):
     for uid, spec in specs.items():
         if not spec.requirements:
             rows.append(row(None, uid))
+    adrs = read_adrs(project)
     decisions = [{"id": adr["id"], "path": doc_path(project, adr["path"]),
                   "title": adr["title"], "status": adr["status"],
                   "requirements": [rid for _, rid in adr["requirements"]],
                   "superseded_by": [aid for _, aid in adr["superseded_by"]]}
-                 for adr in read_adrs(project)]
+                 for adr in adrs]
     return {"requirements": rows, "test_cases": test_cases,
             "open_questions": trace_open_questions(project, ucs_by_req),
             "decisions": decisions,
             "coverage": coverage(requirements, specs, ucs_by_req,
-                                 tcs_by_uc),
+                                 tcs_by_uc, adrs),
             "counts": {"requirements": len(requirements),
                        "use_cases": len(specs),
                        "test_cases": len(test_cases),
@@ -2141,7 +2143,7 @@ COVERAGE_STAGES = ("Linked to a use case", "Every use case in a test case",
                    "Verified")
 
 
-def coverage(requirements, specs, ucs_by_req, tcs_by_uc):
+def coverage(requirements, specs, ucs_by_req, tcs_by_uc, adrs=()):
     """How far each active requirement of the catalog has come.
 
     The stages are cumulative: linked by an active use case, every such use
@@ -2150,7 +2152,10 @@ def coverage(requirements, specs, ucs_by_req, tcs_by_uc):
     stops at the first stage it has not reached (None when it reached all).
     Deferred and Rejected requirements are out of scope and only listed. So
     is an NFR or constraint no active use case links: it may rightly apply
-    to the whole system, and no use case can ever verify it.
+    to the whole system, and no use case can ever verify it. An architecture
+    decision realizes it instead, so each system-wide one carries the ADRs
+    that link it and are not Superseded, Deprecated, or Rejected (an empty
+    list: nothing decides or realizes it yet).
     """
     stops, excluded, system_wide = {}, [], []
     for rid, (_, status, _) in requirements.items():
@@ -2167,17 +2172,36 @@ def coverage(requirements, specs, ucs_by_req, tcs_by_uc):
                   derived_status(ucs) == "Verified")
         stops[rid] = next((stage for stage, ok in zip(COVERAGE_STAGES, checks)
                            if not ok), None)
-    return summarize_coverage(stops, excluded, system_wide)
+    decided_by = {rid: sorted({adr["id"] for adr in adrs
+                               if adr["status"] not in ADR_INACTIVE
+                               and rid in {r for _, r in adr["requirements"]}})
+                  for rid in system_wide}
+    return summarize_coverage(stops, excluded, system_wide, decided_by)
 
 
-def summarize_coverage(stops, excluded, system_wide):
+def summarize_coverage(stops, excluded, system_wide, decided_by=None):
+    decided_by = decided_by or {}
     stages, reached = [], len(stops)
     for stage in COVERAGE_STAGES:
         gaps = [rid for rid, stop in stops.items() if stop == stage]
         reached -= len(gaps)
         stages.append({"stage": stage, "reached": reached, "stopped": gaps})
     return {"active": len(stops), "excluded": excluded,
-            "system_wide": system_wide, "stages": stages, "stops": stops}
+            "system_wide": system_wide,
+            "system_wide_decisions": {rid: decided_by.get(rid, [])
+                                      for rid in system_wide},
+            "stages": stages, "stops": stops}
+
+
+def system_wide_note(cov):
+    """' System-wide (no use case links them): NFR-001 (ADR-001), C-001 (no
+    ADR).' — each with the ADRs that realize it, or '' when there is none."""
+    if not cov["system_wide"]:
+        return ""
+    decisions = cov.get("system_wide_decisions", {})
+    return " System-wide (no use case links them): " + ", ".join(
+        rid + " (" + (", ".join(decisions.get(rid) or []) or "no ADR") + ")"
+        for rid in cov["system_wide"]) + "."
 
 
 def filter_trace(matrix, only):
@@ -2200,7 +2224,8 @@ def filter_trace(matrix, only):
                 {rid: stop for rid, stop in cov["stops"].items()
                  if rid in kept},
                 [rid for rid in cov["excluded"] if rid in kept],
-                [rid for rid in cov["system_wide"] if rid in kept])}
+                [rid for rid in cov["system_wide"] if rid in kept],
+                cov["system_wide_decisions"])}
 
 
 def markdown_table(header, rows):
@@ -2260,9 +2285,7 @@ def render_trace(matrix):
         if cov["excluded"]:
             lines[-1] += " Out of scope (Deferred, Rejected): " \
                 + ", ".join(cov["excluded"]) + "."
-        if cov["system_wide"]:
-            lines[-1] += " System-wide (no use case links them): " \
-                + ", ".join(cov["system_wide"]) + "."
+        lines[-1] += system_wide_note(cov)
         lines.append("")
         lines += markdown_table(
             ["Stage", "Reached", "Missing"],
@@ -3134,9 +3157,7 @@ def render_report(matrix, findings, suppressed, docs):
         if cov["excluded"]:
             note += " Out of scope (Deferred, Rejected): " \
                 + ", ".join(cov["excluded"]) + "."
-        if cov["system_wide"]:
-            note += " System-wide (no use case links them): " \
-                + ", ".join(cov["system_wide"]) + "."
+        note += system_wide_note(cov)
         out.append('<p class="muted">%s</p>' % esc(note))
         out.append(table(["Stage", "Reached", "", "Missing"], [
             [esc(st["stage"]), "%d / %d" % (st["reached"], cov["active"]),
@@ -4473,9 +4494,10 @@ endlegend
         if got != [["FR-004"], ["FR-002"], ["FR-001"]] \
                 or cov["system_wide"] != ["NFR-001"]:
             failures.append("coverage: broken fixture wrong, got " + str(cov))
-        if "System-wide (no use case links them): NFR-001" \
+        if "System-wide (no use case links them): NFR-001 (no ADR)." \
                 not in render_trace(trace(root)) \
-                or "System-wide (no use case links them): NFR-001" not in page:
+                or "System-wide (no use case links them): NFR-001 (no ADR)." \
+                not in page:
             failures.append("coverage: system-wide NFR-001 not rendered")
         unmapped = [f.path for f in found if f.code == "BPMN_UNMAPPED"]
         if any(p.endswith("BP-002-checkout.bpmn") for p in unmapped):
@@ -4607,6 +4629,15 @@ endlegend
                for d in matrix["decisions"]]
         if got != ADRS_TRACE:
             failures.append("adr: trace wrong, got " + str(got))
+        # A system-wide requirement names the ADRs that realize it; a
+        # superseded one does not count, a proposed one does.
+        if matrix["coverage"]["system_wide_decisions"] != {
+                "NFR-001": ["ADR-001"], "C-001": ["ADR-003", "ADR-004"]} \
+                or "System-wide (no use case links them): NFR-001 (ADR-001), "\
+                "C-001 (ADR-003, ADR-004)." not in render_trace(matrix):
+            failures.append("adr: system-wide requirements should name the "
+                            "active ADRs that link them, got "
+                            + str(matrix["coverage"]))
         if [d["id"] for d in filter_trace(matrix, "C-001")["decisions"]] \
                 != ["ADR-002", "ADR-003", "ADR-004"]:
             failures.append("adr: --only C-001 should keep ADR-002 to ADR-004")

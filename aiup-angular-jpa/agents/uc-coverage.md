@@ -101,7 +101,9 @@ pure actor intent with no system side ("The user decides to register"), or a fai
 explicitly written as `_None — …_`. Say why in the report. "Hard to test" is not `n/a`.
 
 A linked NFR or constraint that only states a system-wide property no code of this use case realizes
-(availability, backup, hosting) is `n/a` with that reason. One that sets a limit a test can observe
+(availability, backup, hosting) is `n/a` with that reason, and the report says that the
+specification should not link it: an ADR realizes it and a system-level test verifies it, and once
+unlinked `/spec-review` lists it as system-wide. One that sets a limit a test can observe
 (a maximum length, a mandatory external system, a required role, an accessibility level) is judged
 like a business rule. A performance NFR whose code you can read but not measure is `Partial` with
 the open question stated, never `Covered` on reading alone.
