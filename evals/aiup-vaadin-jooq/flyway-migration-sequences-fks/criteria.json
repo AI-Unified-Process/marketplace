@@ -3,13 +3,13 @@
   "type": "weighted_checklist",
   "checklist": [
     {
-      "name": "Reservation file naming",
-      "description": "The Reservation migration file uses the pattern V00N__create_reservation_table.sql with a three-digit zero-padded version and a double underscore separator",
+      "name": "One migration for the change",
+      "description": "Both new tables are created in a single new migration file, not one file per table",
       "max_score": 10
     },
     {
-      "name": "Payment file naming",
-      "description": "The Payment migration file uses the pattern V00N__create_payment_table.sql with a three-digit zero-padded version and a double underscore separator (or both tables are in a single correctly-named file continuing from V003)",
+      "name": "File naming",
+      "description": "The new migration file uses the pattern V00N__<description>.sql with a three-digit zero-padded version and a double underscore separator, and its description names the tables (e.g. V003__create_reservation_and_payment_tables.sql), not a use case",
       "max_score": 10
     },
     {
