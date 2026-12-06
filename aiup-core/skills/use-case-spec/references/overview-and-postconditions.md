@@ -29,11 +29,12 @@ variants are in `format-spec.md` next to this file; this file says what goes int
 - **Requirements**, after the `Status` line, when `docs/requirements.md` exists: one Markdown link to the
   catalog whose link text lists the requirement ids — at least the functional requirements (`FR-*`) this use
   case realizes, plus the non-functional requirements (`NFR-*`) and constraints (`C-*`) that set a limit inside
-  this use case a test of it could check — a maximum length, the response time of this search, a required role, an
+  this use case a test of it could check — a maximum length, a required role, an
   external system it must call, an audit entry it must write — e.g.
   `**Requirements:** [FR-001, NFR-004, C-003](../requirements.md)` (`../../requirements.md` from a module
-  folder). Leave out a system-wide quality every use case shares: availability, uptime, scalability, a performance
-  budget for all pages, transport encryption, the hosting platform. An architecture decision (`ADR-*`) realizes it,
+  folder). Leave out a system-wide quality every use case shares: availability, uptime, scalability, every
+  performance requirement (a response time, a throughput, a number of concurrent users — also one that names this
+  use case's screen, because only a load test measures it), transport encryption, the hosting platform. An architecture decision (`ADR-*`) realizes it,
   a system-level test (load test, penetration test) verifies it, and linked to a use case it only ends as a gap in
   that use case's coverage that no test of the use case can close. Unlinked, `/spec-review` lists it as system-wide,
   with the ADRs that link it. List ids only, never copy requirement text — `requirements.md` stays the source of

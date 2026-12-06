@@ -46,7 +46,10 @@ progress, and progress follows the use cases that list the requirement in their 
 | Implemented        | Every linking use case is Implemented, Tested, or Done                    |
 | Verified           | Every linking use case is Tested or Done                                  |
 
-Obsolete use cases do not count. A requirement no use case links keeps its status by hand. `/spec-review` reports a
+Obsolete use cases do not count. A requirement no use case links keeps its status by hand. That includes every
+system-wide NFR and constraint — availability, scalability, and every Performance NFR (a response time, a throughput,
+a number of concurrent users): no use case links it, an architecture decision realizes it, and a system-level test
+the team runs (a load test, a penetration test) verifies it. Set it to Verified by hand when that test passed. `/spec-review` reports a
 progress status that its use cases contradict as `REQ_STATUS_DRIFT`, and its `--trace` matrix shows the status the
 use cases make it.
 

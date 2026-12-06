@@ -279,7 +279,8 @@ Skills follow the AI Unified Process phases: Inception, Elaboration, Constructio
 - A link is no evidence: an `Obsolete` test case counts for nothing, and an NFR or constraint no use case links is
   system-wide, outside the coverage count, listed with the ADRs that link it (`no ADR` when none does).
 - A use case links only an NFR or constraint that sets a limit its tests can check; a system-wide quality
-  (availability, a budget for all pages, transport encryption) belongs to an ADR and a system-level test, and the
+  (availability, every performance requirement — response time, throughput, concurrent users —, transport
+  encryption) belongs to an ADR and a system-level test, and the
   semantic review reports it when a use case links it.
 - `SPEC_CHANGED_AFTER_STATUS` covers `Reviewed` and `Implemented` or later, stays WARN, compares with the commit that
   gave the use case its current status (a move of the file sets none, and the deeper relative links of a move into a
@@ -294,8 +295,8 @@ Why: [`docs/design/spec-review.md`](docs/design/spec-review.md).
 
 - `/next` is a thin skill on `spec_lint.py --next`; the script, not the agent, orders the steps. A new signal is added
   to `next_step()`, the table "How the Steps Are Ordered" of the skill, and the self-test together.
-- Order: earlier phase first; in Construction, blocking questions and lint errors first, then the use case closest to
-  `Done`. The ADR row is advice and comes last.
+- Order: earlier phase first; in Construction, blocking questions and lint errors first, then an `Answered` question
+  that blocks nothing (its owner writes it in before the tests), then the use case closest to `Done`. The ADR row is advice and comes last.
 - Read-only: it never runs the next command, writes no file, and never changes the Git state. The Studio never runs it
   (`LEFT_OUT`).
 - Changed use cases at `Implemented` or later are one step that lists them all, each with what changed and its

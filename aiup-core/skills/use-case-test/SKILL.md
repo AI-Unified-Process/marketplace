@@ -188,7 +188,9 @@ Finish by:
   **Open questions** list with the id and element of every question you recorded and every test a blocking
   question left out.
 - Ending with one hand-off line: `Next: /use-case-coverage UC-XXX`. If tests are still unfinished, suggest
-  `/use-case-coverage UC-XXX tests wip` so the audit lists remaining work instead of defects.
+  `/use-case-coverage UC-XXX tests wip` so the audit lists remaining work instead of defects. When this run recorded
+  a question as `Answered`, hand off to `/use-case-spec UC-XXX` first, naming the questions: the answer is not in the
+  specification yet, and `/spec-review` reports it as `OQ_UNRESOLVED` until `/use-case-spec` writes it there.
 - Leaving the specification's `**Status:**` line alone; the audit suggests the next value.
 
 ## DO NOT

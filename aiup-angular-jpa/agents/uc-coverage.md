@@ -103,10 +103,12 @@ explicitly written as `_None — …_`. Say why in the report. "Hard to test" is
 A linked NFR or constraint that only states a system-wide property no code of this use case realizes
 (availability, backup, hosting) is `n/a` with that reason, and the report says that the
 specification should not link it: an ADR realizes it and a system-level test verifies it, and once
-unlinked `/spec-review` lists it as system-wide. One that sets a limit a test can observe
-(a maximum length, a mandatory external system, a required role, an accessibility level) is judged
-like a business rule. A performance NFR whose code you can read but not measure is `Partial` with
-the open question stated, never `Covered` on reading alone.
+unlinked `/spec-review` lists it as system-wide. A performance NFR — a response time, a throughput,
+a number of concurrent users — is system-wide too, also when it names this use case's screen: only a
+load test against a production-like environment measures it, and no functional test can. It is `n/a`
+with the same reason and the same advice, never `Partial` and never a gap that holds back `Tested`.
+One that sets a limit a test can observe (a maximum length, a mandatory external system, a required
+role, an accessibility level) is judged like a business rule.
 
 ## Step 3 — Locate the implementation and the tests
 

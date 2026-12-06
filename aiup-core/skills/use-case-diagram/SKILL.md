@@ -132,6 +132,9 @@ endlegend
 
 - Each use case has a unique id and a description
 - Use Case ID: UC-{3-digit} (UC-001, UC-002, ...)
+- In a new diagram, number the use cases in the order of the requirements: by the lowest `FR-*` id each realizes, so
+  the use case of FR-001 is UC-001, whatever actor performs it. In an existing diagram, an id once given is never
+  changed or reused; a new use case takes the next free number
 - Each use case should trace to at least one functional requirement
 - Secondary actors (supporting roles and external systems such as a payment or weather service) are drawn as
   actors too and connected to the use cases they support; they appear as `**Secondary Actors:**` in the use case
