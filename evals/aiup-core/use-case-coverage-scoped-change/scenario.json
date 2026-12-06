@@ -1,0 +1,20 @@
+{
+  "description": "Scoped coverage audit (#83) of a changed use case: only the units the spec lint named, BR-002 and NFR-001, both implemented and untested",
+  "fixtures": {
+    "project": {
+      "type": "directory",
+      "path": "./project",
+      "installPath": "."
+    },
+    "layer-skills": {
+      "type": "directory",
+      "path": "./layer-skills",
+      "installPath": ".claude/skills"
+    },
+    "agents": {
+      "type": "directory",
+      "path": "./agents",
+      "installPath": ".claude/agents"
+    }
+  }
+}

@@ -293,11 +293,13 @@ The status also decides what the skills do with a use case:
 - At `Done`, `/release-notes` lists it.
 
 A status holds for the text it was set on. When a use case at `Reviewed`, `Implemented`, or later, or a requirement
-it links, is changed afterwards, `/spec-review` warns (`SPEC_CHANGED_AFTER_STATUS`, from the Git history) and `/next`
-names the spec review for a `Reviewed` use case and the coverage audit for a later one. `/use-case-spec`, which made
-the change, suggests the status that fits it. No skill sets the status back:
+it links, is changed afterwards, `/spec-review` warns (`SPEC_CHANGED_AFTER_STATUS`, from the Git history) and names
+what changed, element by element. `/next` names the spec review for a `Reviewed` use case; for a later one it lists
+every changed use case in one step, with a coverage audit narrowed to the units the change reaches
+(`/use-case-coverage UC-003 BR-002 NFR-004`), or the full audit when it reaches the whole use case. `/use-case-spec`,
+which made the change, suggests the status that fits it. No skill sets the status back:
 when the review or the audit finds gaps, you do; when the review says ready again, you commit `Reviewed` anew; and when
-the audit confirms the use case or the change was only wording, you accept that state with
+you judge the change wording only, or the audit confirms the use case, you accept that state with
 `spec_lint.py --update-baseline`.
 
 `/next` reads these values and names the next command for the use case closest to `Done`. A review's verdict reaches it

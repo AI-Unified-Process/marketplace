@@ -283,7 +283,10 @@ Skills follow the AI Unified Process phases: Inception, Elaboration, Constructio
   semantic review reports it when a use case links it.
 - `SPEC_CHANGED_AFTER_STATUS` covers `Reviewed` and `Implemented` or later, stays WARN, compares with the commit that
   gave the use case its current status (a move of the file sets none, and the deeper relative links of a move into a
-  module folder change nothing), finds nothing without Git history, and never changes a status.
+  module folder change nothing), finds nothing without Git history, and never changes a status. It names the change
+  per element, keyed like the audit units, and at `Implemented` or later the units it reaches, or the whole use case
+  (steps renumbered, a field outside the units, an FR linked or rewritten); a person accepts wording only with
+  `--update-baseline`, without an audit (#83).
 
 Why: [`docs/design/spec-review.md`](docs/design/spec-review.md).
 
@@ -295,6 +298,8 @@ Why: [`docs/design/spec-review.md`](docs/design/spec-review.md).
   `Done`. The ADR row is advice and comes last.
 - Read-only: it never runs the next command, writes no file, and never changes the Git state. The Studio never runs it
   (`LEFT_OUT`).
+- Changed use cases at `Implemented` or later are one step that lists them all, each with what changed and its
+  audit narrowed to those units (`/use-case-coverage UC-003 BR-002 NFR-004`); the combined plugins keep the full one.
 - A status that differs from the last commit is a `Note:` line, not a step and not a lint finding: committing is the
   user's, and the commit is the reference of `SPEC_CHANGED_AFTER_STATUS`.
 - A review's verdict is not stored; the status is the memory. `Draft` → `/spec-review`, `Reviewed` → the product
@@ -492,6 +497,8 @@ Rules a change must keep:
   `use-case-coverage/scripts/coverage_report.py` (standard library only): the script writes the page from the
   report as presented, never the agent, and it is the only file a front door writes.
 - No `file:line`, no `Covered`.
+- A scoped audit (`/use-case-coverage UC-XXX <units>`, passed as `units: …`) audits only the named units, finds its own
+  evidence, and suggests no status; only the layered agent takes units.
 - `/coverage-check`, `/use-case-coverage`, and `/test-case-coverage` stay thin front doors: parse, delegate, present, hand off. They never
   close the gaps they report and never restate the agent's checklist.
 - Drift: the agent names both fixes and recommends neither; the front door asks which side is right.

@@ -46,6 +46,14 @@ The constraints that hold this design together apply to both and must survive ed
   specification or the evidence files. Guessing the side of a drift fix is what bounced work between
   `/spec-review` and the audit.
 
+- **A change is audited by its units (#83).** For a use case that changed after its status was set, the layered
+  front door passes the units the spec lint named (`units: BR-002, NFR-004`), and the agent audits only those, plus
+  the alternative flows that branch from a named step. Units are not a file list: the agent still finds its own
+  evidence, and judges it as strictly as in a full audit. The scoped report suggests no status, because it saw only
+  part of the use case; when every unit is covered, the user accepts the state with `--update-baseline`. A full audit
+  for one changed word or one new link cost a large share of a usage window. The combined plugins' agents take no
+  units.
+
 **Construction skills hand off; they never run the agent themselves.** In a layered project `/use-case-implement`
 hands off to `/use-case-test`, and `/use-case-test` and `/test-case-implement` end with one hand-off line to
 `/use-case-coverage UC-XXX` or `/test-case-coverage TC-XXX`, so the audit runs once, after the tests exist. In

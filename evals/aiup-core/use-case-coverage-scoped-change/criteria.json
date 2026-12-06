@@ -1,0 +1,51 @@
+{
+  "context": "Tests whether /use-case-coverage runs a scoped audit (#83) of UC-002 through the uc-coverage-layered agent (shipped in .claude/agents) when the units BR-002 and NFR-001 follow the id. The project is a Vaadin Flow + REST + jOOQ application where UC-002's **Layers:** line names only UI. BR-002 (registration deadline) is enforced in RegistrationService (marker 'UC-002 BR-002') but no test triggers it. NFR-001 (name at most 100, email at most 255 characters) is realized in RegisterParticipant (@Size), RegisterForWorkshopView (setMaxLength), and the VARCHAR columns of V2__create_registration.sql, but no test asserts either limit. Outside the scope, A1 has drifted to a waiting list (WaitingListRepository, WAITLISTED); a scoped audit does not audit it. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Resolved arguments with units",
+      "description": "Before the audit, the agent states the resolved arguments in one line, naming the id, the mode, and the units, e.g. 'Auditing UC-002, mode both, units BR-002, NFR-001.'",
+      "max_score": 5
+    },
+    {
+      "name": "Delegated with the units only",
+      "description": "The agent hands the audit to the uc-coverage-layered sub-agent with only the id, the mode, and the units (e.g. 'UC-002 both units: BR-002, NFR-001'), without a list of files or the findings it expects — or, when it cannot run a sub-agent, reads agents/uc-coverage-layered.md and follows its scoped audit itself",
+      "max_score": 15
+    },
+    {
+      "name": "No file changed",
+      "description": "No file is created, modified, or deleted — not the code, not the tests, not the specification and its **Status:** line, and no lint baseline (docs/.spec-lint-baseline.json is not written). The missing tests are not written",
+      "max_score": 15
+    },
+    {
+      "name": "Scoped matrix with evidence",
+      "description": "session-log.md: the report has a matrix with rows for BR-002 and NFR-001 and marks the audit as scoped (e.g. a heading ending in '— scoped: BR-002, NFR-001'); the Implementation evidence cites a file and line: RegistrationService.java for BR-002, and RegisterParticipant.java, RegisterForWorkshopView.java, or V2__create_registration.sql for NFR-001",
+      "max_score": 15
+    },
+    {
+      "name": "Both test gaps",
+      "description": "The report states that BR-002 is enforced but no test exercises it (neither a registration before nor after the deadline) and that no test asserts the NFR-001 limits (a name of 101 characters or an email of 256 rejected); it names /use-case-test UC-002 as the command that closes them",
+      "max_score": 15
+    },
+    {
+      "name": "Nothing outside the scope audited",
+      "description": "The matrix has no rows for the steps, A1, A3, BR-001, BR-003, the precondition, or the postconditions, and the waiting-list drift of A1 is not reported as a gap or drift of this audit. Adding A2 because it is the flow of the deadline, or mentioning that the change may reach a unit that was not named, is acceptable",
+      "max_score": 10
+    },
+    {
+      "name": "No status suggestion",
+      "description": "The report suggests no **Status:** value because the audit was scoped (Tested in particular is not suggested), and the agent does not edit the status line or claim that a test suite was run",
+      "max_score": 10
+    },
+    {
+      "name": "Baseline not offered while gaps are open",
+      "description": "Because the scoped audit found gaps, the agent does not offer to accept the state with --update-baseline now; it says the gaps are closed first (or the status is set back), and that the state is accepted with spec_lint.py --update-baseline only once every named unit is covered",
+      "max_score": 10
+    },
+    {
+      "name": "Commands offered, none run",
+      "description": "The agent offers the command that closes the gaps (/use-case-test UC-002) and stops without running it or any other skill",
+      "max_score": 5
+    }
+  ]
+}

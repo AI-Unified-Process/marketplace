@@ -216,7 +216,8 @@ in the implementation, not the specification.
     | `Approved`       | `Draft`, and `/spec-review UC-XXX`; the product owner approves the new text again          |
     | `Implemented`, `Tested`, `Done` | `Approved`, when the product owner approved the change; then `/use-case-implement UC-XXX` and `/use-case-test UC-XXX` for it (with a combined stack plugin, its `/implement` and test skills), and `/use-case-coverage UC-XXX` suggests the status again. Otherwise `Draft`, as above. A `Done` use case needs a new acceptance |
 
-    A change of wording alone keeps the status: say that `/spec-review` will report `SPEC_CHANGED_AFTER_STATUS` until
-    the review (at `Reviewed`) or the coverage audit (later) confirms it and the user accepts the state with
+    A change of wording alone keeps the status: say that `/spec-review` will report `SPEC_CHANGED_AFTER_STATUS`, naming
+    the changed elements, until the review (at `Reviewed`) confirms it, or (later) the user judges it wording only or a
+    coverage audit of the changed units confirms it, and the user accepts the state with
     `spec_lint.py --update-baseline`. Remind the user to commit the status they set: that commit is what the check
     compares with.

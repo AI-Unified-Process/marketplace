@@ -74,8 +74,12 @@ its checks are skipped and an INFO finding says so.
 
 With Git history, a use case at Reviewed, or at Implemented or later, is
 compared with the commit that set its status: when it or a requirement it
-links says something else now, SPEC_CHANGED_AFTER_STATUS warns. Without
-history nothing is reported.
+links says something else now, SPEC_CHANGED_AFTER_STATUS warns. It names
+the change element by element (Step 3, A2 new, BR-001, a requirement link,
+a requirement's text in the catalog) and, at Implemented or later, the
+units of the coverage audit the change reaches, or the whole use case when
+steps were renumbered or the Goal, Trigger, actors, or a functional
+requirement changed. Without history nothing is reported.
 
 A baseline file (default <docs>/.spec-lint-baseline.json, written with
 --update-baseline) suppresses accepted findings, so a brownfield project can
@@ -260,6 +264,17 @@ OBSOLETE = ("obsolete", "obsolet")
 INACTIVE_REQUIREMENT = ("rejected", "deferred", "abgelehnt", "zurückgestellt")
 MAIN_HEADINGS = ("## Main Success Scenario", "## Hauptablauf")
 FLOWS_HEADINGS = ("## Alternative Flows", "## Alternativabläufe")
+PRE_HEADINGS = ("## Preconditions", "## Vorbedingungen")
+POST_HEADINGS = ("## Postconditions", "## Nachbedingungen")
+SUCCESS_HEADINGS = ("### Success Postconditions", "### Erfolgsfall")
+FAILURE_HEADINGS = ("### Failure Postconditions", "### Fehlerfall")
+FLOW_TRIGGER_FIELDS = ("**Trigger:**", "**Auslöser:**")
+FIELD_LABEL = re.compile(r"^\*\*([^*]+?):\*\*")
+STEP_REFERENCE = re.compile(r"\((?:steps?|Schritte?)\s+([^)]*)\)",
+                            re.IGNORECASE)
+# The units of the coverage audit a change can be narrowed to.
+AUDIT_UNIT = re.compile(r"^(?:Step \d+|A\d+|BR-[A-Za-z0-9_-]+|Pre-\d+"
+                        r"|Post-[SF]-\d+|NFR-[A-Za-z0-9_-]+|C-[A-Za-z0-9_-]+)$")
 OQ_NAME = "open_questions.md"
 OQ_STATUSES = ("Open", "Answered", "Resolved", "Withdrawn")
 OQ_ACTIVE = ("Open", "Answered")
@@ -328,13 +343,17 @@ WEAK_PATTERNS = [(word, word_pattern(word)) for word in WEAK_WORDS]
 
 
 class Finding:
-    def __init__(self, severity, code, path, line, element, message):
+    def __init__(self, severity, code, path, line, element, message,
+                 details=None):
         self.severity = severity
         self.code = code
         self.path = path
         self.line = line
         self.element = element or ""
         self.message = message
+        # Structured data for --next and the JSON output; not part of the
+        # fingerprint, which the message already decides.
+        self.details = details
 
     def fingerprint(self, docs):
         rel = os.path.relpath(self.path, docs).replace(os.sep, "/")
@@ -343,9 +362,12 @@ class Finding:
         return hashlib.sha1(text.encode("utf-8")).hexdigest()
 
     def as_dict(self):
-        return {"severity": self.severity, "code": self.code,
-                "path": self.path, "line": self.line,
-                "element": self.element, "message": self.message}
+        result = {"severity": self.severity, "code": self.code,
+                  "path": self.path, "line": self.line,
+                  "element": self.element, "message": self.message}
+        if self.details is not None:
+            result["details"] = self.details
+        return result
 
 
 # ---------------------------------------------------------------------------
@@ -598,9 +620,10 @@ class Project:
                                      docs, "**", folder, "*.md"),
                                      recursive=True)})
 
-    def add(self, severity, code, path, line, element, message):
+    def add(self, severity, code, path, line, element, message,
+            details=None):
         self.findings.append(Finding(severity, code, path, line, element,
-                                     message))
+                                     message, details))
 
 
 # ---------------------------------------------------------------------------
@@ -1926,6 +1949,128 @@ def status_set_at(docs, rel, status):
     return found
 
 
+def spec_elements(lines):
+    """{key: [lines]} of a use case, in order, keyed like the units of the
+    coverage audit: Step n, A<n>, BR-XXX, Pre-n, Post-S-n, Post-F-n. An
+    Overview field is keyed by its label, any other text by its heading.
+    The lines are those specification_text compares."""
+    elements = {}
+    section = sub = None
+    key = "Title"
+    bullets = 0
+    for line in specification_text(lines):
+        stripped = line.strip()
+        indented = line[:1].isspace()
+        if line.startswith("# "):
+            key = "Title"
+        elif line.startswith("## "):
+            section, sub, bullets = stripped, None, 0
+            key = stripped[3:].strip()
+        elif line.startswith("### "):
+            sub, bullets = stripped, 0
+            flow = FLOW_HEADING.match(line) if section in FLOWS_HEADINGS \
+                else None
+            rule = RULE_HEADING.match(line) if section in RULES_HEADINGS \
+                else None
+            key = flow.group(1) if flow else rule.group(1) if rule \
+                else stripped[4:].strip()
+        elif section in MAIN_HEADINGS:
+            match = STEP_LINE.match(line)
+            if match:
+                key = "Step " + match.group(1)
+        elif section in PRE_HEADINGS + POST_HEADINGS:
+            prefix = "Pre-" if section in PRE_HEADINGS \
+                else "Post-S-" if sub in SUCCESS_HEADINGS \
+                else "Post-F-" if sub in FAILURE_HEADINGS else None
+            if prefix and not indented:
+                bullets += 1
+                key = prefix + str(bullets)
+        elif section in FLOWS_HEADINGS + RULES_HEADINGS:
+            pass
+        else:
+            match = FIELD_LABEL.match(line)
+            if match:
+                key = match.group(1).strip()
+        elements.setdefault(key, []).append(line)
+    return elements
+
+
+def flow_steps(lines):
+    """{flow id: {step numbers its trigger names}} of a use case."""
+    steps = {}
+    for key, text in spec_elements(lines).items():
+        if not FLOW_HEADING.match("### " + key):
+            continue
+        for line in text:
+            if field_value(line.strip(), FLOW_TRIGGER_FIELDS) is None:
+                continue
+            for group in STEP_REFERENCE.findall(line):
+                steps.setdefault(key, set()).update(
+                    re.findall(r"\d+", group))
+    return steps
+
+
+def changed_elements(then, now, then_rids, now_rids, rewritten):
+    """What changed in a use case since its status was set, and what an
+    audit of the change covers.
+
+    then and now are the lines of the use case, then_rids and now_rids the
+    ids its Requirements line links, rewritten the linked ids whose text in
+    the catalog changed. Returns (parts, scope): parts name every change
+    ('Step 3', 'A2 new', 'BR-004 removed', 'requirement link +NFR-004',
+    'FR-001 in the catalog'); scope lists the audit units the change
+    reaches, or is None when it reaches the whole use case: a step added
+    or removed (the steps after it are renumbered), a Goal, Trigger, or
+    actor, a functional requirement (the steps realize it), a removed pre-
+    or postcondition (the ones after it move up). A changed step brings the
+    alternative flows that branch from it."""
+    before, after = spec_elements(then), spec_elements(now)
+    labels = {label.strip("*:") for label in REQUIREMENTS_FIELDS}
+    parts, scope, broad = [], [], False
+
+    def reach(unit):
+        if unit not in scope:
+            scope.append(unit)
+
+    keys = list(after) + [k for k in before if k not in after]
+    steps_moved = {k for k in before if k.startswith("Step ")} \
+        != {k for k in after if k.startswith("Step ")}
+    for key in keys:
+        if key in labels or before.get(key) == after.get(key):
+            continue
+        unit = bool(AUDIT_UNIT.match(key))
+        if key not in before:
+            parts.append(key + " new")
+        elif key not in after:
+            parts.append(key + " removed")
+        else:
+            parts.append(key)
+        if not unit or key.startswith("Step ") and steps_moved \
+                or key.startswith(("Pre-", "Post-")) and key not in after:
+            broad = True
+        else:
+            reach(key)
+    if not steps_moved:
+        branches = flow_steps(now)
+        for unit in list(scope):
+            if unit.startswith("Step "):
+                for flow in sorted(branches):
+                    if unit[5:] in branches[flow]:
+                        reach(flow)
+    added = sorted(set(now_rids) - set(then_rids))
+    removed = sorted(set(then_rids) - set(now_rids))
+    if added or removed:
+        parts.append("requirement link " + " ".join(
+            ["+" + rid for rid in added] + ["-" + rid for rid in removed]))
+    for rid in added + sorted(rewritten):
+        if rid.startswith("FR-"):
+            broad = True
+        else:
+            reach(rid)
+    parts += [rid + " in the catalog" for rid in sorted(rewritten)]
+    return parts, None if broad else scope
+
+
 def check_changed_after_status(project, specs):
     """A use case at Reviewed still says what was reviewed, and one at
     Implemented or later what was built.
@@ -1937,8 +2082,11 @@ def check_changed_after_status(project, specs):
     history: without it, or in a shallow clone that ends after the status was
     set, the check finds nothing.
 
-    The message carries a digest of the current text: a baseline entry
-    accepts this very state, and the next change is reported again.
+    The message names what changed, element by element, and for a use case
+    at Implemented or later the units an audit of the change covers (#83);
+    the details carry both for --next. The message also carries a digest of
+    the current text: a baseline entry accepts this very state, and the next
+    change is reported again.
     """
     built = {uid: spec for uid, spec in specs.items() if status_of(
         spec.status, UC_STATUS) in ("Reviewed", "Implemented", "Tested",
@@ -1963,26 +2111,34 @@ def check_changed_after_status(project, specs):
         if then is None:
             continue
         lines = then.splitlines()
-        changed = []
-        text = specification_text(spec.lines)
-        if specification_text(lines) != text:
-            changed.append("the specification")
         before = catalog_at(commit)
         rids = sorted({rid for _, rid in spec.requirements})
-        changed += [rid for rid in rids if rid in before and rid in current
-                    and before[rid] != current[rid]]
-        if not changed:
+        then_rids = sorted({rid for _, rid in Spec(rel, lines).requirements})
+        rewritten = [rid for rid in rids if rid in then_rids and rid in before
+                     and rid in current and before[rid] != current[rid]]
+        parts, scope = changed_elements(lines, spec.lines, then_rids, rids,
+                                        rewritten)
+        if not parts:
             continue
+        reviewed = status_of(spec.status, UC_STATUS) == "Reviewed"
+        if reviewed:
+            action = "run the spec review again"
+        elif scope is None:
+            action = "run the coverage audit again"
+        elif scope:
+            action = "audit " + ", ".join(scope) + " again"
+        else:
+            action = "no unit to audit"
         state = "\n".join(specification_text(spec.lines, False)
                           + [current.get(rid, "") for rid in rids])
         project.add(WARN, "SPEC_CHANGED_AFTER_STATUS", spec.path,
                     spec.status_line, uid, uid + " is " + spec.status
-                    + ", but " + ", ".join(changed) + " changed after that "
-                    "status was set in " + commit[:7] + "; run " + (
-                        "the spec review" if status_of(spec.status, UC_STATUS)
-                        == "Reviewed" else "the coverage audit")
-                    + " again (state " + hashlib.sha1(
-                        state.encode("utf-8")).hexdigest()[:8] + ")")
+                    + ", but it changed after that status was set in "
+                    + commit[:7] + " (" + "; ".join(parts) + "); " + action
+                    + " (state " + hashlib.sha1(
+                        state.encode("utf-8")).hexdigest()[:8] + ")",
+                    {"commit": commit[:7], "changes": parts,
+                     "scope": None if reviewed else scope})
 
 
 def lint(docs, validator, bpmn):
@@ -2798,16 +2954,46 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
     ids = by_status.get("Implemented", [])
     approved = by_status.get("Approved", [])
     built = plugin or stack is not None
-    changed = sorted({f.element for f in codes.get(
-        "SPEC_CHANGED_AFTER_STATUS", [])})
+    details = {f.element: f.details or {} for f in codes.get(
+        "SPEC_CHANGED_AFTER_STATUS", [])}
+    changed = sorted(details)
     # A Reviewed use case that changed needs the review again, not the audit.
     stale = [uid for uid in changed if statuses[uid] == "Reviewed"]
     changed = [uid for uid in changed if uid not in stale]
     if changed and built:
-        add("Construction", (audit or tests[0]) + " " + changed[0], changed,
-            changed[0] + " changed after its status " + statuses[changed[0]]
-            + " was set; if the audit confirms it, accept the state with "
-            "--update-baseline, else set the status back")
+        # Every changed use case in one step (#83): wording only is a
+        # person's call, accepted without an audit; else the audit, narrowed
+        # to the units the change reaches where the audit takes units (the
+        # layered one; the agents of the combined plugins do not).
+        def audit_of(uid):
+            scope = details[uid].get("scope")
+            if audit is None or plugin is not None or scope is None:
+                return (audit or tests[0]) + " " + uid
+            return (audit + " " + uid + " " + " ".join(scope)) if scope \
+                else None
+
+        def what(uid):
+            return uid + " (" + statuses[uid] + "): " + (
+                ", ".join(details[uid].get("changes", [])) or "changed")
+
+        commands = {uid: audit_of(uid) for uid in changed}
+        first = next((uid for uid in changed if commands[uid]), None)
+        listed = "; ".join(what(uid) + (
+            " -> " + commands[uid] if commands[uid] and uid != first
+            else " -> nothing to audit" if not commands[uid] else "")
+            for uid in changed)
+        reason = ("changed after the status was set: " + listed
+                  + ". A person judges each change first: wording only is "
+                  "accepted with --update-baseline, without an audit; else "
+                  "the audit, and once it confirms the use case, the same "
+                  "--update-baseline; a gap sets the status back")
+        candidates.append({
+            "phase": "Construction",
+            "command": commands[first] if first else
+            "Acceptance of the changes to " + ", ".join(changed),
+            "ids": changed, "reason": reason,
+            "changes": {uid: dict(details[uid], command=commands[uid])
+                        for uid in changed}})
     if ids and built:
         then = tests[1:] + ([audit] if audit else [])
         add("Construction", tests[0] + " " + ids[0], ids,
@@ -2856,8 +3042,9 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
             "Approved")
     if stale:
         add("Construction", "/spec-review " + stale[0], stale, stale[0]
-            + " changed after it was set to Reviewed; once the review says "
-            "it is ready again, commit the Reviewed status anew")
+            + " changed after it was set to Reviewed (" + ", ".join(
+                details[stale[0]].get("changes", [])) + "); once the review "
+            "says it is ready again, commit the Reviewed status anew")
     drafts = by_status.get("Draft", [])
     if drafts:
         uid = drafts[0]
@@ -4800,6 +4987,117 @@ endlegend
                 failures.append("next: release notes written since the tag "
                                 "should not be offered again")
 
+    # #83: a change is named element by element, and an audit of it
+    # covers only the units it reaches.
+    req = "\n**Requirements:** [FR-001](../requirements.md)\n"
+    base = spec_text("UC-001", "Create Guest", req, RULE_TEXT,
+                     status="Tested")
+
+    def compare(text, rids=("FR-001",), rewritten=()):
+        then = ["FR-001"] + [rid for rid in rewritten if rid != "FR-001"]
+        return changed_elements(base.splitlines(), text.splitlines(),
+                                then, sorted(rids), list(rewritten))
+
+    for label, text, rids, rewritten, want in (
+            ("status only", base.replace("Tested", "Done"), ("FR-001",),
+             (), ([], [])),
+            ("one word of a rule", base.replace("eighteen", "twenty-one"),
+             ("FR-001",), (), (["BR-001"], ["BR-001"])),
+            ("a step and the flow that branches from it",
+             base.replace("enters the create guest data",
+                          "types the create guest data"), ("FR-001",), (),
+             (["Step 2"], ["Step 2", "A1"])),
+            ("a step added", base.replace(
+                "3. System records", "3. System checks the data.\n"
+                "4. System records"), ("FR-001",), (), None),
+            ("the goal", base.replace("Clerk records", "Clerk stores"),
+             ("FR-001",), (), (["Goal"], None)),
+            ("a postcondition", base.replace("- The create guest is",
+                                             "- The guest is"),
+             ("FR-001",), (), (["Post-S-1"], ["Post-S-1"])),
+            ("a new rule", base + "\n### BR-002: Name\n\nA name.\n",
+             ("FR-001",), (), (["BR-002 new"], ["BR-002"])),
+            ("an NFR linked", base.replace("[FR-001]", "[FR-001, NFR-001]"),
+             ("FR-001", "NFR-001"), (),
+             (["requirement link +NFR-001"], ["NFR-001"])),
+            ("an FR linked", base.replace("[FR-001]", "[FR-001, FR-002]"),
+             ("FR-001", "FR-002"), (),
+             (["requirement link +FR-002"], None)),
+            ("a link replaced by an FR", base.replace("[FR-001]", "[FR-002]"),
+             ("FR-002",), (), None),
+            ("an NFR rewritten in the catalog", base, ("FR-001", "NFR-001"),
+             ("NFR-001",), (["NFR-001 in the catalog"], ["NFR-001"]))):
+        got = compare(text, rids, rewritten)
+        if want is None:
+            if got[1] is not None:
+                failures.append("changed elements: " + label + " should "
+                                "reach the whole use case, got " + str(got))
+        elif got != (want[0], want[1]):
+            failures.append("changed elements: " + label + " wrong, got "
+                            + str(got))
+    got = changed_elements(base.splitlines(), base.replace(
+        "[FR-001]", "[]").splitlines(), ["FR-001"], [], [])
+    if got != (["requirement link -FR-001"], []):
+        failures.append("changed elements: a removed link reaches no unit, "
+                        "got " + str(got))
+
+    if shutil.which("git"):
+        with tempfile.TemporaryDirectory() as root:
+            write_fixture(root, CLEAN)
+            write_fixture(root, {"architecture/stack.md": NEXT_STACK})
+            os.remove(os.path.join(root, "open_questions.md"))
+            uc1 = os.path.join(root, "use_cases", "UC-001-create-guest.md")
+            uc2 = os.path.join(root, "use_cases", "UC-002-reserve-room.md")
+            for path in (uc1, uc2):
+                with open(path, encoding="utf-8") as handle:
+                    text = handle.read().replace("**Status:** Approved",
+                                                 "**Status:** Tested", 1)
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+            git_fixture(root, "init", "-q")
+            git_fixture(root, "add", "-A")
+            git_fixture(root, "commit", "-q", "-m", "tested")
+            for path, old, new in (
+                    (uc1, "eighteen", "twenty-one"),
+                    (uc2, "applies to every", "applies to each")):
+                with open(path, encoding="utf-8") as handle:
+                    text = handle.read().replace(old, new, 1)
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+            result = next_step(root, validator, bpmn, anchors)
+            step = [c for c in result["pending"]
+                    if c["command"].startswith("/use-case-coverage")]
+            if len(step) != 1 \
+                    or step[0]["command"] != "/use-case-coverage UC-001 " \
+                    "BR-001" or step[0]["ids"] != ["UC-001", "UC-002"] \
+                    or "UC-002 (Tested): BR-001 -> /use-case-coverage " \
+                    "UC-002 BR-001" not in step[0]["reason"] \
+                    or "wording only is accepted with --update-baseline" \
+                    not in step[0]["reason"]:
+                failures.append("next: every changed use case in one step, "
+                                "each with its scoped audit, got "
+                                + str(step))
+            if "/coverage-check UC-001" not in next_commands(
+                    root, validator, bpmn, anchors, "aiup-vaadin-jooq"):
+                failures.append("next: the audit of a combined plugin takes "
+                                "no units")
+            with open(uc2, encoding="utf-8") as handle:
+                text = handle.read().replace("applies to each",
+                                             "applies to every", 1)
+            with open(uc2, "w", encoding="utf-8") as handle:
+                handle.write(text.replace("[FR-002]", "[FR-002, FR-001]", 1))
+            with open(uc1, encoding="utf-8") as handle:
+                text = handle.read().replace("twenty-one", "eighteen", 1)
+            with open(uc1, "w", encoding="utf-8") as handle:
+                handle.write(text.replace("[FR-001]", "[]"))
+            result = next_step(root, validator, bpmn, anchors)
+            step = [c for c in result["pending"] if "UC-001" in c["ids"]
+                    and "changes" in c]
+            if not step or step[0]["changes"]["UC-001"]["command"] is not None \
+                    or step[0]["command"] != "/use-case-coverage UC-002":
+                failures.append("next: a removed link needs no audit, an FR "
+                                "linked the full one, got " + str(step))
+
     with tempfile.TemporaryDirectory() as root:
         # #66: Reviewed waits for the product owner, not for another review;
         # a Reviewed use case changed since is reviewed again.
@@ -4932,13 +5230,15 @@ endlegend
                  "I want to record adult guests")
             got = codes_of(changed)
             if [(f.severity, f.element) for f in got] != [(WARN, "UC-001")] \
-                    or "FR-001 changed" not in got[0].message:
+                    or "(FR-001 in the catalog); run the coverage audit " \
+                    "again" not in got[0].message \
+                    or got[0].details["scope"] is not None:
                 failures.append("changed: FR-001 not reported, got "
                                 + str(got))
             edit(uc1, "## Preconditions", "## Preconditions\n\n- A new one")
             got = codes_of(changed)
-            if len(got) != 1 or "the specification, FR-001 changed" \
-                    not in got[0].message:
+            if len(got) != 1 or "(Pre-1; Pre-2 new; FR-001 in the " \
+                    "catalog)" not in got[0].message:
                 failures.append("changed: use case not reported, got "
                                 + str(got))
             if "/coverage-check UC-001" not in next_commands(

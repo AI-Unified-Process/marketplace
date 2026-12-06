@@ -43,6 +43,21 @@ that mode you report the same matrix, but you phrase the open units as remaining
 specification order rather than as defects, and you skip the drift section — scaffolding that is
 still being built is not drift.
 
+The caller may add **units** (`units: BR-002, NFR-004`) for a use case that changed after its status was set: the
+spec lint named the units the change reaches. Then you audit those units only — a **scoped audit**:
+
+- Read the whole specification as in Step 1; it is the context of every unit. Derive only the named units in Step 2,
+  and add an alternative flow whose trigger names a named step, saying that you added it.
+- Locate and judge the evidence for those units exactly as in Steps 3 and 4: the scope narrows what you audit, never
+  how strict you are, and the caller names no file.
+- A named unit the specification no longer has (a removed rule or flow) is checked for drift only (Step 5): code or
+  tests that still claim it.
+- When the change plainly reaches a unit that was not named (a changed rule another step relies on), say so under
+  **Gaps** and name the unit; do not audit it.
+- Report as in Step 6 with the named units only, the heading ending in `— scoped: <units>`, the score line counting
+  only them, and under `### Suggested status` no status: one line saying the audit was scoped, and whether every
+  named unit is `Covered` or `n/a`.
+
 If no id is given, list the specifications under `docs/use_cases/` (module subfolders included) and ask which one to audit.
 Never audit "everything" unless the caller explicitly asks for a sweep. The `/use-case-coverage` skill
 of `aiup-core` is the usual entry point and handles that triage before it delegates to you.
@@ -319,7 +334,8 @@ BR-002 is enforced. Do not change the `**Status:**` line yourself; leave it to t
 
 Report rules:
 
-- Every unit gets a row, covered ones included. The matrix is the deliverable; the prose supports it.
+- Every unit gets a row, covered ones included (in a scoped audit, every named unit). The matrix is the deliverable;
+  the prose supports it.
 - The Implementation and Test columns hold the evidence — a `file:line`, or `—` when there is none.
   The Verdict column combines both into one word or phrase: `Covered`, `Test missing`,
   `Implementation missing`, `Partial (…)`, `Missing`, `n/a (…)`. In a single-mode audit, drop the
