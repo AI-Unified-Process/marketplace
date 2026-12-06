@@ -39,15 +39,19 @@ as `byte[]`.
 Flyway versioned migrations follow this naming pattern:
 
 ```
-V001__create_room_type_table.sql
-V002__create_guest_table.sql
-V003__create_reservation_table.sql
+V001__create_room_type_guest_and_reservation_tables.sql
+V002__add_email_to_guest.sql
 ```
+
+Write one script per change, never one per table: every new table, sequence, column, and constraint of the change
+goes into the same script, referenced tables first. A script per table splits one change into versions that only
+make sense together and leaves half of it applied when a later one fails. The description names the tables and the
+change, never the use case.
 
 ## Example Migration
 
 ```sql
--- V001__create_room_type_table.sql
+-- V001__create_room_type_guest_and_reservation_tables.sql (excerpt)
 
 CREATE SEQUENCE room_type_seq START WITH 1 INCREMENT BY 1 CACHE 50;
 
@@ -70,6 +74,7 @@ CREATE TABLE room_type
 5. Order tables so that referenced tables are created before referencing tables
 6. Validate the migration:
     - Verify all entities from the entity model have corresponding tables
-    - Verify all foreign keys reference tables that are created in the same or earlier migration
+    - Verify the change is one new migration file, not one per table
+    - Verify all foreign keys reference tables that are created earlier in the same script or in an earlier migration
     - Verify sequence names follow the pattern `{table_name}_seq`
     - Verify the SQL syntax is valid for the target database
