@@ -74,10 +74,11 @@ If `/use-case-test` is not installed, say so and stop; aiup-core ships both skil
    stack file does not exist, stop and hand off to `/stack`. When the E2E row's Test skill is not
    installed, name the plugin that ships it and stop. When the E2E row is missing or its Test skill is `–` (its
    Skill column is always `–`), stop and say what
-   to do: a project with a UI adds the E2E layer with `/stack` and the plugin that ships one —
-   `aiup-vaadin` (`vaadin-e2e-test`) for a Vaadin UI, `aiup-playwright` (`playwright-e2e-test`) for a TypeScript
-   UI; a project without a UI (a REST service) has no browser journey to automate — the test case stays a manual
-   script, and the use cases it chains are tested with `/use-case-test UC-YYY`.
+   to do: a project with a UI adds the E2E layer with `/stack` and the plugin that ships one, chosen by how its
+   test runs the application — in the test's own process, `aiup-vaadin` (`vaadin-e2e-test`) for a Vaadin UI; as a
+   separate process the browser drives, `aiup-playwright` (`playwright-e2e-test`) for a TypeScript UI; a project
+   without a UI (a REST service) has no browser journey to automate — the test case stays a manual script, and the
+   use cases it chains are tested with `/use-case-test UC-YYY`.
 4. Check the test case's `**Status:**` line and that of the use cases the journey chains — "Status of the
    Specification" under Shared Rules — and whether the markers of the Markers table
    find code for them. Name every use case that is not implemented yet, with `/use-case-implement UC-YYY`, and
