@@ -1,15 +1,16 @@
 ---
 name: flyway-schema
 description: >
-  Builds the migration layer of a use case (UC-XXX) with Flyway: versioned V*.sql scripts with sequences, tables,
-  snake_case columns, CHECK and UNIQUE constraints, and foreign keys from the entity model, placed in the migration
-  location docs/architecture/stack.md records: a complete table, with every attribute and constraint of the entity
-  model, for each entity the use case needs that has no table yet, and ALTER TABLE only where an existing table lags
-  behind the entity model. Marks a constraint that enforces a business rule with -- UC-XXX BR-YYY. Normally run by
-  /use-case-implement as the first layer; can be run directly, with a use case or for the whole entity model. Use when the
-  user asks to "create a migration", "write a Flyway migration", "add a column", "create the tables for UC-001",
-  "set up the database schema", or mentions Flyway, schema migration, DB migration, database versioning, or SQL
-  migration files in a project that combines layer plugins. Test data migrations belong to the test skills.
+  Builds the migration layer of a use case (UC-XXX) with Flyway: one versioned V*.sql script per change, never one
+  per table, with sequences, tables, snake_case columns, CHECK and UNIQUE constraints, and foreign keys from the
+  entity model, in the location docs/architecture/stack.md records: a complete table, with every attribute and
+  constraint of the entity model, for each entity the use case needs that has no table yet, and ALTER TABLE only where
+  an existing table lags behind the entity model. Marks a constraint that enforces a business rule with
+  -- UC-XXX BR-YYY. Normally run by /use-case-implement as the first layer; can run directly, for a use case or the
+  whole entity model. Use when the user asks to "create a migration", "write a Flyway migration", "add a
+  column", "create the tables for UC-001", "set up the database schema", or mentions Flyway, schema migration, DB
+  migration, database versioning, or SQL migrations in a project that combines layer plugins. Test data
+  migrations belong to the test skills.
 ---
 
 <!--
@@ -34,6 +35,13 @@ cases spreads one entity over many scripts that can never be merged, since Flywa
 `NOT NULL` column added later to a table that holds data needs a default or a backfill the entity model does not
 give. When the use case that creates a table cannot fill one of its required attributes, that is a specification
 gap: ask, never invent a default or drop the `NOT NULL`.
+
+The unit of a script is the change, not the table. One run writes one migration: every new table, sequence, column,
+and constraint the use case (or, without a use case, the entity model) needs goes into that one script, referenced
+tables first. A script per table splits one change into versions that only make sense together, lets a failed run
+leave half of it applied on a database without transactional DDL, and floods the migration directory. Only a change
+the database cannot run in one script — PostgreSQL's `CREATE INDEX CONCURRENTLY`, which refuses to run in a
+transaction — gets a script of its own; name the reason in the Handover.
 
 If the context7 MCP server is configured, use it for Flyway documentation lookups (script naming, placeholders,
 the database modules of the installed version); otherwise rely on the links under Resources.
@@ -115,13 +123,13 @@ missing coordinates in the Handover under `Build: missing`, so the user adds the
 Follow the numbering the existing migrations use. In a new project:
 
 ```
-V001__create_room_type_table.sql
-V002__create_guest_table.sql
-V003__add_email_to_guest.sql
+V001__create_room_type_guest_and_reservation_tables.sql
+V002__add_email_to_guest.sql
+V003__create_payment_table_and_add_status_to_reservation.sql
 ```
 
 The description names the tables and the change, never the use case: a table outlives the use case that created
-it.
+it. When a change touches many tables, name the main ones (`V004__create_invoice_tables.sql`).
 
 ## Schema Conventions
 
@@ -145,7 +153,7 @@ it.
 ## Example Migration
 
 ```sql
--- V001__create_room_type_table.sql
+-- V001__create_room_type_and_room_tables.sql
 
 CREATE SEQUENCE room_type_seq START WITH 1 INCREMENT BY 1 CACHE 50;
 
@@ -160,6 +168,17 @@ CREATE TABLE room_type
     CONSTRAINT room_type_name_uk UNIQUE (name),
     -- UC-004 BR-002: A room type sleeps between one and ten guests.
     CONSTRAINT room_type_capacity_ck CHECK (capacity BETWEEN 1 AND 10)
+);
+
+CREATE SEQUENCE room_seq START WITH 1 INCREMENT BY 1 CACHE 50;
+
+CREATE TABLE room
+(
+    id           BIGINT DEFAULT nextval('room_seq') PRIMARY KEY,
+    number       VARCHAR(10) NOT NULL,
+    room_type_id BIGINT      NOT NULL REFERENCES room_type (id),
+    -- UC-004 BR-003: A room number is used only once.
+    CONSTRAINT room_number_uk UNIQUE (number)
 );
 ```
 
@@ -185,6 +204,7 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 
 ## DO NOT
 
+- Write one script per table, or split one change over several versions.
 - Edit, rename, or delete a migration that may already have run — not even to fix it. Flyway checksums applied
   scripts; write a new migration that alters the schema instead.
 - Use auto-increment or identity columns for primary keys; use sequences.
@@ -203,14 +223,16 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
    version number. With a use case, compare each listed entity with that schema: an entity without a table needs
    its complete table, an existing table needs the columns and constraints the entity model gives it and the table
    lacks. When nothing is missing, write no migration and say so in the Handover.
-4. Write one migration per coherent change: sequences and tables for new entities, `ALTER TABLE` for new columns
-   and constraints of existing ones, referenced tables first.
+4. Write one migration for the whole change — see "Instructions": sequences and tables for new entities, then
+   `ALTER TABLE` for new columns and constraints of existing ones, referenced tables before referencing ones. Never
+   one script per table.
 5. Mark the constraints that enforce a business rule — see "Business Rule Markers".
 6. Check that Flyway runs at startup — see "Flyway on the Classpath".
 7. Validate the migration:
     - Every entity the use case needs (or, without a use case, every entity of the entity model) has its table, with
       a column for every attribute and every constraint the entity model gives it
-    - Every foreign key references a table created in the same or an earlier migration
+    - The run wrote one new migration (two only for a statement that cannot share it, with the reason)
+    - Every foreign key references a table created earlier in the same script or in an earlier migration
     - Sequence names follow `{table_name}_seq`; all identifiers are `snake_case`
     - The SQL is valid for the target database (the dialect of the existing migrations and the JDBC driver)
 
@@ -224,13 +246,12 @@ for this skill: add missing rows, correct rows that differ, touch no other row.
 
 ```text
 Handover from flyway-schema (UC-001)
-- V004__create_guest_table.sql — src/main/resources/db/migration/
+- V004__create_guest_table_and_add_room_type_to_reservation.sql — src/main/resources/db/migration/
   - table guest (id BIGINT pk ← guest_seq, version INTEGER NOT NULL DEFAULT 0,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL, email VARCHAR(255) NOT NULL, birth_date DATE NOT NULL,
     registered_at TIMESTAMP NOT NULL, archived BOOLEAN NOT NULL DEFAULT FALSE)
   - constraint guest_email_uk UNIQUE (email) — UC-001 BR-002
-- V005__add_room_type_to_reservation.sql
   - column reservation.room_type_id BIGINT → room_type(id)   (the entity model gained the relationship)
 Build: missing org.springframework.boot:spring-boot-starter-flyway, org.flywaydb:flyway-database-postgresql in
   hotel-app/pom.xml — add them, or Spring Boot 4 starts without migrating   (only when the check found a gap)
