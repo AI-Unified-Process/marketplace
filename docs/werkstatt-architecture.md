@@ -198,8 +198,9 @@ the default branch never holds a specification without its code, and the two nev
   feature, change and bug flows of the AI Unified Process.
 - **Serial inside a branch.** The UCs of one change run in one job, in id order. Give a UC that others include or
   extend the lower id.
-- **Parallel across branches.** Several change branches can run at the same time. Conflicts in `requirements.md` or
-  in migrations are solved at merge time, like any Git conflict.
+- **One run at a time per repository.** Several change branches can be open at the same time, but the stub's
+  `concurrency` group (`aiup-werkstatt`) runs one Werkstatt run per repository; the others wait in the queue.
+  Conflicts in `requirements.md` or in migrations are solved at merge time, like any Git conflict.
 - **Keep changes small.** A long-lived branch drifts away from the default branch. Rebase often, and merge one change
   before the next one touches the same area.
 - **The default branch is protected.** Only merged pull requests reach it.
