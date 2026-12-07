@@ -140,4 +140,6 @@ The history is now restored by the scenario's `setup` commands, which `fixture.s
 in `next-finishes-started-work` a correct answer failed two criteria on split judge votes; both are now regex graders
 on `session-log.md`. One fault was in a skill: `/architecture-decision` handed off to `/requirements` with an example
 NFR and a placeholder target of its own instead of the user's reason; the skill now says to quote that reason word for
-word (aiup-core 3.27.1).
+word (aiup-core 3.27.1). The first pull request run then showed that `/release-notes`, without a tag, asked only for
+a ref and left out the first-release choice when a commit looked like an earlier release; the skill now always offers
+both.
