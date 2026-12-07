@@ -703,8 +703,11 @@ GitHub; nothing is published to a registry. skills.sh scans the skills it lists.
   gets hand graders in `<scenario>/graders/` (`criterion:` names the checklist item, weights add up to its points,
   checked by `sync-eval-fixtures.sh`), mostly `regex` graders on the `trace` anchored on one `Write`, `Edit`, or
   `Bash` call of the agent that does not write `session-log.md` (the trace also holds the skill examples it read).
-  The workflow **Run evals** (`run-evals.yml`, started by hand, never on push: each case is a paid agent run) runs one
-  plugin's scenarios with `-j 1` and fails on `scripts/check_plugin_eval_result.py`, not on the exit code of
+  The workflow **Run evals** (`run-evals.yml`: by hand, and on a pull request that bumps a plugin's version, never on
+  a push to `main`: each case is a paid agent run) runs one plugin's scenarios with `-j 1`. On a pull request
+  `scripts/eval_plan.py` picks the bumped plugins and only the scenarios the changes reach (a scenario belongs to the
+  longest skill name it starts with; a script change reaches the skills that load it), once, without the ablation;
+  its job `result` is the check to require. It fails on `scripts/check_plugin_eval_result.py`, not on the exit code of
   `claude plugin eval`, which stayed 0 for runs that hung until their timeout. Its `plugin` choice lists exactly the
   folders under `evals/` (checked by `sync-eval-fixtures.sh`). It takes `CLAUDE_CODE_OAUTH_TOKEN` or
   `ANTHROPIC_API_KEY`, like the Werkstatt. Usage: [`docs/evals.md`](docs/evals.md).

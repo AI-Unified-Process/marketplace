@@ -1,8 +1,10 @@
 name: Run evals
 
 # Runs the eval scenarios of one plugin (evals/<plugin>/) with `claude plugin eval`, on the repository's own API key,
-# with and without the plugins. Started by hand only: every case is a full agent run, and the construction chain
-# scenarios cost about $4 each. The scenarios are converted by scripts/build_plugin_evals.py and the result is
+# with and without the plugins. Started by hand, and on a pull request that bumps a plugin's version: every case is
+# a full agent run, and the construction chain scenarios cost about $4 each. On a pull request,
+# scripts/eval_plan.py picks the bumped plugins and only the scenarios the pull request's changes reach, runs them
+# once without the ablation, and skips a push that reaches none of them; the job `result` is the check to require. The scenarios are converted by scripts/build_plugin_evals.py and the result is
 # checked by scripts/check_plugin_eval_result.py, because a run that hung until its timeout ended with exit 0.
 # Usage and how to read the result: docs/evals.md. Why: docs/design/evals.md.
 #
@@ -10,6 +12,10 @@ name: Run evals
 # ANTHROPIC_API_KEY (API billing).
 
 on:
+  # No paths filter: the job `result` must report on every pull request to be a required check. The plan job takes
+  # seconds and starts no paid run when no version changed.
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       plugin:
@@ -69,9 +75,19 @@ on:
 permissions:
   contents: read
 
+# By hand: one run at a time. On a pull request: a new push cancels the run of the previous one, whose code is
+# outdated; the new run plans the scenarios of the whole pull request again.
 concurrency:
-  group: run-evals
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('run-evals-pr-{0}', github.event.pull_request.number) || 'run-evals' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Defaults of a pull request run, where there are no inputs. EVAL_PR_MAX_COST_USD is a repository variable.
+env:
+  RUNS: ${{ inputs.runs || '1' }}
+  MIN_SCORE: ${{ inputs.min_score || '0.8' }}
+  MAX_COST_USD: ${{ inputs.max_cost_usd || vars.EVAL_PR_MAX_COST_USD || '40' }}
+  MODEL: ${{ inputs.model || 'claude-opus-5-5' }}
+  ABLATION: ${{ inputs.ablation || 'none' }}
 
 jobs:
   # One dispatch per plugin does not work: the concurrency group keeps only one pending run and cancels the others.
@@ -81,11 +97,32 @@ jobs:
       plugins: ${{ steps.list.outputs.plugins }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0  # the merge base and the previous push
+          persist-credentials: false
       - id: list
         env:
+          EVENT: ${{ github.event_name }}
           PLUGIN: ${{ inputs.plugin }}
           MORE: ${{ inputs.more_plugins }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.action == 'synchronize' && github.event.before || '' }}
+          FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
+          if [ "$EVENT" = pull_request ]; then
+            # Secrets do not reach a pull request from a fork: its evals run by hand after review.
+            if [ "$FORK" = true ]; then
+              echo "::notice::Pull request from a fork: no evals (start them by hand after review)."
+              echo 'plugins=[]' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            before=()
+            if [ -n "$BEFORE" ]; then before=(--before "$BEFORE"); fi
+            plugins=$(python3 scripts/eval_plan.py --base "$BASE" --head "$HEAD" "${before[@]}")
+            printf 'plugins=%s\n' "$plugins" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           plugins=()
           for p in $PLUGIN $MORE; do
             if [ ! -d "evals/$p" ] || [[ ! $p =~ ^aiup-[a-z0-9-]+$ ]]; then
@@ -94,17 +131,20 @@ jobs:
             fi
             [[ " ${plugins[*]} " == *" $p "* ]] || plugins+=("$p")
           done
-          printf 'plugins=%s\n' "$(printf '%s\n' "${plugins[@]}" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+          printf 'plugins=%s\n' "$(printf '%s\n' "${plugins[@]}" | jq -R '{plugin: ., cases: ""}' | jq -cs .)" \
+            >> "$GITHUB_OUTPUT"
 
   eval:
+    name: eval ${{ matrix.plugin }}
     needs: plan
+    if: needs.plan.outputs.plugins != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
-        plugin: ${{ fromJSON(needs.plan.outputs.plugins) }}
+        include: ${{ fromJSON(needs.plan.outputs.plugins) }}
     steps:
       - uses: actions/checkout@v6
 
@@ -139,10 +179,15 @@ jobs:
           npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.330
           claude --version
 
+      # On a pull request only the scenarios eval_plan.py picked are generated.
       - name: Generate the cases
         env:
           PLUGIN: ${{ matrix.plugin }}
-        run: python3 scripts/build_plugin_evals.py "$PLUGIN"
+          PLANNED: ${{ matrix.cases }}
+        run: |
+          case_args=()
+          for c in $PLANNED; do case_args+=(--case "$c"); done
+          python3 scripts/build_plugin_evals.py "$PLUGIN" "${case_args[@]}"
 
       # Runs against the repository root: every plugin a case loads must lie under the eval target. -j 1, because
       # parallel runs hung in API retries. The exit code is kept for the check below, which decides.
@@ -152,11 +197,6 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PLUGIN: ${{ matrix.plugin }}
           CASES: ${{ inputs.cases }}
-          RUNS: ${{ inputs.runs }}
-          MIN_SCORE: ${{ inputs.min_score }}
-          MAX_COST_USD: ${{ inputs.max_cost_usd }}
-          MODEL: ${{ inputs.model }}
-          ABLATION: ${{ inputs.ablation }}
         run: |
           # One of the two secrets is enough. Only a set one is passed on: an empty variable would still count.
           [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
@@ -177,8 +217,6 @@ jobs:
           echo "claude plugin eval exited $?"
 
       - name: Check the result
-        env:
-          MIN_SCORE: ${{ inputs.min_score }}
         run: python3 scripts/check_plugin_eval_result.py build/eval-result.json --min-score "$MIN_SCORE"
 
       - name: Collect the runs
@@ -197,3 +235,17 @@ jobs:
             build/eval-report.html
             build/runs/
           if-no-files-found: warn
+
+  # The one check to require in branch protection: the matrix jobs are named after the plugins and differ per pull
+  # request. Passes when no eval was planned (the job `eval` is skipped), fails when one failed or was cancelled.
+  result:
+    needs: [plan, eval]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PLAN: ${{ needs.plan.result }}
+          EVAL: ${{ needs.eval.result }}
+        run: |
+          echo "plan: $PLAN, eval: $EVAL"
+          [ "$PLAN" = success ] && { [ "$EVAL" = success ] || [ "$EVAL" = skipped ]; }

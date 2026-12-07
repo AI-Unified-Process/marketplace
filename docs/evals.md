@@ -10,8 +10,34 @@ For maintainers. Each plugin has eval scenarios in `evals/<plugin>/<scenario>/`:
 project, and a rubric (`criteria.json`, 100 points). Run a plugin's scenarios after changing one of its skills, to see
 whether the skill still does what the rubric asks, and how much better than an agent without the plugins.
 
-They run with `claude plugin eval` of Claude Code, on your own Claude plan or API key. Nothing runs them on a push:
-each scenario is a full agent session, and a construction chain scenario costs about $4 with the baseline.
+They run with `claude plugin eval` of Claude Code, on your own Claude plan or API key. They run on a pull request
+that bumps a plugin's version (below), never on a push to `main`: each scenario is a full agent session, and a
+construction chain scenario costs about $4 with the baseline.
+
+## On a pull request that bumps a version
+
+**Run evals** also runs on every pull request. `scripts/eval_plan.py` plans it:
+
+- **Which plugins:** those whose version in the root `plugin.json` differs from the merge base. A pull request that
+  bumps no version starts no paid run.
+- **Which scenarios:** only those the pull request's changes reach. A changed skill runs its own scenarios (a
+  scenario belongs to the longest skill name it starts with), and those of every skill that names one of its changed
+  scripts, transitively: a change to `validate_use_case.py` also runs `/spec-review` and `/next`, through
+  `spec_lint.py`. A changed agent runs the scenarios of the coverage skills, a changed `rules/` or MCP configuration
+  every scenario of the plugin, a changed scenario itself. README, NOTICE, LICENSE, and the manifests reach nothing.
+- **Only the bumped plugin's own scenarios.** A change to a layer skill does not rerun the `aiup-core` chain
+  scenarios that load it; start those by hand.
+- **Each push** cancels the run of the previous one and plans the whole pull request again, but starts nothing when
+  the push itself reaches none of the planned scenarios (a typo in a README after the bump).
+- **Settings:** one run per scenario, `ablation: none`, `min_score` 0.8, `claude-opus-5-5`, and a cost ceiling of $40
+  per plugin, or the repository variable `EVAL_PR_MAX_COST_USD`. A ceiling reached fails the job as partial.
+- **Forks:** secrets do not reach a pull request from a fork, so it gets no evals; start them by hand after review.
+
+To make a failing eval block the merge, require the check **Run evals / result** in the branch protection of `main`.
+It passes when nothing was planned and fails when an eval failed or was cancelled. The per-plugin jobs are named
+`eval <plugin>` and change from one pull request to the next, so they cannot be required themselves.
+
+To see the plan before you push: `python3 scripts/eval_plan.py --base origin/main --head HEAD`.
 
 ## In GitHub Actions
 
@@ -47,7 +73,7 @@ report with every grader's verdict, and `runs/<case>/<arm>-<n>/` with each run's
 whose tool call the safety classifier refused to run is reported invalid, not as a low score: rerun it. Read those before changing a grader or
 a skill.
 
-`aiup-core` has 52 scenarios; run it with a `cases` glob, not as a whole. The other plugins have 1 to 15.
+`aiup-core` has 53 scenarios; run it with a `cases` glob, not as a whole. The other plugins have 1 to 15.
 
 ## On your machine
 

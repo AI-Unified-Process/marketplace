@@ -80,6 +80,9 @@ jobs:
         run: |
           # layer-skill and agent fixtures of the scenarios must be copies of the real files
           scripts/sync-eval-fixtures.sh --check
+          # which scenarios a pull request that bumps a version runs (run-evals.yml); every scenario starts with a
+          # skill name of its plugin
+          python3 scripts/eval_plan.py --self-test
           python3 aiup-core/skills/spec-review/scripts/spec_lint.py --self-test
           python3 aiup-core/skills/user-guide/scripts/guide_anchor.py --self-test
           python3 aiup-core/skills/use-case-coverage/scripts/coverage_report.py --self-test

@@ -50,6 +50,15 @@ The maintainers run the scenarios with `claude plugin eval`, on their own Claude
 `build/plugin-evals/` (not committed). How to run them, locally or with the workflow **Run evals**:
 [Running the evals](../evals.md).
 
+- **Automatically only on a version bump, and only what the change reaches.** A pull request that bumps a plugin's
+  version runs the scenarios its changes reach (`scripts/eval_plan.py`), once each and without the ablation. The
+  version bump is the moment a change reaches users (Claude Code updates an installed plugin only then), so it is the
+  moment to pay for the check; on a push to `main` the release already exists and a failure could only report. The
+  whole suite of `aiup-core` costs too much for every bump, so the plan follows the skills: a scenario belongs to the
+  longest skill name it starts with (checked by the self-test), and a script change reaches the skills that load it
+  with `load_sibling`. A change to a layer skill does not rerun the `aiup-core` chain scenarios: they test the
+  orchestrator, and rerunning them for every layer bump would double the cost of a small change. The delta to an
+  agent without the plugins is what the ablation measures; it changes slowly and stays a run by hand.
 - The eval runs against the repository root, because every plugin a case loads must lie under the directory the
   eval runs against.
 - Each checklist item becomes one `llm` grader with `max_score` as its weight; the run also measures the same task
