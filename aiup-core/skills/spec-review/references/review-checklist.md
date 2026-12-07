@@ -10,6 +10,16 @@ The checks below need understanding, so `spec_lint.py` cannot make them. Each on
 how to tell a finding from a false alarm. Severity is `warning` when the defect will make the implementation or the
 tests wrong, and `info` when it only makes the specification harder to read or maintain. Never `error`.
 
+## What to Read
+
+Read the documents in scope, plus what they depend on: the use cases a rule or a test case refers to,
+`requirements.md`, `entity_model.md` (with the module files under `entity_model/` it links), `glossary.md`,
+`use_cases.puml` (or the module diagram), and the `Open` and `Answered` questions of `open_questions.md` and the ADRs
+(`ADR-*.md` under a `decisions/`, `adr/`, or `adrs/` folder) when present. For a single use case, also read the
+business rules of the other use cases, because contradictions and duplicates live across files. An ambiguity an open
+question already asks is no new finding; name the question instead. Skip a check whose finding the lint already
+reported for the same element.
+
 ## 1. Contradictions
 
 **Where:** business rules across all use cases; rules against the Main Success Scenario and alternative flows of

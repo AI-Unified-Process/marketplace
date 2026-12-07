@@ -29,10 +29,20 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
   `/spec-review impact` adds the untraced, advisory part and the hand-offs, so change impact analysis needs no skill
   and no parser of its own. `--next` prints the project state and the next command for `/next`; see
   [Next step](next.md).
-- **Part B, the SKILL.md with `references/review-checklist.md`** — the agent's semantic review (contradictions,
-  reworded duplicates, wrong level, completeness, testability, ambiguity, entity-model consistency, trigger and
-  preconditions, actors, missing NFR and constraint references). Its findings are
-  `warning`/`info` only and never block.
+- **Part B, the read-only sub-agent `aiup-core/agents/spec-reviewer.md` with `references/review-checklist.md`** —
+  the semantic review (contradictions, reworded duplicates, wrong level, completeness, testability, ambiguity,
+  entity-model consistency, trigger and preconditions, actors, missing NFR and constraint references). Its findings
+  are `warning`/`info` only and never block.
+- **A sub-agent, for the same reasons as the coverage audit.** `/spec-review` usually runs right after
+  `/use-case-spec`, in the same conversation. Inline, the agent that wrote the use case reviews it, and it reads what
+  it meant, not what it wrote. The sub-agent starts with a clean context and judges only the files on disk; its tools
+  are `Read, Grep, Glob`, so it cannot edit what it reviews; and on a whole-project review the documents it reads stay
+  out of the main conversation. The skill stays the front door: it runs the lint (the agent has no Bash) and passes
+  only the scope and the lint output, never a summary, the author's intent, or the findings of an earlier run, which
+  would anchor the review. The verdict, the JSON result, the comparison of repeated runs, and the hand-offs stay in
+  the skill. One agent reviews the whole scope: contradictions and duplicates live across files, so one agent per use
+  case would miss them. The checklist stays in the skill folder, not in the agent, because hosts that install one
+  skill folder at a time have no `agents/`: there the skill follows the checklist inline.
 - **Converges.** The verdict states **Ready for Approved** (lint exit 0, no open semantic warning); `info`
   findings get no fix command, and a repeated run in the same conversation reports what changed since the last one
   instead of a fresh list. Without this, every fix is followed by a review that finds the next thing.

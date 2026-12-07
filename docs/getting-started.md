@@ -126,7 +126,9 @@ Before a use case moves to Approved, review the specifications against each othe
 The review has two parts. A bundled script (`spec_lint.py`, Python only) reports what is certain: a use case of the
 diagram without a specification, duplicated ids, references to requirements, rules, or use cases that do not exist,
 uncovered functional requirements, BPMN activities without a use case, weak words, and synonyms the glossary says to
-avoid. The same script can fail a CI build. The agent then adds advisory findings that need judgment: contradicting
+avoid. The same script can fail a CI build. A read-only sub-agent, [`spec-reviewer`](../aiup-core/agents/spec-reviewer.md),
+then adds advisory findings that need judgment. It starts with a clean context, so it judges what is written in the
+files, not what the author meant: contradicting
 or duplicated business rules, UI or technical detail in a use case, steps that can fail without an alternative flow,
 untestable rules, wrong or missing actors, unreferenced NFRs and constraints, and data that does not match the
 entity model. The skill reports only; fixes go through

@@ -135,6 +135,8 @@ skills; otherwise run `npx skills add` in the Codespace — for example as the `
 
 The plugin-level `rules/` and `agents/` directories are not skills and are not copied: the skills that need
 `agents/uc-coverage.md` or `agents/uc-coverage-layered.md` locate it with a glob and say so if it is missing.
+`/spec-review` needs no file of `agents/`: without the `spec-reviewer` sub-agent it does the semantic review itself
+with the checklist in its own `references/` folder.
 
 ## Gemini CLI
 
@@ -178,6 +180,8 @@ servers and `type: "local"` with a command array for local servers:
   [`uc-coverage-layered`](../../aiup-core/agents/uc-coverage-layered.md) as an instruction document. Where a host has
   neither, point the assistant at that file directly — the checklist is host-independent. `/coverage-check` in the
   deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa` does the same with the plugin's `uc-coverage` agent.
+  `/spec-review` delegates its semantic review to the `spec-reviewer` sub-agent where there is one, and otherwise
+  follows `references/review-checklist.md` of its own skill folder, so it works on every host.
 - `/use-case-implement` and `/use-case-test` run the layer skills by name. A host that cannot invoke one skill from another
   loads the layer skill's `SKILL.md` by glob instead, so install every layer skill `docs/architecture/stack.md` names.
 - The files under `docs/` remain compatible even when different steps are run by different agents.
