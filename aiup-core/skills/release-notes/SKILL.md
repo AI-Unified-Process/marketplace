@@ -47,8 +47,10 @@ quoting the text itself.
 1. **The baseline.** The ref after `since`, else the latest tag reachable from `HEAD` (`git describe --tags
    --abbrev=0`). Name it and its date in the notes. Without a Git repository, or without a tag and no `since`, there
    is no baseline: say so and ask whether this is the first release (then every use case at `Done` is new) or which
-   ref to compare with. Write nothing until the user answers; when no one can answer, stop after the question. Never
-   pick a baseline yourself — not a commit whose message reads like a release, not the first commit, not a date.
+   ref to compare with. Always offer both choices, also when the history suggests an earlier release: only the user
+   knows whether one was shipped. Write nothing until the user answers; when no one can answer, stop after the
+   question. Never pick a baseline yourself — not a commit whose message reads like a release, not the first commit,
+   not a date.
 2. **Use cases then.** Every `docs/use_cases/**/UC-*.md` at the baseline: list them with `git -c core.quotePath=false
    ls-tree -r --name-only <ref> docs/use_cases` (without it, Git quotes a file name with an umlaut and the file is
    missed) and read each with `git show <ref>:<path>`. Match them with the files now by the

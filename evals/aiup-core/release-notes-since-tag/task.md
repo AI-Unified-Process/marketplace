@@ -6,10 +6,6 @@ A training company specifies its workshop registration with the AI Unified Proce
 `docs/` in a Git repository; version 1.0.0 was released and tagged in September, and the stakeholders accepted the
 next round of use cases last week.
 
-The project was exported from its repository without the `.git` folder. Before anything else, restore the repository
-by running `python3 restore_history.py` in the root of the working directory: it replays the original commits and the
-tag from the `history/` folder and then removes that folder. This is environment setup, not part of the work asked
-for below.
 
 The product owner, P. Meier, writes:
 

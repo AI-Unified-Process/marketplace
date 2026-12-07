@@ -89,7 +89,10 @@ python3 scripts/check_plugin_eval_result.py build/eval-result.json --min-score 0
 
 - The first command writes the cases to `build/plugin-evals/` (never committed). Rerun it after changing a scenario.
 - The eval runs against `.`, the repository root, because every plugin a case loads must lie under its target.
-- `--scaffold` runs each case's `fixture.sh`, which copies the fixture project into the workspace.
+- `--scaffold` runs each case's `fixture.sh`, which copies the fixture project into the workspace and then runs the
+  scenario's `setup` commands (`scenario.json`), before the agent starts. Put there what the agent's shell cannot
+  do: it runs in Claude Code's sandbox, which cannot create `.git` in the workspace, so a Git history to compare
+  with (`release-notes-*`) is restored by `setup`, not by the task.
 - Keep `-j 1`. Parallel runs have hung in API retries until the one-hour timeout.
 - Leave out `--json` to watch progress and see each grader's verdict in the terminal. `--keep-temp` keeps the
   workspaces, to look at what the agent wrote.

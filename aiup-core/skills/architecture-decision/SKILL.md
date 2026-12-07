@@ -97,8 +97,10 @@ which requirement the decision serves, it is not the decision.
 3. **Find the requirements it serves.** Propose the `NFR-` and `C-` rows the decision answers to, and say why for
    each. When none fits, or only an `FR-` does, ask the user which quality or constraint drives the decision. When
    it is not in the requirements yet, write nothing: hand off to `/requirements` to add the NFR or constraint first,
-   with the wording the user gave, and run this skill again afterwards. Never add a requirement yourself, and never
-   leave the line empty.
+   with the wording the user gave, and run this skill again afterwards. The hand-off quotes the user's reason word
+   for word as the text to start the NFR or constraint from (for example `/requirements` with "the order page must
+   load at once during the sales peak"); it does not replace it with a wording or a target value of your
+   own. Never add a requirement yourself, and never leave the line empty.
 4. **Check the accepted ADRs.** For each `Accepted` ADR, decide whether the new decision contradicts it (both cannot
    hold), replaces it (same question, new answer), or overlaps with it (same area, compatible). Name each one with
    the reason. A contradiction or replacement is resolved before writing: the new ADR supersedes the old one, or the
