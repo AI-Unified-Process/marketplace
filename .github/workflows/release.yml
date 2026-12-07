@@ -1,0 +1,70 @@
+# Creates a GitHub release for each plugin version that has none yet: tag <plugin>-v<version> on the commit
+# that set the version in the plugin's root plugin.json, notes from scripts/release-notes.sh (the plugin's commits
+# since its previous version). Pushes that touch a plugin without a version bump find the release already there and
+# skip it. A run via workflow_dispatch creates any release that is still missing.
+#
+# Claude Code installs from the marketplace in this repository and `npx skills` from GitHub, so nothing is
+# uploaded anywhere: the release is the record of what a version changed.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aiup-core/**'
+      - 'aiup-vaadin-jooq/**'
+      - 'aiup-angular-jpa/**'
+      - 'aiup-blazor-dotnet/**'
+      - 'aiup-nestjs-nextjs/**'
+      - 'aiup-flyway/**'
+      - 'aiup-jooq/**'
+      - 'aiup-jpa/**'
+      - 'aiup-spring-boot/**'
+      - 'aiup-vaadin/**'
+      - 'aiup-angular/**'
+      - 'aiup-playwright/**'
+      - 'aiup-drizzle/**'
+      - 'aiup-nestjs/**'
+      - 'aiup-nextjs/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+# One run at a time: two pushes in quick succession would both find the release missing, and the second
+# `gh release create` would then fail on the tag the first one just created.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [aiup-core, aiup-vaadin-jooq, aiup-angular-jpa, aiup-blazor-dotnet, aiup-nestjs-nextjs,
+                 aiup-flyway, aiup-jooq, aiup-jpa, aiup-spring-boot, aiup-vaadin, aiup-angular, aiup-playwright,
+                 aiup-drizzle, aiup-nestjs, aiup-nextjs]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0  # release notes need the plugin's history since its previous version
+
+      - name: Create the GitHub release of ${{ matrix.plugin }} if it is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          plugin="${{ matrix.plugin }}"
+          read -r tag commit < <(scripts/release-notes.sh "$plugin" --tag)
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice::Release $tag already exists — skipping"
+            exit 0
+          fi
+
+          scripts/release-notes.sh "$plugin" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$commit" \
+            --title "$plugin ${tag#"$plugin-v"}" --notes-file "$RUNNER_TEMP/notes.md"

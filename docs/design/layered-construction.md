@@ -26,7 +26,7 @@ layer plugins can. Rules that hold it together:
 - **Layer plugins describe themselves.** Each build skill, and each E2E test skill, ships `references/layer.md` with
   its catalog row (plugin, layer, skill, test skill, Tests run, Detect); `/stack` discovers installed skills by
   listing `*/references/layer.md` in the project's skill folders (`.claude/skills/`, `.github/skills/`, … — hidden,
-  Tessl-symlinked, and gitignored in managed mode, so a default `rg` or a `find` without `-L` misses them), in
+  sometimes symlinked and gitignored by the installer, so a default `rg` or a `find` without `-L` misses them), in
   `~/.claude/skills/`, and, for Claude Code marketplace installs, under each `installPath` of
   `~/.claude/plugins/installed_plugins.json` minus plugins disabled in `enabledPlugins` (fallback: the sibling
   plugins in the marketplace cache, newest version). Where the host lists the session's skills, that list decides
@@ -115,7 +115,7 @@ layer plugins can. Rules that hold it together:
   marker list, so core needs no knowledge of any stack's markers and no glob into another plugin.
 - **Names never collide with combined stacks.** Core's orchestrators are `use-case-<step>` and `test-case-<step>`
   names, next to `/use-case-spec` and `/test-case`, and layer skills are `<technology>-<layer>[-test]`, so old and
-  new plugins can coexist on Tessl (`tessl__<skill>`). The names are final: they stay when the combined stacks are gone.
+  new plugins can coexist in one skill folder. The names are final: they stay when the combined stacks are gone.
 - **The TypeScript stack keeps the same shape (#50).** `aiup-drizzle`, `aiup-nestjs`, and `aiup-nextjs` replace
   `aiup-nestjs-nextjs`; E2E stays with `aiup-playwright`. Four differences from the Java stacks are deliberate.
   `aiup-drizzle` holds both Migration and Persistence, because `schema.ts` is the input of both, and it declares

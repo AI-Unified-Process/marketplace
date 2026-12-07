@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Verify that every file reference in a SKILL.md or a skill reference document stays inside its own skill folder.
 #
-# Hosts other than the Claude Code marketplace install skills one folder at a time: Tessl symlinks
-# each skill to `.github/skills/tessl__<skill>` (or `.claude/skills/`, `.codex/skills/`, ...), and
-# manual installs copy single skill folders. The agent then sees only that folder, so a link such
+# Hosts other than the Claude Code marketplace install skills one folder at a time: `npx skills` copies
+# each skill to `.claude/skills/<skill>` (or `.agents/skills/`, `.github/skills/`, ...), older installs
+# carry a host prefix such as `tessl__<skill>`, and manual installs copy single skill folders. The agent
+# then sees only that folder, so a link such
 # as `../implement/references/project-layout.md` or `../../rules/mcp-servers.md` resolves to a path
 # that does not exist. Files in other skills or at plugin level (`rules/`, `agents/`) must be named
 # by a glob in prose (see CLAUDE.md, "Skill file references"), never linked with `../`.
@@ -14,10 +15,10 @@
 # are skipped as a whole for the same reason: a skill copies them into the user's docs/, where their
 # links resolve (the same list as the copyright exclusions in check-copyright-headers.sh).
 #
-# Tessl publishes only Markdown and Python files from a skill folder and silently drops the rest, so
-# a `references/Example.java` or `references/process.bpmn` exists in the repository but not in the
-# installed skill. Every file in a skill folder must therefore be `.md` or `.py`; wrap other files in
-# Markdown as one fenced code block (`references/Example.java.md`).
+# A skill folder holds only Markdown and Python files: skill registries have published nothing else and
+# silently dropped the rest, so a `references/Example.java` or `references/process.bpmn` existed in the
+# repository but not in the installed skill (#37). Wrap other files in Markdown as one fenced code block
+# (`references/Example.java.md`).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -105,7 +106,7 @@ for file in "${files[@]}"; do
 done
 
 while IFS= read -r f; do
-  error "$f: Tessl does not publish this file type; wrap it in Markdown as $f.md with one fenced code block"
+  error "$f: a skill folder holds only .md and .py files; wrap it in Markdown as $f.md with one fenced code block"
 done < <(find aiup-*/skills -type f ! -name '*.md' ! -name '*.py' ! -path '*/__pycache__/*' ! -name .DS_Store | sort)
 
 # A script of another skill is run from its fixed sibling path, never from whatever a glob matches (Snyk E004).

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Verify the front matter of every SKILL.md against the limits of the Agent Skills spec that the
-# Tessl registry enforces on publish: `name` matches the skill folder, has at most 64 characters of
-# lowercase letters, digits, and hyphens; `description` is present and has at most 1024 characters.
+# Verify the front matter of every SKILL.md against the limits of the Agent Skills spec: `name` matches
+# the skill folder, has at most 64 characters of lowercase letters, digits, and hyphens; `description` is
+# present and has at most 1024 characters.
 #
-# A publish that breaks one of these limits fails only in the publish workflow after the merge, and
-# the registry keeps serving the previous version (aiup-core stayed at 2.6.0 from 2.7.0 to 2.16.0
+# Hosts and skill directories that enforce the spec refuse or skip a skill that breaks one of these
+# limits, without failing anything here (a registry once kept aiup-core at 2.6.0 from 2.7.0 to 2.16.0
 # because of a 1301-character description). This check fails the pull request instead.
 set -euo pipefail
 

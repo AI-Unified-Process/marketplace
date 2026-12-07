@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Checks that each plugin's Agent Plugins manifests (plugin.json, mcp.json — agent-plugins.org)
-# stay consistent with the Claude Code manifests (.claude-plugin/plugin.json, .mcp.json),
-# the Tessl manifest (.tessl-plugin/plugin.json), and the Tessl project file (tessl.json).
+# stay consistent with the Claude Code manifests (.claude-plugin/plugin.json, .mcp.json).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -12,9 +11,9 @@ MCP_SCHEMA="https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 fail=0
 error() { echo "ERROR: $1" >&2; fail=$((fail + 1)); }
 
-# A plugin missing from the publish workflow is never released, and one missing from the marketplace is never
-# installable in Claude Code; neither fails anywhere else.
-publish=".github/workflows/publish-tessl.yml"
+# A plugin missing from the release workflow never gets a GitHub release, and one missing from the marketplace is
+# never installable in Claude Code; neither fails anywhere else.
+publish=".github/workflows/release.yml"
 publish_matrix=$(sed -n '/plugin: \[/,/\]/p' "$publish" | tr -d '[],' | tr -s ' \n' '\n\n')
 # The entries of on.push.paths, uncommented list items only: a commented-out "# - 'aiup-x/**'" publishes nothing.
 publish_paths=$(sed -n "/^ *paths:/,/^ *[a-z_-]*:[^']*\$/p" "$publish" | sed -n "s/^ *- *'\([^']*\)' *\(#.*\)\{0,1\}\$/\1/p")
@@ -23,15 +22,13 @@ for dir in aiup-*/; do
   plugin="${dir%/}"
   root="$plugin/plugin.json"
   claude="$plugin/.claude-plugin/plugin.json"
-  tessl="$plugin/.tessl-plugin/plugin.json"
-  tessl_project="$plugin/tessl.json"
   marketplace=".claude-plugin/marketplace.json"
   root_mcp="$plugin/mcp.json"
   claude_mcp="$plugin/.mcp.json"
 
   fail_before=$fail
   missing=0
-  for f in "$root" "$claude" "$tessl" "$tessl_project" "$marketplace" "$root_mcp" "$claude_mcp"; do
+  for f in "$root" "$claude" "$marketplace" "$root_mcp" "$claude_mcp"; do
     if [ ! -f "$f" ]; then
       error "$f is missing"
       missing=1
@@ -45,19 +42,14 @@ for dir in aiup-*/; do
   name=$(jq -r .name "$claude")
   [ "$name" = "$plugin" ] || error "$claude: name must be the plugin directory name $plugin, not $name"
   [ "$(jq -r .name "$root")" = "$name" ] || error "$root: name must be $name (from $claude)"
-  [ "$(jq -r .name "$tessl")" = "ai-unified-process/$name" ] || error "$tessl: name must be ai-unified-process/$name"
-  [ "$(jq -r .name "$tessl_project")" = "ai-unified-process/$plugin" ] ||
-    error "$tessl_project: name must be ai-unified-process/$plugin, not $(jq -r .name "$tessl_project")"
 
   version=$(jq -r .version "$claude")
-  # A version missing from all three files would compare equal ("null" = "null") and publish nothing.
+  # A version missing from both files would compare equal ("null" = "null") and publish nothing.
   printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || error "$claude: version must be MAJOR.MINOR.PATCH, not $version"
   [ "$(jq -r .version "$root")" = "$version" ] || error "version mismatch: $root has $(jq -r .version "$root"), $claude has $version"
-  [ "$(jq -r .version "$tessl")" = "$version" ] || error "version mismatch: $tessl has $(jq -r .version "$tessl"), $claude has $version"
 
   description=$(jq -r .description "$claude")
   [ "$(jq -r .description "$root")" = "$description" ] || error "$root: description must match $claude"
-  [ "$(jq -r .description "$tessl")" = "$description" ] || error "$tessl: description must match $claude"
 
   marketplace_count=$(jq --arg name "$name" '[.plugins[] | select(.name == $name)] | length' "$marketplace")
   [ "$marketplace_count" -eq 1 ] || error "$marketplace: expected exactly one entry for $name"
@@ -71,11 +63,8 @@ for dir in aiup-*/; do
 
   # A dependency on a plugin that does not exist, or on a version above the one in this repository, passes
   # everywhere else and breaks every install: Claude Code cannot resolve it. Only the Claude Code manifest
-  # carries dependencies (the Agent Plugins and Tessl manifests have no such field).
-  for manifest in "$root" "$tessl"; do
-    [ "$(jq 'has("dependencies")' "$manifest")" = false ] ||
-      error "$manifest: dependencies belong in $claude only"
-  done
+  # carries dependencies (the Agent Plugins manifest has no such field).
+  [ "$(jq 'has("dependencies")' "$root")" = false ] || error "$root: dependencies belong in $claude only"
   jq -e '(.dependencies // []) | type == "array" and all(.[]; type == "object" and (.name | type == "string") and (.version | type == "string"))' \
     "$claude" > /dev/null || error "$claude: dependencies must be a list of {name, version}"
   while IFS=$'\t' read -r dep_name dep_constraint; do
@@ -97,7 +86,7 @@ for dir in aiup-*/; do
   done < <(jq -r '(.dependencies // [])[]? | objects | [.name // "", .version // ""] | @tsv' "$claude" 2>/dev/null)
 
   # A "rules" directory declared in a manifest that does not exist ships no rules.
-  for manifest in "$root" "$claude" "$tessl"; do
+  for manifest in "$root" "$claude"; do
     rules=$(jq -r '.rules // empty | if type == "array" then .[] else . end' "$manifest")
     while IFS= read -r path; do
       [ -n "$path" ] || continue

@@ -11,8 +11,7 @@ project, and a rubric (`criteria.json`, 100 points). Run a plugin's scenarios af
 whether the skill still does what the rubric asks, and how much better than an agent without the plugins.
 
 They run with `claude plugin eval` of Claude Code, on your own Claude plan or API key. Nothing runs them on a push:
-each scenario is a full agent session, and a construction chain scenario costs about $4 with the baseline. Tessl runs
-them at publication only when the repository variable `TESSL_PUBLISH_EVALS` is `true`.
+each scenario is a full agent session, and a construction chain scenario costs about $4 with the baseline.
 
 ## In GitHub Actions
 
@@ -55,7 +54,7 @@ a skill.
 Claude Code 2.1.330 or later, from the repository root:
 
 ```sh
-python3 scripts/tessl_to_plugin_evals.py aiup-core
+python3 scripts/build_plugin_evals.py aiup-core
 claude plugin eval . --eval-dir build/plugin-evals/aiup-core/evals --case 'open-questions-*' \
   --scaffold --trust-plugin --allow-tools Write Edit Bash \
   --runs 1 -j 1 --threshold 0.8 --no-publish --max-cost-usd 5 --json build/eval-result.json

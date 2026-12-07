@@ -55,16 +55,6 @@ installs it too. Do not combine the layer plugins with a combined stack plugin.
 
 ## Installation
 
-### Tessl
-
-Tessl does not install dependencies, so name all of them:
-
-```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-nestjs
-tessl install ai-unified-process/aiup-drizzle
-```
-
 ### Claude Code
 
 ```text
@@ -74,6 +64,18 @@ tessl install ai-unified-process/aiup-drizzle
 ```
 
 See the marketplace [installation guides](../docs/installation/) for other agents and manual adoption.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-nestjs
+npx skills add AI-Unified-Process/marketplace/aiup-drizzle
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand. See [Agent Plugins and manual installation](../docs/installation/other-agents.md).
 
 ## MCP servers
 

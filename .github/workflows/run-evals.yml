@@ -2,7 +2,7 @@ name: Run evals
 
 # Runs the eval scenarios of one plugin (evals/<plugin>/) with `claude plugin eval`, on the repository's own API key,
 # with and without the plugins. Started by hand only: every case is a full agent run, and the construction chain
-# scenarios cost about $4 each. The scenarios are converted by scripts/tessl_to_plugin_evals.py and the result is
+# scenarios cost about $4 each. The scenarios are converted by scripts/build_plugin_evals.py and the result is
 # checked by scripts/check_plugin_eval_result.py, because a run that hung until its timeout ended with exit 0.
 # Usage and how to read the result: docs/evals.md. Why: docs/design/evals.md.
 #
@@ -142,7 +142,7 @@ jobs:
       - name: Generate the cases
         env:
           PLUGIN: ${{ matrix.plugin }}
-        run: python3 scripts/tessl_to_plugin_evals.py "$PLUGIN"
+        run: python3 scripts/build_plugin_evals.py "$PLUGIN"
 
       # Runs against the repository root: every plugin a case loads must lie under the eval target. -j 1, because
       # parallel runs hung in API retries. The exit code is kept for the check below, which decides.

@@ -59,13 +59,6 @@ Do not combine the layer plugins with a combined stack plugin (`aiup-blazor-dotn
 
 ## Installation
 
-### Tessl
-
-```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-flyway
-```
-
 ### Claude Code
 
 ```text
@@ -75,6 +68,17 @@ tessl install ai-unified-process/aiup-flyway
 ```
 
 See the marketplace [installation guides](../docs/installation/) for other agents and manual adoption.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-flyway
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand. See [Agent Plugins and manual installation](../docs/installation/other-agents.md).
 
 ## MCP servers
 

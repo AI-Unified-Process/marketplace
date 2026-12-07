@@ -6,27 +6,27 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 # Eval scenarios
 
-Each plugin's scenarios can be published with it, and the Tessl registry then runs them to compute the Impact
-score (see *Running the scenarios without Tessl* for when they are not). The scenarios are also the only regression tests the skills have, so they exist for the maintainers as much
-as for the score (#47).
+The scenarios are the only regression tests the skills have: they show whether a skill still does what its rubric
+asks, and how much better than an agent without the plugins (#47). They were first written for the Tessl registry,
+which ran them at publication to compute its Impact score; since the plugins are no longer published there, the
+maintainers run them with `claude plugin eval`.
 
 The scenarios live in `evals/<plugin>/` at the repository root, not in the plugin folder. The Claude directory
 submits a plugin folder alone, and its validation refuses what the fixtures hold: `.puml` files, a `package.json`
-with scripts, and more than 2,000 files in `aiup-core`. When it uploads them, the Tessl publish workflow copies
-`evals/<plugin>/` to `<plugin>/evals/` in the runner before it publishes, so the registry gets the scenarios with the
-plugin.
+with scripts, and more than 2,000 files in `aiup-core`.
 
 - **At least two scenarios per core skill.** The first covers the main path. The second covers one rule that is
   easy to break, such as `/architecture-decision` refusing an ADR without an NFR or constraint, the spec lint
   baseline on a rerun, or `/acceptance-protocol` keeping a use case at `Tested`. A skill with one scenario can lose
   that rule without anyone noticing.
-- **Real layer skills, not stubs.** Tessl installs only the plugin under test. A core scenario that runs
+- **Real layer skills, not stubs.** A scenario holds everything its task needs. A core scenario that runs
   `/use-case-implement`, `/use-case-test`, or a coverage audit therefore ships the layer skills under
   `layer-skills/<skill>/` and the coverage agent under `agents/`. These used to be trimmed stubs written by hand.
   They drifted: the `@UseCase` markers lacked `requirements`, and the agent lacked module paths and open questions.
   So the scenarios graded contracts that no longer existed. The fixtures are now exact copies.
   `scripts/sync-eval-fixtures.sh` writes them, and its `--check` fails CI when a skill changes without its copies.
-  Real copies make each run longer and use more tokens. The registry should measure what users install.
+  `claude plugin eval` loads the real plugins in their place (below), so the copies matter where a runner installs
+  only the plugin under test; they must still describe what users install.
 - **Seeded stack files follow the template.** A scenario's `docs/architecture/stack.md` is project content, but it
   aged the same way: an old header, no `**E2E scope:**` line, marker rows from older markers references (#58).
   `scripts/sync_eval_stack_files.py`, run by `sync-eval-fixtures.sh`, keeps the parts the template and the layer
@@ -43,19 +43,17 @@ plugin.
 - **The grader sees files, not the conversation.** A criterion about what the agent said (a report, a Handover, a
   hand-off) works only because the task asks for every message in `session-log.md`.
 
-## Running the scenarios without Tessl
+## Running the scenarios
 
-The Tessl publish-time eval counts against the Tessl subscription, so the publish workflow uploads the scenarios only
-when the repository variable `TESSL_PUBLISH_EVALS` is `true`. Without it, the plugins are published without
-scenarios and the maintainers run them with `claude plugin eval`, on their own Claude plan or API key.
-`evals/<plugin>/` stays the single source; `scripts/tessl_to_plugin_evals.py` writes generated cases to
+The maintainers run the scenarios with `claude plugin eval`, on their own Claude plan or API key.
+`evals/<plugin>/` stays the single source; `scripts/build_plugin_evals.py` writes generated cases to
 `build/plugin-evals/` (not committed). How to run them, locally or with the workflow **Run evals**:
 [Running the evals](../evals.md).
 
 - The eval runs against the repository root, because every plugin a case loads must lie under the directory the
   eval runs against.
 - Each checklist item becomes one `llm` grader with `max_score` as its weight; the run also measures the same task
-  without the plugins (the delta Tessl calls Impact).
+  without the plugins (the delta).
 - `claude plugin eval` loads no `.claude/skills` or `.claude/agents` from the workspace. The converter therefore
   loads the real plugins that own the skills under `layer-skills/` and the agents under `agents/` instead of the
   copies. It also loads the dependencies each plugin declares in `.claude-plugin/plugin.json`, as Claude Code
@@ -72,7 +70,7 @@ scenarios and the maintainers run them with `claude plugin eval`, on their own C
   of the rubric is unmeasured; a wrong one only looks like a measurement.
 - **Hand graders** close that gap where a criterion is about code. A scenario may hold `graders/<name>.md` in the
   `claude plugin eval` format with one extra line, `criterion: "<checklist item name>"`; they replace the generated
-  grader of that item, and their weights add up to its points (`tessl_to_plugin_evals.py --check`, run by
+  grader of that item, and their weights add up to its points (`build_plugin_evals.py --check`, run by
   `sync-eval-fixtures.sh`). Most are `regex` graders on the `trace`, anchored on one tool call of the agent:
   `"name":"(Write|Edit|Bash)","input":{` followed by the file name and the pattern on the same line. The anchor
   matters three ways. The trace also holds the skill files the agent read, and their examples carry the same

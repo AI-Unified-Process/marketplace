@@ -80,15 +80,16 @@ integration layer's test skill writes the fake of the port that stands in for th
 
 `aiup-core` is installed with it as a plugin dependency.
 
-### Tessl
+### Other agents (npx skills)
 
 ```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-nestjs
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-nestjs
 ```
 
-Tessl does not install dependencies, so name `aiup-core` too. See the marketplace
-[installation guides](../docs/installation/) for other agents and manual adoption.
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand. See [Agent Plugins and manual installation](../docs/installation/other-agents.md).
 
 ## Prerequisites
 
