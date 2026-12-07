@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prints the Markdown release notes of a plugin's current version: every commit that touched the
 # plugin directory after the commit that set the previous version, up to and including the commit
-# that set the current one (the version in .tessl-plugin/plugin.json). Commits are grouped by their
+# that set the current one (the version in the plugin's root plugin.json, which, unlike
+# .claude-plugin/plugin.json, holds no dependency versions that would count as bumps). Commits are grouped by their
 # Conventional Commits type; issues named on a Refs/Closes/Fixes line of the body are appended.
 #
 # A commit that changes several plugins can give each its own notes: every body line
@@ -17,7 +18,7 @@ cd "$(dirname "$0")/.."
 
 plugin="${1:?usage: scripts/release-notes.sh <plugin-dir> [--tag]}"
 plugin="${plugin%/}"
-manifest="$plugin/.tessl-plugin/plugin.json"
+manifest="$plugin/plugin.json"
 [ -f "$manifest" ] || { echo "ERROR: $manifest is missing" >&2; exit 1; }
 
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$manifest" | head -1)

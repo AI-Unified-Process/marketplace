@@ -109,9 +109,9 @@ if [ "$fix" -eq 1 ]; then
   echo "Headers added: $added"
 fi
 
-# `tessl plugin publish ./<plugin>` packages the plugin directory alone, so a
-# root-level LICENSE/NOTICE would never reach the published artifact. Each plugin
-# keeps its own byte-identical copy.
+# A plugin is installed as its directory alone (Claude Code's plugin cache,
+# `npx skills add .../<plugin>`), so a root-level LICENSE/NOTICE would never reach
+# the user. Each plugin keeps its own byte-identical copy.
 for dir in aiup-*/; do
   for f in LICENSE NOTICE; do
     if [ "$fix" -eq 1 ]; then
@@ -119,7 +119,7 @@ for dir in aiup-*/; do
       continue
     fi
     if [ ! -f "$dir$f" ]; then
-      echo "ERROR: $dir$f is missing (published Tessl packages would lose it)" >&2
+      echo "ERROR: $dir$f is missing (installed plugins would lose it)" >&2
       missing=$((missing + 1))
     elif ! cmp -s "$f" "$dir$f"; then
       echo "ERROR: $dir$f differs from the repository root $f" >&2

@@ -9,7 +9,7 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 `/architecture-decision` (#39) writes architecture decision records — the first skill that writes into the team's
 architecture documentation, and only on the user's request. The name follows the core's full-word nouns
 (`requirements`, `open-questions`); `/adr` would be the only abbreviation and a generic name that clashes with other
-ADR skills on Tessl or in `~/.claude/skills`. Its description triggers on "ADR".
+ADR skills in skill directories or in `~/.claude/skills`. Its description triggers on "ADR".
 
 - **Every ADR links an `NFR-` or a `C-`** in a `**Requirements:**` line (the label of the use cases, so
   `spec_lint.py` reads it the same way). A decision is justified by a quality or a constraint, never by a feature

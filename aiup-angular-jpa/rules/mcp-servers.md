@@ -22,8 +22,7 @@ hard-requires them.
 
 ## Configure in Claude Code
 
-Add these to your project's `.mcp.json` (the Tessl `tessl mcp start` bridge can stay
-alongside them):
+Add these to your project's `.mcp.json`:
 
 ```json
 {
@@ -56,13 +55,10 @@ agent's MCP configuration file.
 npm/JS package on demand, it covers Angular, RxJS, and Vitest — the libraries the
 `implement` and `vitest-test` skills rely on for the frontend.
 
-## Note for Tessl-installed users
+## Note for npx skills and manual installs
 
-Tessl ships these servers with the plugin: `tessl install` reads the plugin's bundled
-`.mcp.json` and writes them into the MCP configuration of each agent it configures, as
-the Claude Code marketplace install does. If your agent does not list them after the
-install — an agent Tessl does not configure, or a manual skill copy — configure the
-servers above manually as shown.
+The Claude Code marketplace install configures these servers from the plugin's bundled `.mcp.json`.
+`npx skills` and a manual skill copy install the skills only: configure the servers above as shown.
 
 ## Future opportunity
 

@@ -46,13 +46,6 @@ skills write; [`e2e-server.md`](skills/playwright-e2e-test/references/e2e-server
 
 ## Installation
 
-### Tessl
-
-```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-playwright
-```
-
 ### Claude Code
 
 ```text
@@ -64,6 +57,18 @@ tessl install ai-unified-process/aiup-playwright
 Do not combine layer plugins with a combined stack plugin (the deprecated `aiup-angular-jpa` or `aiup-nestjs-nextjs`)
 in one project. See the
 [installation guides](../docs/installation/) for other agents.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-playwright
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand (see `rules/mcp-servers.md`). See [Agent Plugins and manual
+installation](../docs/installation/other-agents.md).
 
 ## Prerequisites
 

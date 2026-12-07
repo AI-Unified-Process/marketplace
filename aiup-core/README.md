@@ -60,24 +60,6 @@ for detailed inputs, outputs, and behavior.
 
 ## Installation
 
-### Tessl
-
-Initialize the project once:
-
-```sh
-tessl init --agent agents
-```
-
-`agents` is the vendor-neutral layout; use `claude-code`, `cursor`, `gemini`, `codex`, `copilot`, or `copilot-vscode`
-for a specific host. Then install the plugin:
-
-```sh
-tessl install ai-unified-process/aiup-core
-```
-
-Depending on the configured agent, skills may be exposed as slash commands or invoked by intent, for example
-"create the requirements catalog".
-
 ### Claude Code
 
 ```text
@@ -86,6 +68,15 @@ Depending on the configured agent, skills may be exposed as slash commands or in
 ```
 
 See the marketplace [installation guides](../docs/installation/) for other agents and manual adoption.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects. See [Agent Plugins
+and manual installation](../docs/installation/other-agents.md).
 
 ## Prerequisites
 

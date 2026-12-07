@@ -61,12 +61,14 @@ A project coming from `aiup-nestjs-nextjs`:
 /plugin install aiup-playwright
 ```
 
-Tessl: remove the combined package from the project and install the layer packages, for example
-`tessl install ai-unified-process/aiup-flyway`. Tessl does not install dependencies: install `aiup-core` and, with
-`aiup-jooq`, `aiup-jpa`, or `aiup-vaadin`, also `aiup-spring-boot`, and with `aiup-drizzle`, also `aiup-nestjs`
-explicitly. See the
-[Tessl guide](installation/tessl.md); for other agents see
-[Agent Plugins and manual setup](installation/other-agents.md).
+`npx skills`: remove the skills of the combined plugin from the project (`npx skills remove`) and add the layer
+plugins, for example `npx skills add AI-Unified-Process/marketplace/aiup-flyway`. It installs no dependencies: add
+`aiup-core` and, with `aiup-jooq`, `aiup-jpa`, or `aiup-vaadin`, also `aiup-spring-boot`, and with `aiup-drizzle`,
+also `aiup-nestjs` explicitly. See [Agent Plugins and manual setup](installation/other-agents.md).
+
+Projects that installed the plugins with Tessl keep the versions Tessl installed: the plugins are no longer published
+to the Tessl registry. Remove the Tessl-installed skills and install the plugins with `npx skills` or
+Claude Code.
 
 ## 2. Record the architecture
 
@@ -124,7 +126,7 @@ tests gets its own copy in its own `src/test/java`; the Navigator plugin resolve
 | `/coverage-check`       | `/use-case-coverage UC-XXX`, `/test-case-coverage TC-XXX`                                                                                                                                                                                                |
 
 The orchestrators are named `use-case-<step>` and `test-case-<step>`, next to `/use-case-spec` and `/test-case`, and
-the layer skills `<technology>-<layer>[-test]`, so old and new plugins never collide in an agent host or on Tessl.
+the layer skills `<technology>-<layer>[-test]`, so old and new plugins never collide in an agent host.
 The names are final: they stay when the combined plugins are removed.
 
 ## 5. The first construction round on existing code

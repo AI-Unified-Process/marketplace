@@ -3,8 +3,8 @@
 #
 # A scenario that runs an orchestrator (/use-case-implement, /use-case-test, /use-case-coverage, ...) ships the layer
 # skills under evals/<plugin>/<scenario>/layer-skills/<skill>/ and the coverage agent under
-# evals/<plugin>/<scenario>/agents/, because
-# Tessl installs only the plugin under test. Those fixtures must be copies of what users install: a stale copy makes
+# evals/<plugin>/<scenario>/agents/, so the scenario holds everything its task needs (scripts/build_plugin_evals.py
+# loads the real plugins in their place for `claude plugin eval`). Those fixtures must be copies of what users install: a stale copy makes
 # the scenario grade an old contract (markers, Handover, integration layer) and hides the regressions the evals are
 # there to catch (#47). A layer-skill folder is replaced by aiup-*/skills/<skill>/ as a whole; an agent file by the
 # file of the same name in the scenario's own plugin's agents/, else in aiup-core/agents/.
@@ -102,7 +102,7 @@ sys.exit(1 if bad else 0)
 EOF
 
 # Hand graders for `claude plugin eval` (evals/<plugin>/<scenario>/graders/) name a checklist item and weigh its points.
-python3 scripts/tessl_to_plugin_evals.py --check || missing=1
+python3 scripts/build_plugin_evals.py --check || missing=1
 
 # The plugin choice of .github/workflows/run-evals.yml lists exactly the folders under evals/.
 listed=$(sed -n '/# >>> eval plugins/,/# <<< eval plugins/s/^ *- \(aiup-[a-z0-9-]*\)$/\1/p' .github/workflows/run-evals.yml)

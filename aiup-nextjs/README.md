@@ -51,13 +51,6 @@ Browser tests of the running application come from [`aiup-playwright`](../aiup-p
 
 ## Installation
 
-### Tessl
-
-```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-nextjs
-```
-
 ### Claude Code
 
 ```text
@@ -69,6 +62,17 @@ tessl install ai-unified-process/aiup-nextjs
 Install the other layer plugins of the project the same way. Do not combine layer plugins with a combined stack
 plugin (the deprecated `aiup-nestjs-nextjs`) in one project. See the [installation guides](../docs/installation/) for other
 agents.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-nextjs
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand. See [Agent Plugins and manual installation](../docs/installation/other-agents.md).
 
 ## Prerequisites
 

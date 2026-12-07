@@ -54,15 +54,6 @@ Do not combine the layer plugins with a combined stack plugin (the deprecated `a
 
 ## Installation
 
-### Tessl
-
-```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-flyway
-tessl install ai-unified-process/aiup-jpa
-tessl install ai-unified-process/aiup-spring-boot
-```
-
 ### Claude Code
 
 ```text
@@ -74,6 +65,20 @@ tessl install ai-unified-process/aiup-spring-boot
 ```
 
 See the marketplace [installation guides](../docs/installation/) for other agents and manual adoption.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-flyway
+npx skills add AI-Unified-Process/marketplace/aiup-jpa
+npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand (see `rules/mcp-servers.md`). See [Agent Plugins and manual
+installation](../docs/installation/other-agents.md).
 
 ## MCP servers
 

@@ -78,25 +78,6 @@ In Claude Code it is available as a sub-agent once the plugin is installed. Host
 
 ## Installation
 
-### Tessl
-
-Initialize the project once:
-
-```sh
-tessl init --agent agents
-```
-
-`agents` is the vendor-neutral layout; use `claude-code`, `cursor`, `gemini`, `codex`, `copilot`, or `copilot-vscode`
-for a specific host. Then install the plugins:
-
-```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-angular-jpa
-```
-
-Depending on the configured agent, skills may be exposed as slash commands or invoked by intent, for example
-"implement UC-001".
-
 ### Claude Code
 
 ```text
@@ -106,6 +87,18 @@ Depending on the configured agent, skills may be exposed as slash commands or in
 ```
 
 See the marketplace [installation guides](../docs/installation/) for other agents and manual adoption.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-angular-jpa
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand (see `rules/mcp-servers.md`). See [Agent Plugins and manual
+installation](../docs/installation/other-agents.md).
 
 ## Prerequisites
 

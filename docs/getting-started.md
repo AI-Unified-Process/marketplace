@@ -81,20 +81,6 @@ npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
 an account. It installs skills only; see [Agent Plugins and manual installation](installation/other-agents.md) for
 the MCP servers and the coverage agent.
 
-### Tessl
-
-```sh
-tessl init --agent agents
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-flyway
-tessl install ai-unified-process/aiup-jooq
-tessl install ai-unified-process/aiup-spring-boot
-```
-
-Tessl can configure several supported coding agents and pins installed versions in `tessl.json`. See the full
-[Tessl installation guide](installation/tessl.md). Replace the vendor-neutral `agents` identifier with
-`claude-code`, `cursor`, `gemini`, `codex`, `copilot`, or `copilot-vscode` when configuring a specific host layout.
-
 For direct Agent Plugins adoption or manual setup in Codex, Cursor, Copilot, Gemini CLI, and OpenCode, see
 [Agent Plugins and manual installation](installation/other-agents.md).
 

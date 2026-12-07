@@ -52,14 +52,6 @@ Testing is not carried over; Browserless Testing supersedes it.
 
 ## Installation
 
-### Tessl
-
-```sh
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-spring-boot
-tessl install ai-unified-process/aiup-vaadin
-```
-
 ### Claude Code
 
 ```text
@@ -68,10 +60,23 @@ tessl install ai-unified-process/aiup-vaadin
 /plugin install aiup-vaadin
 ```
 
-Claude Code installs `aiup-core` and `aiup-spring-boot` with this plugin; Tessl does not, so name them as above.
+Claude Code installs `aiup-core` and `aiup-spring-boot` with this plugin; `npx skills` does not, so name them as above.
 Install the plugins of the other layers (`aiup-flyway`, `aiup-jooq` or `aiup-jpa`) the same way. Do not combine
 layer plugins with the deprecated combined `aiup-vaadin-jooq` plugin in one project. See the marketplace
 [installation guides](../docs/installation/) for other agents and manual adoption.
+
+### Other agents (npx skills)
+
+```sh
+npx skills add AI-Unified-Process/marketplace/aiup-core
+npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
+npx skills add AI-Unified-Process/marketplace/aiup-vaadin
+```
+
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
+MCP configuration by hand (see `rules/mcp-servers.md`). See [Agent Plugins and manual
+installation](../docs/installation/other-agents.md).
 
 ## MCP servers
 

@@ -171,21 +171,6 @@ Codex, Copilot, Gemini CLI, OpenCode, and other agents; it needs no account. It 
 servers from the plugin's `mcp.json` yourself, and keep `aiup-core/agents/uc-coverage-layered.md` at hand for the
 coverage audits ([Agent Plugins and manual setup](docs/installation/other-agents.md)).
 
-### Any supported agent through Tessl
-
-```sh
-tessl init --agent agents
-tessl install ai-unified-process/aiup-core
-tessl install ai-unified-process/aiup-flyway
-tessl install ai-unified-process/aiup-jooq
-tessl install ai-unified-process/aiup-spring-boot
-```
-
-Tessl installs versioned skills and maps each plugin's MCP servers (its bundled `.mcp.json`) into the configured agent
-layout.
-Replace `agents` with a host-specific identifier such as `claude-code`, `cursor`, `gemini`, `codex`, `copilot`, or
-`copilot-vscode` when you do not want the vendor-neutral layout.
-
 ### Create the first artifacts
 
 Run the core skills in the target project:
@@ -250,17 +235,15 @@ can review gaps before adopting the result as a baseline.
 - [Claude Code](docs/installation/claude-code.md) — add the marketplace and install plugins directly.
 - [Agent Plugins and manual setup](docs/installation/other-agents.md) — `npx skills`, direct packages, skill
   locations, MCP examples, and host-specific caveats.
-- [Tessl](docs/installation/tessl.md) — install pinned plugins for one or more supported agents.
 
 Every plugin directory contains:
 
 - a Claude Code manifest and MCP configuration;
 - an Agent Plugins v1.0.0 `plugin.json` and `mcp.json`;
 - portable Agent Skills under `skills/`;
-- sub-agent definitions under `agents/`, where the plugin ships one;
-- a Tessl package manifest.
+- sub-agent definitions under `agents/`, where the plugin ships one.
 
-CI keeps the three plugin manifest formats and their MCP definitions in sync, and verifies that every
+CI keeps the two plugin manifest formats and their MCP definitions in sync, and verifies that every
 skill and document carries its copyright header and that each plugin ships `LICENSE` and `NOTICE`.
 
 ## Documentation
