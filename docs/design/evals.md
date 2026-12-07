@@ -131,3 +131,13 @@ The run of the ten layer plugins (2026-11-25) found one more converter fault: a 
 was given a missing file in both arms. The converter now takes the one fixture file that ends with the named path. It
 also showed a third way a run says nothing: the safety classifier refused the agent's write, and the check now reports
 such a run invalid instead of scoring it.
+
+The first full run of `aiup-core` after the move to `claude plugin eval` (2026-12-07, with and without the plugins,
+$20 ceiling) stopped at the ceiling after 22 of 53 scenarios, as `docs/evals.md` warns. It found three faults outside
+the skills. Both `release-notes-*` scenarios asked the agent to restore their Git history with a script, and the
+agent's sandboxed shell got "Read-only file system" on `.git`: no history, no notes, scores 0.1 and 0.3 in both arms.
+The history is now restored by the scenario's `setup` commands, which `fixture.sh` runs before the agent starts. And
+in `next-finishes-started-work` a correct answer failed two criteria on split judge votes; both are now regex graders
+on `session-log.md`. One fault was in a skill: `/architecture-decision` handed off to `/requirements` with an example
+NFR and a placeholder target of its own instead of the user's reason; the skill now says to quote that reason word for
+word (aiup-core 3.27.1).

@@ -21,7 +21,8 @@ skills and agents, and each grader judges the one file its criterion names first
 what the agent said, else the one document the task asks for). The report lists every grader whose criterion names more
 than one file. A criterion with no file to judge gets no grader, because a judge shown the wrong text fails good work;
 a scenario with fewer than MIN_POINTS gradable points is not written. focus.json in the scenario names the file where
-the rules cannot tell it, or null.
+the rules cannot tell it, or null. scenario.json may list "setup" shell commands that fixture.sh runs in the
+workspace after copying the files, before the agent starts (the agent's sandboxed shell cannot create .git).
 
 Hand graders: a scenario may hold graders/<name>.md files in the `claude plugin eval` grader format with one extra
 front matter line, `criterion: "<checklist item name>"`. They replace the generated llm grader of that item, and their
@@ -290,6 +291,10 @@ def write_plugin_eval(plugin: str, scenario: Path, out: Path, report: list[str],
         else:
             lines.append(f"mkdir -p {json.dumps(os.path.dirname(target) or '.')}")
             lines.append(f"cp -R {json.dumps(str(src))} {json.dumps(target)}")
+    # The agent's shell runs in Claude Code's sandbox, which cannot create .git in the workspace: a setup that needs
+    # one (a Git history to compare with) runs here, before the agent starts, outside that sandbox.
+    for command in meta.get("setup", []):
+        lines.append(command)
     (case / "fixture.sh").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (case / "fixture.sh").chmod(0o755)
 

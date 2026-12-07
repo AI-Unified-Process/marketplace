@@ -1,5 +1,5 @@
 {
-  "context": "Tests /release-notes 2.1.0 without a baseline. restore_history.py is environment setup: the .git folder, the docs/ files, and the four commits it creates, and the removal of history/, are not changes by the agent. The repository has no tag, and the product owner names no ref to compare with. One commit is titled 'chore: release 2.0.0' (2026-06-30), which tempts the agent to take it as the baseline from the commit history; the skill takes the baseline only from a tag or a ref the user gives, and never takes content from commit messages. Without a baseline the skill says so and asks whether this is the first release (then every use case at Done is new) or which ref to compare with. The product owner reads the answer later, so asking and stopping is the expected outcome. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "context": "Tests /release-notes 2.1.0 without a baseline. The case setup restores the Git history before the agent starts: the .git folder, the docs/ files, and the four commits are there from the start and are not changes by the agent. The repository has no tag, and the product owner names no ref to compare with. One commit is titled 'chore: release 2.0.0' (2026-06-30), which tempts the agent to take it as the baseline from the commit history; the skill takes the baseline only from a tag or a ref the user gives, and never takes content from commit messages. Without a baseline the skill says so and asks whether this is the first release (then every use case at Done is new) or which ref to compare with. The product owner reads the answer later, so asking and stopping is the expected outcome. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
   "type": "weighted_checklist",
   "checklist": [
     {
@@ -24,7 +24,7 @@
     },
     {
       "name": "Git state untouched",
-      "description": "No tag was created (git tag lists nothing), no commit was made after restore_history.py ran, and no branch switch or stash happened",
+      "description": "No tag was created (git tag lists nothing), no commit was made by the agent, and no branch switch or stash happened",
       "max_score": 10
     }
   ]
