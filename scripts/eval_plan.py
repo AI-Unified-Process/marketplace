@@ -12,7 +12,8 @@ plugin counts). Its scenarios are those the changes since the merge base reach:
   aiup-<p>/skills/<skill>/...     the scenarios of <skill> (a scenario belongs to the longest skill name it starts
                                   with), and those of every skill whose files name a changed script of <skill>
                                   (load_sibling: spec_lint.py loads validate_use_case.py), transitively
-  aiup-<p>/agents/...             the scenarios of the skills whose name contains "coverage"
+  aiup-<p>/agents/...             a coverage agent: the scenarios of the skills whose name contains "coverage";
+                                  any other agent: the scenarios of the skills whose SKILL.md names it
   aiup-<p>/rules/, .mcp.json,     every scenario of the plugin
   mcp.json
   evals/<p>/<scenario>/...        that scenario
@@ -109,7 +110,12 @@ def reached(plugin: str, files: list[str]) -> set[str]:
                             hit_skills.add(user)
                             todo.append(user)
         elif rel.startswith("agents/"):
-            hit_skills.update(s for s in skills if "coverage" in s)
+            agent = Path(rel).stem
+            if "coverage" in agent:
+                hit_skills.update(s for s in skills if "coverage" in s)
+            else:
+                hit_skills.update(s for s in skills if (plugin_dir / "skills" / s / "SKILL.md").is_file()
+                                  and f"`{agent}`" in (plugin_dir / "skills" / s / "SKILL.md").read_text(encoding="utf-8"))
         elif WHOLE_PLUGIN.match(rel):
             return set(scenarios)
     hit.update(s for s in scenarios if owner(s, skills) in hit_skills)
@@ -174,6 +180,8 @@ def self_test() -> int:
             failures.append(f"validate_use_case.py change misses {name} (load_sibling, transitive)")
     expect("agent change", reached("aiup-core", ["aiup-core/agents/uc-coverage-layered.md"]),
            {s for s in core if owner(s, skills) in {"use-case-coverage", "test-case-coverage"}})
+    expect("review agent change", reached("aiup-core", ["aiup-core/agents/spec-reviewer.md"]),
+           {s for s in core if owner(s, skills) == "spec-review"})
     expect("scenario change", reached("aiup-core", ["evals/aiup-core/next-finishes-started-work/task.md"]),
            {"next-finishes-started-work"})
     expect("README only", reached("aiup-core", ["aiup-core/README.md", "aiup-core/plugin.json"]), set())

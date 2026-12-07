@@ -21,6 +21,7 @@ marketplace/
 │   ├── plugin.json               # Agent Plugins manifest (agent-plugins.org)
 │   ├── mcp.json                  # Agent Plugins MCP config
 │   ├── agents/                   # Sub-agents (Claude Code)
+│   │   ├── spec-reviewer.md        # Read-only semantic review (Part B) of /spec-review
 │   │   └── uc-coverage-layered.md  # Read-only coverage auditor; markers from docs/architecture/stack.md
 │   └── skills/                   # All workflow steps as skills (slash commands)
 │       ├── requirements/
@@ -271,6 +272,9 @@ Skills follow the AI Unified Process phases: Inception, Elaboration, Constructio
 
 - Only `skills/spec-review/scripts/spec_lint.py` (Python standard library only) may fail a build; the semantic
   review's findings are `warning`/`info` and never block.
+- The semantic review runs in the read-only sub-agent `agents/spec-reviewer.md` (`Read, Grep, Glob`). The skill
+  passes only the scope and the lint output, and keeps the verdict, the JSON result, repeated runs, and the hand-offs.
+  The checklist stays in `references/review-checklist.md`; without sub-agents the skill follows it inline.
 - `spec_lint.py` imports `validate_use_case.py` and `bpmn_paths.py` from one fixed path each in the sibling skill
   folders, with its own folder's host prefix (`load_sibling`, never a glob: Snyk E004); keep one
   copy of each script.
@@ -494,7 +498,8 @@ skills hand off to `/coverage-check UC-XXX`.
 `agents/uc-coverage.md` (combined stacks) and `aiup-core/agents/uc-coverage-layered.md` are read-only auditors.
 Rules a change must keep:
 
-- The agent never writes: its tools are `Read, Grep, Glob`.
+- The agent never writes: its tools are `Read, Grep, Glob` (the same holds for `spec-reviewer`, the agent of
+  `/spec-review`).
 - With `html`, `/use-case-coverage` and `/test-case-coverage` render the report as `docs/coverage/<id>.html` with
   `use-case-coverage/scripts/coverage_report.py` (standard library only): the script writes the page from the
   report as presented, never the agent, and it is the only file a front door writes.
