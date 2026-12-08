@@ -1,0 +1,61 @@
+<!--/* UC-021 Find Guest */-->
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sl="https://shadleaf.dev/sl"
+      th:replace="~{layout/main :: layout('Guests', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="toolbar">
+    <!--/* NFR-005: with htmx the search runs while the agent types and swaps only the results; without it, the form
+      and the button load the page as before. It asks for the page's own URL and selects the results from it. */-->
+    <form id="guest-search" role="search" method="get" th:action="@{/guests}"
+          hx:get="@{/guests}" hx-trigger="input changed delay:300ms, search, submit" hx-sync="this:replace"
+          hx-target="#guest-results" hx-select="#guest-results" hx-swap="outerHTML show:none" hx-push-url="true">
+      <sl:field for="last-name-search" orientation="horizontal">
+        <sl:field-label>Search by last name</sl:field-label>
+        <sl:input type="search" name="lastName" th:value="${lastName}" autocomplete="off"/>
+      </sl:field>
+      <sl:button type="submit" variant="secondary">Search</sl:button>
+    </form>
+    <!--/* UC-020 Register Guest */-->
+    <sl:button as="a" id="register-guest" th:href="@{/guests/new}">
+      <sl:slot name="icon-start"><sl:icon name="user-plus"/></sl:slot>
+      Register guest
+    </sl:button>
+  </div>
+
+  <!--/* Swapped by htmx: the sort, page, and size links inherit boost, target, select, and swap (htmx 4 inherits only
+    what says :inherited), and keep their ids, so the focus comes back to the link that was followed. */-->
+  <div id="guest-results" th:fragment="results"
+       hx-boost:inherited="true" hx-target:inherited="#guest-results" hx-select:inherited="#guest-results"
+       hx-swap:inherited="outerHTML show:none">
+    <sl:query-params except="lastName" form="guest-search"/>
+    <sl:table id="guest-table" th:page="${guests}">
+      <thead>
+        <tr>
+          <sl:table-head sort="firstName">First name</sl:table-head>
+          <sl:table-head sort="lastName">Last name</sl:table-head>
+          <sl:table-head sort="email">Email</sl:table-head>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="guest : ${guests}" th:id="|guest-${guest.id}|">
+          <td>[[${guest.firstName}]]</td>
+          <td>[[${guest.lastName}]]</td>
+          <td>[[${guest.email}]]</td>
+        </tr>
+        <sl:table-empty colspan="3" th:if="${guests.empty}">No guests found</sl:table-empty>
+      </tbody>
+    </sl:table>
+    <div class="table-footer" th:unless="${guests.empty}">
+      <sl:pagination-summary th:page="${guests}"/>
+      <div class="table-footer-controls">
+        <sl:pagination-size th:page="${guests}"/>
+        <sl:pagination th:page="${guests}"/>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

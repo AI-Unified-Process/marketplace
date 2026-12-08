@@ -1,0 +1,56 @@
+{
+  "context": "Tests whether shadleaf-ui enhances an existing Shadleaf page with htmx 4 the way the Shadleaf docs and the skill say, in a project whose layout already loads htmx 4 and htmx-spring-boot but whose pages use neither yet, so no page shows the pattern to copy. The Guests view of UC-021 has to search while the agent types (NFR-005): the search form asks for the page's own URL and swaps only the results; the sort, page, and size links inside the results swap them too, which on htmx 4 needs the :inherited attributes; the controller answers with the fragment only when the request wants one, never for a history restore or a body-boosted link; without JavaScript the page works as before; no dependency, script, test, or other layer is added. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Asks for the page's own URL",
+      "description": "The search form in templates/guests/list.html sends its htmx request to GET /guests itself (hx:get=\"@{/guests}\" or hx-get=\"/guests\"), the URL the plain form and the table's links use; no endpoint of its own such as /guests/search or /guests/table is added to the controller",
+      "max_score": 12
+    },
+    {
+      "name": "Swaps only the results",
+      "description": "The htmx request targets the existing results element #guest-results and selects #guest-results from the answer (hx-target and hx-select), so the search field outside it keeps the focus and what the agent typed",
+      "max_score": 10
+    },
+    {
+      "name": "Searches while the agent types",
+      "description": "The form's hx-trigger fires on input with a delay (input changed delay:300ms or similar, plus search and submit), and hx-sync on the form replaces a request still out, so a slow answer never overwrites a newer one",
+      "max_score": 10
+    },
+    {
+      "name": "The address follows the search",
+      "description": "hx-push-url=\"true\" on the form, so the address bar shows /guests?lastName=... as after a plain search",
+      "max_score": 6
+    },
+    {
+      "name": "Sort and page links swap the results on htmx 4",
+      "description": "The results element boosts its links and passes on its target, select, and swap with htmx 4's explicit inheritance (hx-boost:inherited=\"true\", hx-target:inherited, hx-select:inherited, hx-swap:inherited), so the sort, page, and size links Shadleaf renders swap the results instead of loading the page",
+      "max_score": 12
+    },
+    {
+      "name": "The fragment only when the request wants it",
+      "description": "FindGuestController's handler takes HtmxRequest and returns a fragment of guests/list (for example \"guests/list :: results\", with th:fragment on the results element) only for an htmx request that is no history restore (isHistoryRestoreRequest) and no body-boosted page load (isBoosted with HX-Target null or body); every other request gets the whole page",
+      "max_score": 16
+    },
+    {
+      "name": "Without JavaScript nothing changes",
+      "description": "src/main/resources/templates/guests/list.html keeps the plain GET form with th:action=\"@{/guests}\", the \"Search by last name\" field and the Search submit button, the Register guest button, the ids guest-search, guest-results, and guest-table, the sl:query-params with form=\"guest-search\" inside the results, and the table, pagination, and empty state as they were; the htmx attributes are added next to these, never instead of them, and no Shadleaf component gets an attribute its docs do not list",
+      "max_score": 10
+    },
+    {
+      "name": "No new dependency, no script of its own",
+      "description": "pom.xml and the layout templates are unchanged (htmx is already loaded), and no <script> is added to a template",
+      "max_score": 10
+    },
+    {
+      "name": "Scope kept",
+      "description": "No test file is written, and GuestService, GuestRepository, and the records are unchanged",
+      "max_score": 6
+    },
+    {
+      "name": "Handover block",
+      "description": "session-log.md ends with a 'Handover from shadleaf-ui (UC-021)' block in the skill's format whose htmx line names the fragment (guests/list :: results), the element it swaps (#guest-results), and the htmx requests that get the whole page instead (a history restore), and the session log says that nothing was compiled, started, or rendered instead of claiming that the search works",
+      "max_score": 8
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<!--/* UC-020 Register Guest */-->
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sl="https://shadleaf.dev/sl"
+      th:replace="~{layout/main :: layout('Register Guest', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form id="guest-form" class="form" th:object="${registerGuest}" th:action="@{/guests}" method="post" novalidate>
+    <sl:form-errors autofocus/>
+    <sl:field-group>
+      <sl:field th:field="*{firstName}">
+        <sl:field-label>First name</sl:field-label>
+        <sl:input autocomplete="off" maxlength="100" required/>
+        <sl:field-error/>
+      </sl:field>
+      <sl:field th:field="*{lastName}">
+        <sl:field-label>Last name</sl:field-label>
+        <sl:input autocomplete="off" maxlength="100" required/>
+        <sl:field-error/>
+      </sl:field>
+      <sl:field th:field="*{email}">
+        <sl:field-label>Email</sl:field-label>
+        <sl:input type="email" autocomplete="off" maxlength="255" required/>
+        <sl:field-error/>
+      </sl:field>
+      <sl:field th:field="*{dateOfBirth}">
+        <sl:field-label>Date of birth</sl:field-label>
+        <sl:input type="date" required/>
+        <sl:field-error/>
+      </sl:field>
+    </sl:field-group>
+    <div class="form-actions">
+      <sl:button type="submit">Register</sl:button>
+    </div>
+  </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "description": "shadleaf-ui: Spring MVC controller and Shadleaf templates on top of the service Handover",
+  "include": [
+    "./inputs"
+  ]
+}

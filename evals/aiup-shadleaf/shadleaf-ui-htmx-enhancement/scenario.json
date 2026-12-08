@@ -1,0 +1,6 @@
+{
+  "description": "shadleaf-ui: htmx 4 search as you type on an existing page, nothing to copy from",
+  "include": [
+    "./inputs"
+  ]
+}

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!--/* The layout of the pages before signing in: the page alone, centred. */-->
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, content)">
+<head th:replace="~{layout/head :: head(${pageTitle})}"></head>
+<body>
+<main id="main" class="plain-page">
+  <h1 th:text="${pageTitle}">Page</h1>
+  <div th:replace="${content}"></div>
+</main>
+</body>
+</html>

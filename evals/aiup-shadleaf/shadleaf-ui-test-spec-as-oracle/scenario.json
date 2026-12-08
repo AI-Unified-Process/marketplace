@@ -1,0 +1,6 @@
+{
+  "description": "shadleaf-ui-test: page tests of UC-020 that take every expected value from the specification and fail on a seeded wrong message",
+  "include": [
+    "./inputs"
+  ]
+}

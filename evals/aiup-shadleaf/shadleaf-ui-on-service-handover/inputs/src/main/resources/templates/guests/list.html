@@ -1,0 +1,48 @@
+<!--/* UC-021 Find Guest */-->
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sl="https://shadleaf.dev/sl"
+      th:replace="~{layout/main :: layout('Guests', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="toolbar">
+    <form id="guest-search" role="search" method="get" th:action="@{/guests}">
+      <sl:field for="last-name-search" orientation="horizontal">
+        <sl:field-label>Search by last name</sl:field-label>
+        <sl:input type="search" name="lastName" th:value="${lastName}" autocomplete="off"/>
+      </sl:field>
+      <sl:button type="submit" variant="secondary">Search</sl:button>
+    </form>
+  </div>
+
+  <div id="guest-results">
+    <sl:query-params except="lastName" form="guest-search"/>
+    <sl:table id="guest-table" th:page="${guests}">
+      <thead>
+        <tr>
+          <sl:table-head sort="firstName">First name</sl:table-head>
+          <sl:table-head sort="lastName">Last name</sl:table-head>
+          <sl:table-head sort="email">Email</sl:table-head>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="guest : ${guests}" th:id="|guest-${guest.id}|">
+          <td>[[${guest.firstName}]]</td>
+          <td>[[${guest.lastName}]]</td>
+          <td>[[${guest.email}]]</td>
+        </tr>
+        <sl:table-empty colspan="3" th:if="${guests.empty}">No guests found</sl:table-empty>
+      </tbody>
+    </sl:table>
+    <div class="table-footer" th:unless="${guests.empty}">
+      <sl:pagination-summary th:page="${guests}"/>
+      <div class="table-footer-controls">
+        <sl:pagination-size th:page="${guests}"/>
+        <sl:pagination th:page="${guests}"/>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

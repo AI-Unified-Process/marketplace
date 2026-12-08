@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--/* The layout of every signed-in page: the sidebar with the application's views, the site header with the sidebar
+  trigger and the theme toggle, the page in the inset, and the toaster that shows the toasts a controller put in the
+  "toasts" flash attribute before a redirect. A use case that is a menu entry adds its item to the sidebar menu. */-->
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sl="https://shadleaf.dev/sl"
+      th:fragment="layout(pageTitle, content)">
+<head th:replace="~{layout/head :: head(${pageTitle})}"></head>
+<body>
+<sl:skip-link/>
+<sl:sidebar-provider>
+  <sl:sidebar variant="inset">
+    <sl:sidebar-header>
+      <sl:sidebar-menu>
+        <sl:sidebar-menu-item>
+          <sl:sidebar-menu-button th:href="@{/}" size="lg">
+            <sl:slot name="icon-start"><sl:icon name="hotel"/></sl:slot>
+            <strong>Hotel</strong>
+            <small>Front desk</small>
+          </sl:sidebar-menu-button>
+        </sl:sidebar-menu-item>
+      </sl:sidebar-menu>
+    </sl:sidebar-header>
+    <sl:sidebar-content>
+      <sl:sidebar-group>
+        <sl:sidebar-group-content>
+          <sl:sidebar-menu>
+            <sl:sidebar-menu-item>
+              <sl:sidebar-menu-button th:href="@{/guests}" th:active="${#slNav.current('/guests')}">
+                <sl:slot name="icon-start"><sl:icon name="users"/></sl:slot>
+                Guests
+              </sl:sidebar-menu-button>
+            </sl:sidebar-menu-item>
+            <sl:sidebar-menu-item>
+              <sl:sidebar-menu-button th:href="@{/reservations}" th:active="${#slNav.current('/reservations')}">
+                <sl:slot name="icon-start"><sl:icon name="calendar-days"/></sl:slot>
+                Reservations
+              </sl:sidebar-menu-button>
+            </sl:sidebar-menu-item>
+          </sl:sidebar-menu>
+        </sl:sidebar-group-content>
+      </sl:sidebar-group>
+    </sl:sidebar-content>
+    <sl:sidebar-footer>
+      <sl:user-menu/>
+    </sl:sidebar-footer>
+  </sl:sidebar>
+  <sl:sidebar-inset>
+    <sl:site-header>
+      <sl:sidebar-trigger/>
+      <sl:slot name="end"><sl:theme-toggle/></sl:slot>
+    </sl:site-header>
+    <div class="page">
+      <h1 th:text="${pageTitle}">Page</h1>
+      <div th:replace="${content}"></div>
+    </div>
+  </sl:sidebar-inset>
+</sl:sidebar-provider>
+<sl:toaster>
+  <sl:toast th:each="toast : ${toasts}" th:title="${toast.title}" th:description="${toast.description}"
+            th:variant="${toast.variant}" th:duration="${toast.duration}"/>
+</sl:toaster>
+</body>
+</html>

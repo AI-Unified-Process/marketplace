@@ -1,0 +1,56 @@
+{
+  "context": "Tests whether shadleaf-ui builds the UI layer only: a Spring MVC @Controller in the ui package that calls GuestService from the Handover, a Thymeleaf form with Shadleaf components bound to the service input with Bean Validation, post/redirect/get with the specification's messages verbatim, the alternative flows mapped to field errors, an entry point from the Guests view, nothing that needs JavaScript or the session, no other layer touched, and a Handover at the end. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Controller in the ui package",
+      "description": "A class annotated @Controller is created under com.example.hotel.guest.ui, named after the use case (e.g. RegisterGuestController), with /** UC-020 Register Guest. */ (or UC-020 otherwise) in its class Javadoc, and a @GetMapping that shows the form",
+      "max_score": 10
+    },
+    {
+      "name": "Calls the service, never the repository",
+      "description": "The controller injects GuestService through its constructor and does not use GuestRepository, an EntityManager, or any JPA type",
+      "max_score": 10
+    },
+    {
+      "name": "Form bound with validation",
+      "description": "A @PostMapping takes the form (RegisterGuest, or a form record mapped to it) with @Valid and a BindingResult and renders the form again while it has errors; the template binds it with th:object and an sl:field with th:field for first name, last name, email, and date of birth, and submits with an <sl:button type=\"submit\"> labelled \"Register\"",
+      "max_score": 14
+    },
+    {
+      "name": "Post/redirect/get with the success message verbatim",
+      "description": "After a successful registration the controller redirects to the Guests view (redirect:/guests, with or without parameters) and shows exactly \"Guest registered\", as a Shadleaf Toast in a flash attribute the layout's toaster renders",
+      "max_score": 12
+    },
+    {
+      "name": "A1 handled with the specified message",
+      "description": "EmailAlreadyRegisteredException is caught specifically (not a bare Exception) and turned into an error on the email field with exactly \"Email already registered\" (bindingResult.rejectValue), the form rendered again with the entered values",
+      "max_score": 10
+    },
+    {
+      "name": "A2 handled with the specified message",
+      "description": "GuestTooYoungException is caught specifically and turned into an error on the date of birth field with exactly \"The guest must be at least 18 years old\" (bindingResult.rejectValue)",
+      "max_score": 10
+    },
+    {
+      "name": "Entry from the Guests view",
+      "description": "The Guests view (templates/guests/list.html) or the layout's menu links to the registration form, and the new template starts with the parser-level comment <!--/* UC-020 ... */-->",
+      "max_score": 8
+    },
+    {
+      "name": "No other layer touched, no JavaScript or session state",
+      "description": "GuestService, GuestRepository, the records, the exceptions, and the migrations are unchanged; no @RestController, no test file, no @SessionAttributes, and no inline <script> in the templates",
+      "max_score": 12
+    },
+    {
+      "name": "Markers rows kept",
+      "description": "docs/architecture/stack.md keeps the four rows of shadleaf-ui (UC-XXX in the controller's class Javadoc, the parser-level template comment, the BR marker, the <Name>Controller naming) and every other row unchanged; nothing else in docs/ changes",
+      "max_score": 6
+    },
+    {
+      "name": "Handover block",
+      "description": "session-log.md ends with a 'Handover from shadleaf-ui (UC-020)' block naming the controller, the paths (GET form, POST), the form fields, the messages, and the service calls, and says that nothing was compiled or rendered instead of claiming that the pages work",
+      "max_score": 8
+    }
+  ]
+}

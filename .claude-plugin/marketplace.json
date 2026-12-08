@@ -80,6 +80,11 @@
       "name": "aiup-nextjs",
       "source": "./aiup-nextjs",
       "description": "AI Unified Process UI layer - Next.js App Router pages on an API layer, and their component tests"
+    },
+    {
+      "name": "aiup-shadleaf",
+      "source": "./aiup-shadleaf",
+      "description": "AI Unified Process UI and E2E layers with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, in-process page tests, and Playwright for Java journeys"
     }
   ]
 }

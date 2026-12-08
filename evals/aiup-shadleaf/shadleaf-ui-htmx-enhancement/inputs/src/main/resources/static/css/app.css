@@ -1,0 +1,56 @@
+/* The hotel's own layout rules, after Shadleaf's stylesheet. Shadleaf's design tokens (--spacing, --muted-foreground)
+   keep it in step with the theme. */
+.page {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 6);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+}
+
+.toolbar form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: calc(var(--spacing) * 3);
+}
+
+.form {
+  max-width: 32rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 6);
+}
+
+.table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  margin-top: calc(var(--spacing) * 4);
+  color: var(--muted-foreground);
+}
+
+.table-footer-controls {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+}
+
+.plain-page {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  max-width: 24rem;
+  margin: 10vh auto;
+  padding: calc(var(--spacing) * 6);
+}

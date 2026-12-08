@@ -1,0 +1,47 @@
+<!--/* UC-030 Book Room */-->
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sl="https://shadleaf.dev/sl"
+      th:replace="~{layout/main :: layout('New Reservation', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form id="reservation-form" class="form" th:object="${bookRoom}" th:action="@{/reservations}" method="post"
+        novalidate>
+    <sl:form-errors autofocus/>
+    <sl:field-group>
+      <sl:field th:field="*{guestId}">
+        <sl:field-label>Guest</sl:field-label>
+        <sl:native-select required>
+          <option value=""></option>
+          <option th:each="guest : ${guests}" th:value="${guest.id}"
+                  th:text="|${guest.lastName}, ${guest.firstName} (${guest.email})|">Berger, Anna</option>
+        </sl:native-select>
+        <sl:field-error/>
+      </sl:field>
+      <sl:field th:field="*{roomTypeId}">
+        <sl:field-label>Room type</sl:field-label>
+        <sl:native-select required>
+          <option value=""></option>
+          <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}" th:text="${roomType.name}">Single</option>
+        </sl:native-select>
+        <sl:field-error/>
+      </sl:field>
+      <sl:field th:field="*{arrivalDate}">
+        <sl:field-label>Arrival</sl:field-label>
+        <sl:input type="date" required/>
+        <sl:field-error/>
+      </sl:field>
+      <sl:field th:field="*{departureDate}">
+        <sl:field-label>Departure</sl:field-label>
+        <sl:input type="date" required/>
+        <sl:field-error/>
+      </sl:field>
+    </sl:field-group>
+    <div class="form-actions">
+      <sl:button type="submit">Confirm</sl:button>
+    </div>
+  </form>
+</div>
+</body>
+</html>

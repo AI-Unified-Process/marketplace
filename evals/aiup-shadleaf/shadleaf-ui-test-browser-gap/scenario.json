@@ -1,0 +1,6 @@
+{
+  "description": "shadleaf-ui-test: page tests of UC-021 that test the htmx search from the server side and report it as an E2E gap no journey covers",
+  "include": [
+    "./inputs"
+  ]
+}

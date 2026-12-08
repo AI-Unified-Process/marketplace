@@ -46,6 +46,7 @@ NO_STATUS = {
     "vaadin-flow-ui", "vaadin-flow-ui-test", "hilla-ui", "hilla-ui-test", "angular-ui", "angular-ui-test",
     "drizzle-schema", "drizzle-persistence", "drizzle-persistence-test",
     "nest-service", "nest-service-test", "nest-rest", "nest-rest-test", "nextjs-ui", "nextjs-ui-test",
+    "shadleaf-e2e-test", "shadleaf-ui", "shadleaf-ui-test",
 }
 # The blocks both implementations hold word for word, besides the plugin selection.
 SHARED_BLOCKS = ("specification diff", "blocking questions", "status rank", "status write", "review report")

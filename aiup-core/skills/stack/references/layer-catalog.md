@@ -170,8 +170,10 @@ plugin outside this marketplace needs no row here. `scripts/check-layer-catalog.
 | `aiup-nestjs`      | Service     | `nest-service`     | `nest-service-test`        | in process, real database   |
 | `aiup-nestjs`      | API         | `nest-rest`        | `nest-rest-test`           | in process, real database   |
 | `aiup-nextjs`      | UI          | `nextjs-ui`        | `nextjs-ui-test`           | backend mocked              |
+| `aiup-shadleaf`    | UI          | `shadleaf-ui`      | `shadleaf-ui-test`         | in process, real database   |
+| `aiup-shadleaf`    | E2E         | –                  | `shadleaf-e2e-test`        | running application         |
 
-`aiup-jooq`, `aiup-jpa`, and `aiup-vaadin` build on Spring Boot and declare `aiup-spring-boot` as a plugin
+`aiup-jooq`, `aiup-jpa`, `aiup-vaadin`, and `aiup-shadleaf` build on Spring Boot and declare `aiup-spring-boot` as a plugin
 dependency, so Claude Code installs it with them: its service layer is what their persistence, UI, and tests connect
 to, and the persistence skills read the module layout reference of `spring-service`. Tessl has no dependency field; install
 `aiup-spring-boot` next to them there. `aiup-drizzle` declares `aiup-nestjs` the same way: its repositories are
@@ -189,6 +191,8 @@ another persistence technology (Prisma, TypeORM) records its own skills for thos
 | REST API, Spring Boot, JPA      | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`                                    | API               |
 | Vaadin Flow, jOOQ               | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-vaadin`                    | UI                |
 | Vaadin Flow and a REST API, jOOQ | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-vaadin`                    | UI (API for `API`-only use cases) |
+| Shadleaf, jOOQ                  | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-shadleaf`                  | UI                |
+| Shadleaf, JPA                   | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-shadleaf`                   | UI                |
 | Hilla, jOOQ                     | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-vaadin`                    | Service           |
 | Hilla and a REST API, jOOQ      | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-vaadin`                    | Service (API for `API`-only use cases) |
 | Angular, Spring Boot, JPA       | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-angular`, `aiup-playwright` | API               |

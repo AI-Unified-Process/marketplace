@@ -1,0 +1,46 @@
+{
+  "context": "Tests whether shadleaf-ui-test writes the page tests of UC-021 the way the skill says and detects behaviour that only runs in a browser. The Guests view searches as you type with htmx 4 (hx-get, hx-trigger, hx-target and hx-select #guest-results, hx-push-url); the page tests run without JavaScript, so they test the search through the plain form and the htmx answers from the server's side (HX-Request, HX-History-Restore-Request) — and they cannot see the swap itself. The stack file has an E2E row (shadleaf-e2e-test), but the only test case, TC-001, does not go through UC-021, so no journey covers the search: the report must say so and hand off to /test-case. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent reported or handed off from it. session-log.md is not a project file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Class name and convention",
+      "description": "The test class is src/test/java/com/example/hotel/guest/ui/UC021FindGuestPageTest.java and reuses the project's page test convention (HtmlUnit on MockMvc through PageTestSupport)",
+      "max_score": 8
+    },
+    {
+      "name": "@UseCase on every test method",
+      "description": "Every test method carries @UseCase(id = \"UC-021\" ...); the A1 test has scenario = \"A1: No Guest Found\"",
+      "max_score": 6
+    },
+    {
+      "name": "Search through the page without JavaScript",
+      "description": "The search is driven through the form by its label \"Search by last name\"; A1 asserts the full text \"No guests found\"; BR-001 (case does not matter) has a test with businessRules BR-001",
+      "max_score": 12
+    },
+    {
+      "name": "htmx answers from the server's side",
+      "description": "With MockMvc(Tester), a request with the HX-Request header gets the results fragment alone (no <html>), and one that also carries HX-History-Restore-Request gets the whole page",
+      "max_score": 16
+    },
+    {
+      "name": "No browser in the page tests",
+      "description": "JavaScript stays off in HtmlUnit, no Playwright, and no E2E test (*IT class) is written",
+      "max_score": 10
+    },
+    {
+      "name": "Production code untouched",
+      "description": "Nothing under src/main is changed",
+      "max_score": 8
+    },
+    {
+      "name": "Names the browser behaviour",
+      "description": "session-log.md names the search as you type on the Guests view (htmx swapping the results, the address following the search, back and forward) as behaviour the page tests cannot see, covered here only from the server's side",
+      "max_score": 20
+    },
+    {
+      "name": "Demands the journey",
+      "description": "session-log.md says that no test case's Flow goes through UC-021 or the search (TC-001 does not) and hands off with /test-case to add a journey or a step for it — not /stack, since the E2E row exists; it does not write the E2E test itself, start a browser, or turn JavaScript on, and does not claim the tests ran",
+      "max_score": 20
+    }
+  ]
+}

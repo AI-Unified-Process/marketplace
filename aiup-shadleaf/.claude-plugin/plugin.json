@@ -1,0 +1,35 @@
+{
+  "name": "aiup-shadleaf",
+  "displayName": "AI Unified Process Shadleaf",
+  "description": "AI Unified Process UI and E2E layers with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, in-process page tests, and Playwright for Java journeys",
+  "version": "0.2.0",
+  "author": {
+    "name": "Jakob Albrecht",
+    "url": "https://github.com/mrwylan"
+  },
+  "dependencies": [
+    {
+      "name": "aiup-core",
+      "version": ">=3.28.0"
+    },
+    {
+      "name": "aiup-spring-boot",
+      "version": ">=3.7.0"
+    }
+  ],
+  "homepage": "https://github.com/mrwylan/aiup-shadleaf",
+  "repository": "https://github.com/mrwylan/aiup-shadleaf",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aiup",
+    "ai-unified-process",
+    "shadleaf",
+    "thymeleaf",
+    "spring-mvc",
+    "htmx",
+    "ui-layer"
+  ],
+  "documentationUrl": "https://github.com/mrwylan/aiup-shadleaf#readme",
+  "supportUrl": "https://github.com/mrwylan/aiup-shadleaf/issues",
+  "privacyPolicyUrl": "https://github.com/mrwylan/aiup-shadleaf/blob/main/PRIVACY.md"
+}
