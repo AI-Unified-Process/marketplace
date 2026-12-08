@@ -173,10 +173,11 @@ realize it. A business rule belongs in the service layer (and possibly also in t
 layer) — in a project whose Layers table marks Service `–`, in the view or form and the persistence
 layer; a client-side UI that enforces a rule the service does not is `Partial`, because any other
 client of the API bypasses it. Test evidence may come from any layer: a rule whose allowed and
-rejected cases a Browserless or API test asserts is covered without a service or repository test,
-and a missing persistence or service test is not a gap when the integration layer's tests exercise
-the unit. A second entry layer that runs in process — an API next to a Vaadin Flow or Hilla UI,
-both of which the use case is offered through — is the exception: it tests its own contract (the
+rejected cases a test of the integration layer asserts (a Browserless or an API test, for example)
+is covered without a service or repository test, and a missing persistence or service test is not a
+gap when the integration layer's tests exercise the unit. A second entry layer that runs in process
+— an API next to a UI that calls the service directly (Vaadin Flow or Hilla, for example), both of
+which the use case is offered through — is the exception: it tests its own contract (the
 main success scenario through its entry point, every alternative flow's response or message, the
 input validation mapping), and a missing contract test there is a gap of that layer, also when the
 integration layer's tests cover the units.

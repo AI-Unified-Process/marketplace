@@ -75,8 +75,8 @@ layer plugins can. Rules that hold it together:
   leaves the steps that call the system out and lists them as not automated. The rule lives once, in section
   "External systems" of `use-case-test/references/which-layer-tests-what.md`. The Tests run value `in process, external system stubbed` exists for
   the Client row alone and never decides an integration layer. A Client layer needs the service layer, like an API
-  layer and a Hilla UI: the service calls the port and lets the failure pass through, so a Vaadin Flow project
-  without a service layer (Service `–`) that confirms an external system is asked by `/stack` to add one. Letting
+  layer and a Hilla UI: the service calls the port and lets the failure pass through, so a project
+  without a service layer (Service `–`, footnote ¹ of the layer catalog) that confirms an external system is asked by `/stack` to add one. Letting
   the view call the port was rejected: the view would own retry outcomes and the failure mapping the service owns
   everywhere else.
 - **One integration layer per entry point.** Start at the entry layer a use case is offered through: when its test

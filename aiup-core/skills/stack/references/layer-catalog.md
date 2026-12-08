@@ -32,11 +32,12 @@ case's Secondary Actors line says (a payment provider, a channel manager). It is
 separate application that calls *us* — and never an entry layer. A project that calls no external system marks it
 `–`; which systems it calls is the section "External systems" below.
 
-¹ **A Vaadin Flow UI may sit on the persistence layer.** A project can decide against a service layer — a thin
-`ui` + `domain` design, usually recorded in an ADR: the Service row is `–`, the view calls the repositories, the
-repository is the transaction boundary, and the view and its form enforce the business rules, with the query
-condition or database constraint below where one fits. This holds only while the Flow UI is the single entry
-point: an API layer needs the service layer, because both entry layers would have to enforce the same rules, a
+¹ **A UI that runs in the application's process may sit on the persistence layer** when its tests run *in process,
+real database* (its layer skill's Tests run column; a Vaadin Flow UI, for example). A project can decide against a service
+layer — a thin `ui` + `domain` design, usually recorded in an ADR: the Service row is `–`, the view calls the
+repositories, the repository is the transaction boundary, and the view and its form enforce the business rules,
+with the query condition or database constraint below where one fits. This holds only while that UI is the single
+entry point: an API layer needs the service layer, because both entry layers would have to enforce the same rules, a
 Hilla UI needs it, because its `@BrowserCallable` endpoint is a remote API the browser calls, and a Client layer
 needs it, because the service is what calls an external system's port and lets its failure pass through. A use case
 offered through the service alone (a scheduled job) needs it too.
@@ -95,16 +96,16 @@ every other skill and the coverage agent look the layer up in that table and nev
 real database*, that layer is the **integration layer**. When it does not — a UI whose tests mock the backend — the
 integration layer is the layer that entry layer calls, by the same rule:
 
-| Entry layer | Its tests              | Integration layer                                         |
-|-------------|------------------------|-----------------------------------------------------------|
-| Vaadin Flow | in process             | UI                                                        |
-| Hilla       | backend mocked         | Service — the `@BrowserCallable` endpoint calls it directly |
-| Angular     | backend mocked         | API — the UI reaches the service through it               |
-| Next.js     | backend mocked         | API — the UI reaches the service through it               |
-| REST API    | in process             | API                                                       |
-| Service     | in process             | Service                                                   |
+| Entry layer                                                     | Its tests      | Integration layer                                             |
+|-----------------------------------------------------------------|----------------|---------------------------------------------------------------|
+| A UI in the application's process (Vaadin Flow, for example)    | in process     | UI                                                            |
+| A UI with an endpoint of its own that calls the service (Hilla) | backend mocked | Service — the endpoint (`@BrowserCallable`) calls it directly |
+| A client-side UI (Angular, Next.js, for example)                | backend mocked | API — the UI reaches the service through it                   |
+| A REST API                                                      | in process     | API                                                           |
+| The service                                                     | in process     | Service                                                       |
 
-Because the rule starts at the entry point, an API next to a Vaadin Flow or Hilla UI never moves the UI's
+The technologies are examples; a UI's row follows from its layer skill's Tests run column. Because the rule starts
+at the entry point, an API next to a UI that calls the service directly (Vaadin Flow, Hilla) never moves the UI's
 integration layer: the UI does not call it. It is the integration layer only of the use cases offered through it
 alone. A layer built without a layer skill (Skill column `–`) has no `layer.md`: count a server-side technology
 (Spring MVC, NestJS, a JVM UI framework) as *in process, real database*, and ask about any other. E2E is never an entry

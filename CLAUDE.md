@@ -443,9 +443,11 @@ Why: [`docs/design/api-contracts.md`](docs/design/api-contracts.md).
 Every layer skill follows the same skeleton: Instructions, Scope (consumes / produces / never touches), Run Directly
 or from /use-case-implement, technology sections with where the BR marker goes in this layer, Markers, DO NOT, Workflow,
 Handover, Resources. Hilla's `@BrowserCallable` endpoint belongs to `/hilla-ui`, not to an API layer; Vaadin Flow needs
-no API layer; an API layer next to Flow or Hilla serves other clients. Vaadin Flow as the only entry point may also go
-without a service layer (Service `–`, a thin `ui` + `domain` design): `/vaadin-flow-ui` then calls the repositories,
-and the persistence skills make the repository the transaction boundary. Such a project has no Client layer and no
+no API layer; an API layer next to Flow or Hilla serves other clients. A UI that runs in the application's process
+and whose tests run *in process, real database* (Vaadin Flow, for example) may, as the only entry point, also go
+without a service layer (Service `–`, a thin `ui` + `domain` design; footnote ¹ of the layer catalog): its UI skill
+(`/vaadin-flow-ui`) then calls the repositories, and the persistence skills make the repository the transaction
+boundary. Such a project has no Client layer and no
 Service row in the Integration layer table: an external system, like an API layer, a Hilla UI, or a use case offered
 through the service alone, needs the service layer. `hilla-ui-test` also writes one Java endpoint
 contract test (access annotation, `EndpointException` message per flow), because neither the mocked view tests nor
