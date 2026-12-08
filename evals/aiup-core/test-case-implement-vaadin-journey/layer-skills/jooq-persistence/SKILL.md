@@ -345,10 +345,10 @@ The service layer owns the transaction boundary (`@Transactional` on the service
 auto-configuration makes the `DSLContext` take part in it. Repositories carry no `@Transactional` and never call
 `ctx.transaction(...)`, unless the project's existing repositories do.
 
-**Without a service layer** (the Layers table of `docs/architecture/stack.md` marks Service `–`, and a Vaadin
-Flow view calls the repository), the repository is the transaction boundary: `@Transactional(readOnly = true)` on
-the class, a plain `@Transactional` on every writing method, and a use case step that needs two writes to succeed
-together gets one repository method that performs both — never two calls from the view.
+**Without a service layer** (the Layers table of `docs/architecture/stack.md` marks Service `–`, and the UI calls
+the repository), the repository is the transaction boundary: `@Transactional(readOnly = true)` on the class, a plain
+`@Transactional` on every writing method, and a use case step that needs two writes to succeed together gets one
+repository method that performs both — never two calls from the UI.
 
 ## Business Rule Markers
 

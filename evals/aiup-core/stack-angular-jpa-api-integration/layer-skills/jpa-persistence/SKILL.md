@@ -256,13 +256,13 @@ project uses it). Add only the methods this use case calls.
   persistence context. A single entity is changed by loading and modifying it.
 - Transactions belong to the service layer. Do not put `@Transactional` on repository methods for business
   transactions; a `@Modifying` query needs the caller's transaction.
-- **Without a service layer** (the Layers table of `docs/architecture/stack.md` marks Service `–`, and a
-  Vaadin Flow view calls the repository), the repository is the transaction boundary: Spring Data's own methods are
-  transactional already; a custom writing method or a `@Modifying` query gets `@Transactional`, and a use case step
-  that needs two writes to succeed together gets one repository method (a `default` method or a fragment) that
-  performs both — never two calls from the view. Each call's transaction ends when the method returns and
-  `open-in-view` is off, so a lazy association the view reads afterwards throws `LazyInitializationException`: a
-  method the view calls returns a record or projection, or an entity with every association the use case shows
+- **Without a service layer** (the Layers table of `docs/architecture/stack.md` marks Service `–`, and the UI
+  calls the repository), the repository is the transaction boundary: Spring Data's own methods are transactional
+  already; a custom writing method or a `@Modifying` query gets `@Transactional`, and a use case step that needs two
+  writes to succeed together gets one repository method (a `default` method or a fragment) that performs both — never
+  two calls from the UI. Each call's transaction ends when the method returns and `open-in-view` is off, so a lazy
+  association the UI reads afterwards throws `LazyInitializationException`: a method the UI calls returns a record
+  or projection, or an entity with every association the use case shows
   fetched in the query (see "Fetch strategy and N+1"), and the Handover says which.
 
 ### Fetch strategy and N+1
