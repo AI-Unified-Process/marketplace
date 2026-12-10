@@ -54,7 +54,8 @@ the text.
 
 ## Step 3 — Review
 
-Go through the checks of the checklist one by one, for every document in scope.
+Go through the checks of the checklist one by one, for every document in scope, in one pass, as its section "One
+Pass" says: report every finding, not the most important ones.
 
 - Skip a finding the lint output already reports for the same element and the same defect.
 - An ambiguity an `Open` or `Answered` question of `docs/open_questions.md` already asks is no new finding; name the
