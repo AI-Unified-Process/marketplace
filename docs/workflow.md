@@ -475,7 +475,9 @@ coverage check below.
 
 Both checks have an end point, so that a review does not turn into a loop. `/spec-review` ends with **Ready for
 Approved**: yes once the lint passes, no semantic warning is open, and no blocking open question is left; `info` findings never block it and are not
-turned into fix commands. `/use-case-coverage` is finished when every unit is `Covered` or `n/a`. A second run in the
+turned into fix commands. To keep the rounds few, `/spec-review` reports every finding in one pass and says what the
+text of a fix needs, and `/use-case-spec` checks what it wrote against the review checklist before it hands off.
+`/use-case-coverage` is finished when every unit is `Covered` or `n/a`. A second run in the
 same conversation compares with the first and separates real changes from a judgment that merely wobbled, and drift
 between code and specification is a decision for you — which side is right — never fixed on one side by guesswork.
 

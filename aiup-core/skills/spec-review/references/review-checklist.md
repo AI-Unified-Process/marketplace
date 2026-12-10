@@ -17,8 +17,18 @@ Read the documents in scope, plus what they depend on: the use cases a rule or a
 `use_cases.puml` (or the module diagram), and the `Open` and `Answered` questions of `open_questions.md` and the ADRs
 (`ADR-*.md` under a `decisions/`, `adr/`, or `adrs/` folder) when present. For a single use case, also read the
 business rules of the other use cases, because contradictions and duplicates live across files. An ambiguity an open
-question already asks is no new finding; name the question instead. Skip a check whose finding the lint already
-reported for the same element.
+question already asks is no new finding; name the question instead. Do not repeat a finding the lint already
+reported for the same element and defect, but still check that element against the rest of the checklist: a lint
+finding hides nothing else.
+
+## One Pass
+
+Go through every check below for every element in scope and report every finding you make, not the most important
+ones. A check that found something is no reason to skip the next one, and a defect held back for a later run costs the
+author one more round of `/use-case-spec` and `/spec-review`. When the fix of a `warning` will add text (a new
+alternative flow, a new business rule, a use case split in two), say in the same finding what that text must also
+cover so that the next run does not report it: the step its trigger names and how it ends, the failure postconditions
+it must keep, the glossary term it introduces. Name the requirement, not the wording: the author writes the fix.
 
 ## 1. Contradictions
 

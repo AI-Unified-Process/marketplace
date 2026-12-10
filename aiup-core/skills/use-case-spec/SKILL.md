@@ -181,6 +181,14 @@ in the implementation, not the specification.
     never merge two use cases into one file, and never leave a planned file unwritten.
 13. Check each file against steps 6–11 and "Step writing guidelines" — the definition of done; the validator in
     step 14 checks most of it mechanically. Fix anything that fails.
+    Then check it the way `/spec-review` will, so that the review does not send it back for what you could have seen:
+    read its review checklist — locate it with a glob for `**/*spec-review/references/review-checklist.md`; the
+    folder may carry a host prefix such as `tessl__spec-review` — and go through its sections on wrong level,
+    completeness, testability, ambiguity, trigger and preconditions, and actors for every use case you wrote. When you
+    fix the findings of a review, fix all of them in this run, and check every element you changed or added, not only
+    the one a finding names: a new alternative flow needs the step its trigger names, an end, and failure
+    postconditions that still hold; a new rule needs a step that applies it. Fix what you find. Without the checklist
+    (`/spec-review` not installed) skip this check.
 14. **Final verification (do this before declaring done):** list the contents of
     `docs/use_cases/` (with modules, the module folders) and confirm every `UC-XXX` from your scope has exactly one
     file present, named as "File naming" says. Rename any mismatch. Then run the bundled validator over every file you wrote (the script
@@ -196,15 +204,16 @@ in the implementation, not the specification.
     When you wrote to `docs/open_questions.md`, check it as section "Checking the File" of `/open-questions` says
     (`spec_lint.py --questions`) and fix every finding on a section you wrote.
 15. Mark todo complete.
-16. **Quality gate — hand off, do not self-review.** The validator checks structure; it cannot judge
-    whether a use case is a user goal, whether its actors are right, whether the scenario reaches the
-    goal, whether every failing step has a flow, or whether rules and postconditions are testable.
+16. **Quality gate — hand off to the review.** The validator checks structure, and your check in step 13 sees
+    only the text you wrote; neither replaces an independent judgment of whether a use case is a user goal, whether
+    its actors are right, whether the scenario reaches the goal, whether every failing step has a flow, whether rules
+    and postconditions are testable, or whether its rules contradict another use case's.
     That semantic review is `/spec-review`. Tell the user which files you wrote, list what step 3
     clarified, assumed, and left open with the ids of the open questions (the report format is in the clarification
    checklist), and offer
     `/spec-review UC-XXX` for each of them (or `/spec-review` for the whole project after writing all
-    use cases) before a use case moves to `Reviewed`. Do not run it yourself and do not restate its
-    checklist here — one review, in one place.
+    use cases) before a use case moves to `Reviewed`. Do not run it yourself and do not copy its
+    checklist here — one checklist, in one place.
 17. **Suggest a status after a change.** When you changed a use case that was already at `Reviewed` or later, its
     status no longer holds for the new text. This skill is the only one that changes a specification, so the
     suggestion belongs here. Name the `**Status:**` line and the value you suggest, in the language of the document;

@@ -46,6 +46,14 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 - **Converges.** The verdict states **Ready for Approved** (lint exit 0, no open semantic warning); `info`
   findings get no fix command, and a repeated run in the same conversation reports what changed since the last one
   instead of a fresh list. Without this, every fix is followed by a review that finds the next thing.
+- **Few rounds.** Besides the non-determinism, three causes sent one use case through many rounds of
+  `/use-case-spec` and `/spec-review`: the review reported the findings it ranked highest and left the rest for the next run;
+  a fix added a flow or a rule that needed something of its own; and the writer never saw the reviewer's checklist.
+  So Part B works through every checklist section in one pass and reports all it finds, a finding whose fix adds
+  text says what that text needs, and a lint finding no longer stops the semantic check of the rest of its element.
+  `/use-case-spec` reads the same checklist by glob (one copy) and checks the text it wrote, and every element a fix
+  changed or added, before it hands off. That self-check does not replace the review: the writer judges its own
+  text, the reviewer also reads across use cases, and the reviewer still never fixes.
 - **Read-only.** Like the coverage audit, the skill never edits a specification, the glossary, or the baseline. It
   writes two generated files and nothing else: the page `docs/spec-report.html`, on `/spec-review report` alone, and,
   when the caller passes `--output <file>`, the semantic findings and the verdict as JSON in the file the caller
