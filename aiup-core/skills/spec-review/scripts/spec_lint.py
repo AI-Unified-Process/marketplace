@@ -2704,7 +2704,7 @@ CONSTRUCTION = {
                          "/coverage-check", "/playwright-test"),
     "aiup-blazor-dotnet": ("/implement", ["/dotnet-test", "/bunit-test",
                                           "/playwright-test"],
-                           None, "/playwright-test"),
+                           "/coverage-check", "/playwright-test"),
     "aiup-nestjs-nextjs": ("/implement", ["/nest-test", "/react-test",
                                           "/playwright-test"],
                            None, "/playwright-test"),
@@ -5281,8 +5281,10 @@ endlegend
                                 + str(got))
             if "/coverage-check UC-001" not in next_commands(
                     root, validator, bpmn, anchors, "aiup-vaadin-jooq") \
-                    or "/dotnet-test UC-001" not in next_commands(
-                        root, validator, bpmn, anchors, "aiup-blazor-dotnet"):
+                    or "/coverage-check UC-001" not in next_commands(
+                        root, validator, bpmn, anchors, "aiup-blazor-dotnet") \
+                    or "/nest-test UC-001" not in next_commands(
+                        root, validator, bpmn, anchors, "aiup-nestjs-nextjs"):
                 failures.append("changed: /next should name the audit, or "
                                 "the tests of a stack without one")
 
