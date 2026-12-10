@@ -61,6 +61,37 @@ side is wrong before you change anything:
 
 An expected value changes only when the specification has changed — see the section above.
 
+## Status of the Specification
+
+Check the `**Status:**` line of the use case before you write a test. A `Draft` or `Reviewed` use case is not yet
+approved, so its expected values may still change: say so and ask the user whether to go ahead or to run
+`/spec-review UC-XXX` first; when no one can answer (a pipeline run, a host without a way to ask, or the user said
+not to ask), go ahead and name the status in the report. Write no tests for an `Obsolete` use case: say so and stop —
+tests that exist for it are the user's to delete. Never change the status line; `/coverage-check` suggests the next
+value.
+
+## Gaps in the Specification
+
+An expected value a test needs that the specification does not give — a message it does not state, a limit without
+a number, a rejection without an outcome — is a gap, not a value to read off the code.
+
+- Read `docs/open_questions.md` when it exists, and take the questions that are `Open` or `Answered` on this use
+  case: those whose `**Element:**` names it, and those on a requirement its `**Requirements:**` line links. Leave out
+  the test of an element a **blocking** one is about, and list it in the report. A gap one of them already asks is
+  not asked again; name the question instead.
+- For every other gap, ask the user or leave the test out — never take the expected value from what the code
+  returns.
+- **Record every new gap in `docs/open_questions.md`**, one section each, in the format of `/open-questions` from
+  `aiup-core` — locate it with a glob for `**/*open-questions/SKILL.md` (the folder may carry a host prefix such as
+  `tessl__open-questions`), section "The File"; when the file is missing, create it from that skill's
+  `references/open-questions.md`. **Raised by** is `/dotnet-test` and today's date. A test left out is
+  `**Blocking:** Yes`, `**Status:** Open`. A value the user chose is `**Status:** Answered`, with the value as
+  **Answer** and the user (`git config user.name`) as **Answered by**; it is `**Blocking:** No`, because the test
+  now asserts it. Name exactly one element per section, and check the file right after writing as section
+  "Checking the File" of that skill says (`spec_lint.py --questions`); fix every finding on a section you wrote.
+- Never edit a file under `docs/` other than new sections appended to `docs/open_questions.md`; never change a
+  section that is already there.
+
 ## Traceability
 
 Every test names the use case, the scenario, and the business rules it verifies, so traceability
@@ -69,7 +100,8 @@ counts as a gap.
 
 **Bootstrap step.** Search the solution for `class UseCaseAttribute`. If the test project (`*.Tests`) does not have one,
 create it there (e.g. `Traceability/UseCaseAttribute.cs`).
-Any namespace will do because tools match the short name `UseCaseAttribute`. Use exactly the attribute shape below.
+Any namespace will do because tools match the short name `UseCaseAttribute`. Use exactly the attribute shape below;
+when the project's attribute lacks the `Requirements` property, add it.
 
 ```csharp
 namespace MyApp.Tests;
@@ -80,6 +112,7 @@ public sealed class UseCaseAttribute(string id) : Attribute
     public string Id { get; } = id;
     public string Scenario { get; set; } = "Main Success Scenario";
     public string[] BusinessRules { get; set; } = [];
+    public string[] Requirements { get; set; } = [];
 }
 ```
 
@@ -91,6 +124,7 @@ the headings of the `docs/use_cases/**/UC-XXX-*.md` specification exactly:
 | `id`            | `**Use Case ID:** UC-XXX`                  | (required)                |
 | `Scenario`      | `## Main Success Scenario` or `### A1: …`  | `"Main Success Scenario"` |
 | `BusinessRules` | `### BR-XXX` headings inside the same UC   | `[]`                      |
+| `Requirements`  | `NFR-XXX` / `C-XXX` ids of the `**Requirements:**` line whose limit the test asserts — never an `FR-*` id, never a system-wide NFR | `[]` |
 
 ```csharp
 [Fact]
@@ -132,27 +166,33 @@ internal sealed class TestDbContextFactory(DbContextOptions<AppDbContext> option
 ```
 
 One test method per main success scenario, one per alternative flow (`A1`, `A2`, …), and one per
-business rule (`BR-XXX`) the handler can observe. Name the class `UC001PlaceOrderHandlerTest` — `UC` plus the
+business rule (`BR-XXX`) the handler can observe, and one per linked `NFR-XXX` or `C-XXX` whose limit it can observe.
+Name the class `UC001PlaceOrderHandlerTest` — `UC` plus the
 digits of the id plus the PascalCase use case name — plus `Handler` (so it sits next to the bUnit class
 `UC001PlaceOrderTest` in the same project) — unless the project already follows another `UC<id>…Test`
 convention; then follow that one.
 
 ## Workflow
 
-1. **Identify Target Service/Handler**:
+1. **Read the Specification**:
+   - Read the use case `docs/use_cases/**/UC-XXX-*.md` and check its `**Status:**` line — see "Status of the Specification".
+   - Read the requirements it links on its `**Requirements:**` line — exactly those `FR-*`, `NFR-*`, and `C-*` rows of `docs/requirements.md`. Every linked NFR or constraint whose limit the handler can observe (a maximum length, a maximum count, a required role) needs a test that carries its id in `Requirements`; a system-wide one (response time, throughput, availability) gets no test here — name it in the report.
+   - Read `docs/entity_model.md` for the test data, `docs/glossary.md` when it exists for the names, and `docs/open_questions.md` — see "Gaps in the Specification".
+2. **Identify Target Service/Handler**:
    - Locate the target handler or EF Core repository (e.g. `Features/UC001_PlaceOrder/UC001_Handler.cs`, the name `/implement` gives it).
    - Check whether tests for it already exist. If they do, follow "If Tests for This Handler Already Exist" above and update them instead of adding a parallel test class.
-2. **Setup Test Class**:
+3. **Setup Test Class**:
    - Create the `UseCaseAttribute` if the test project lacks it (see "Traceability").
    - Name the class `UC<id><UseCaseName>HandlerTest` and mark every test method with `[UseCase(...)]`.
-3. **Setup Test Database Context**:
+4. **Setup Test Database Context**:
    - **Prefer SQLite in-memory or Testcontainers**: Use `UseSqlite("DataSource=:memory:")` (keeping connection open during test execution) or `Testcontainers` for realistic relational database behavior. Avoid `UseInMemoryDatabase` for EF Core tests as it does not enforce relational constraints or raw SQL behavior.
-4. **Execute & Assert (AAA Pattern with Fresh DbContext Instances)**:
+5. **Execute & Assert (AAA Pattern with Fresh DbContext Instances)**:
    - **Arrange**: Seed test data using an initial `DbContext` instance, then dispose or save changes.
    - **Act**: Construct the handler as `/implement` wrote it — with an `IDbContextFactory<AppDbContext>` over the test connection (the `TestDbContextFactory` above) and its validator — so it works on a *new, separate* `DbContext` instance and EF Core change tracking cannot mask bugs. A service that takes a `DbContext` directly gets a fresh instance.
    - **Assert**: Verify expected outcome, returned DTOs, or database state using a *third* fresh `DbContext` instance.
-5. **Verification**:
+6. **Verification**:
    - Execute `dotnet test` to confirm tests pass; on a failure, decide first whether the test or the code is wrong — see [When a Test Fails](#when-a-test-fails).
-6. **Next Step Guidance**:
-   - Conclude your response by guiding the user on E2E testing:
-   > "Next step: Run `/playwright-test` to generate native C# end-to-end browser tests for your use cases."
+7. **Report and Hand Off**:
+   - Summarise the tests written, the command you ran, and whether the suite passes. List every test left failing because the code disagrees with the specification, with the expected and the actual value, and end with an **Open questions** list: one line per question you recorded (`OQ-007 UC-001 BR-002`) and per test a blocking question left out.
+   - When this run recorded a question as `Answered`, hand off to `/use-case-spec UC-XXX` first, naming the questions: the answer is not in the specification yet, and `/spec-review` reports it as `OQ_UNRESOLVED` until it is.
+   - Otherwise name the tests still to write — `/bunit-test UC-XXX` for the page and `/playwright-test UC-XXX` for the browser — and then the audit: `Next: /coverage-check UC-XXX` (`/coverage-check UC-XXX tests wip` while tests are still unfinished).

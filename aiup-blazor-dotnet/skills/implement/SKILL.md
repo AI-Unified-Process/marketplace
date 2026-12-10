@@ -173,7 +173,8 @@ a validation rule, a term that neither the entity model nor the glossary defines
 
 8. **Next Step Guidance**:
    - Conclude your response by summarizing the implemented feature files and guiding the user to the testing phase:
-   > "Next step: Run `/bunit-test` to write component UI tests, or `/dotnet-test` to write backend integration tests, followed by `/playwright-test` to generate end-to-end browser tests."
+   > "Next step: Run `/dotnet-test UC-XXX` for the handler tests and `/bunit-test UC-XXX` for the page tests, followed by `/playwright-test UC-XXX` for end-to-end browser tests; then `/coverage-check UC-XXX` audits implementation and tests against the specification."
+   - Do not run the coverage audit from this skill. Only when the user explicitly wants an audit before any tests exist, point to `/coverage-check UC-XXX implementation`.
    - When this run recorded a question as `Answered`, or implemented the answer of an `Answered` question, name
      `/use-case-spec UC-XXX` before the tests, with the question ids: the answer is not in the specification yet, and
      `/spec-review` reports it as `OQ_UNRESOLVED` until `/use-case-spec` writes it there.

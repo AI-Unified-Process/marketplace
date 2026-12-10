@@ -11,7 +11,8 @@ the entity model and use case specifications produced by [`aiup-core`](../aiup-c
 Vertical Slice features, and tests using bUnit, xUnit, and Playwright.
 
 This plugin is designed to continue from the specifications produced by `aiup-core`. For the complete AI Unified Process workflow,
-use it alongside `aiup-core` and select one stack plugin.
+use it alongside `aiup-core` and select one stack plugin. It declares `aiup-core` as a dependency, so Claude Code
+installs core with it; with `npx skills`, install `aiup-core` yourself.
 
 ## Skills and workflow
 
@@ -22,13 +23,14 @@ use it alongside `aiup-core` and select one stack plugin.
 | Construction | [`/bunit-test`](skills/bunit-test/SKILL.md)           | Browserless component tests for `.razor` pages             |
 | Construction | [`/dotnet-test`](skills/dotnet-test/SKILL.md)         | Backend unit and relational integration tests              |
 | Construction | [`/playwright-test`](skills/playwright-test/SKILL.md) | Native C# browser tests for `UC-*` or `TC-*` journeys      |
+| Construction | [`/coverage-check`](skills/coverage-check/SKILL.md)   | Read-only audit of a `UC-*` or `TC-*` against its spec     |
 
 ```text
 Construction
 ─────────────────────────────────────────────────
-/ef-migration  →  /implement  →  /bunit-test
-                              ↘  /dotnet-test
-                              ↘  /playwright-test
+/ef-migration  →  /implement  →  /dotnet-test      ↘
+                              →  /bunit-test       →  /coverage-check
+                              →  /playwright-test  ↗
 ```
 
 The linked `SKILL.md` files are the authoritative reference for detailed inputs, outputs, and behavior.
@@ -93,10 +95,10 @@ skills inspect existing project and test conventions before selecting exact name
 
 ## Traceability
 
-The test skills mark every test with the use case, scenario, and business rules it verifies, so traceability
-tools and coverage audits can find it. They create a `UseCaseAttribute` in the test
+The test skills mark every test with the use case, scenario, business rules, and linked NFRs or constraints it
+verifies, so `/coverage-check` and other traceability tools can find it. They create a `UseCaseAttribute` in the test
 project when it is missing and use it as `[UseCase("UC-001", Scenario = "A2: Invalid Postal Code", BusinessRules =
-["BR-003"])]`.
+["BR-003"], Requirements = ["NFR-002"])]`.
 
 | Test                          | Class name                   |
 |-------------------------------|------------------------------|
