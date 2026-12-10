@@ -244,7 +244,7 @@ the question):
 | --- | --- | --- |
 | `use_cases` | empty | Ids to build; empty = every `Approved` use case whose specification changed on the branch. An id that is not `Approved` is skipped. A moved specification counts as added at its new path |
 | `correlation_id` | – | Run id; names the result branch `aiup/werkstatt-<id>` and the records artifact |
-| `base_branch` | empty | Base branch the change branch forked from (the Studio's configured branch); empty = the repository's default branch. Selects the use cases (merge base), bounds the spec diff, and the Werkstatt refuses to run on it; a name the repository does not have fails the run |
+| `base_branch` | empty | Base branch the change branch forked from (the Studio's configured branch); empty = the repository's default branch. Selects the use cases (merge base), bounds the spec diff, and the Werkstatt refuses to build a change on it - named `use_cases` are built there too, with the pull request against it; a name the repository does not have fails the run |
 | `engine_ref` | `v1` | Ref of this marketplace whose `pipelines/werkstatt/` runs; the same ref as in `uses:` |
 | `stack_plugin` | empty | A combined stack plugin (`aiup-blazor-dotnet`); empty for layer plugins |
 | `artifact_locations` | empty | Prompt hint for the stations only; the Werkstatt itself (selection, lint, andon cord, status) reads the default paths under `docs/` |

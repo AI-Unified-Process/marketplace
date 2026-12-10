@@ -10,6 +10,8 @@
 # The result comes back as one pull request against the change branch, never as a direct commit, so the change
 # branch's own pull request brings specification, code and tests to the base branch together: the Studio's configured
 # branch (input base_branch), else the repository's default branch.
+# Named use cases (input use_cases) may also be built on the base branch itself; the pull request then goes against
+# the base branch.
 #
 # Like aiup-generate.yml, this workflow is called by a thin stub in the project repository; the stages live in
 # pipelines/werkstatt/ of this marketplace, checked out at engine_ref. See docs/werkstatt.md.
@@ -156,6 +158,9 @@ jobs:
           persist-credentials: false
 
       - name: Prepare
+        env:
+          # through the environment, not into the script: free text
+          USE_CASES: ${{ inputs.use_cases }}
         run: |
           set -euo pipefail
           # neither the engine nor the run records belong in the pull request
@@ -166,8 +171,10 @@ jobs:
             echo "::error::base_branch '$BASE_BRANCH' is not a valid branch name."
             exit 1
           fi
-          if [ "$GITHUB_REF_NAME" = "$BASE_BRANCH" ]; then
-            echo "::error::The Werkstatt runs on a change branch, not on $BASE_BRANCH."
+          # A change is found by comparing the change branch with the base branch, so it needs a change branch. Named
+          # use cases need no comparison: they are built on the base branch too, and the pull request goes against it.
+          if [ "$GITHUB_REF_NAME" = "$BASE_BRANCH" ] && [ -z "$USE_CASES" ]; then
+            echo "::error::The Werkstatt builds a change on a change branch, not on $BASE_BRANCH; name the use cases to build them there."
             exit 1
           fi
           # fetch-depth 0 brought every branch of the repository along
