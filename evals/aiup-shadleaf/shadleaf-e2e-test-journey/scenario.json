@@ -1,0 +1,6 @@
+{
+  "description": "shadleaf-e2e-test: the TC-001 journey in a real browser, its htmx search as you type checked without a page reload",
+  "include": [
+    "./inputs"
+  ]
+}

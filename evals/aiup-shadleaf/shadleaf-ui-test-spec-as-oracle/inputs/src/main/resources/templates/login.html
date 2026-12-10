@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sl="https://shadleaf.dev/sl"
+      th:replace="~{layout/plain :: layout('Sign in', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <sl:alert variant="destructive" th:if="${param.error}">
+    <sl:alert-title>Wrong username or password.</sl:alert-title>
+  </sl:alert>
+  <sl:alert th:if="${param.logout}">
+    <sl:alert-title>You have been signed out.</sl:alert-title>
+  </sl:alert>
+  <form id="login-form" method="post" th:action="@{/login}">
+    <sl:field-group>
+      <sl:field for="username">
+        <sl:field-label>Username</sl:field-label>
+        <sl:input name="username" autocomplete="username" required autofocus/>
+      </sl:field>
+      <sl:field for="password">
+        <sl:field-label>Password</sl:field-label>
+        <sl:input type="password" name="password" autocomplete="current-password" required/>
+      </sl:field>
+      <sl:button type="submit">Sign in</sl:button>
+    </sl:field-group>
+  </form>
+</div>
+</body>
+</html>

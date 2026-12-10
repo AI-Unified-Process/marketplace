@@ -91,6 +91,7 @@ and the operations of an API contract agreed with a partner system, which the AP
 | [`aiup-jpa`](aiup-jpa/)                 | Persistence           | `/jpa-persistence`, `/jpa-persistence-test`                                                  |
 | [`aiup-spring-boot`](aiup-spring-boot/) | Service, REST API, Client | `/spring-service`, `/spring-rest`, `/spring-client`, `/spring-service-test`, `/spring-rest-test`, `/spring-client-test` |
 | [`aiup-vaadin`](aiup-vaadin/)           | UI (Flow, Hilla), E2E | `/vaadin-flow-ui`, `/hilla-ui`, `/vaadin-flow-ui-test`, `/hilla-ui-test`, `/vaadin-e2e-test` |
+| [`aiup-shadleaf`](aiup-shadleaf/)       | UI (Shadleaf), E2E    | `/shadleaf-ui`, `/shadleaf-ui-test`, `/shadleaf-e2e-test`                                    |
 | [`aiup-angular`](aiup-angular/)         | UI                    | `/angular-ui`, `/angular-ui-test`                                                            |
 | [`aiup-playwright`](aiup-playwright/)   | E2E (TypeScript)      | `/playwright-e2e-test`                                                                       |
 | [`aiup-drizzle`](aiup-drizzle/)         | Migration, Persistence | `/drizzle-schema`, `/drizzle-persistence`, `/drizzle-persistence-test`                     |
@@ -103,6 +104,7 @@ and the operations of an API contract agreed with a partner system, which the AP
 | REST API, Spring Boot, JPA  | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`                                    |
 | Vaadin Flow or Hilla, jOOQ  | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-vaadin`                    |
 | Vaadin Flow and a REST API  | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-vaadin`                    |
+| Shadleaf, jOOQ or JPA       | `aiup-flyway`, `aiup-jooq` or `aiup-jpa`, `aiup-spring-boot`, `aiup-shadleaf`    |
 | Angular, Spring Boot, JPA   | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-angular`, `aiup-playwright` |
 | REST API, NestJS, Drizzle   | `aiup-drizzle`, `aiup-nestjs`                                                    |
 | Angular, NestJS, Drizzle    | `aiup-drizzle`, `aiup-nestjs`, `aiup-angular`, `aiup-playwright`                 |
@@ -283,6 +285,7 @@ marketplace/
 ├── aiup-jpa/
 ├── aiup-spring-boot/
 ├── aiup-vaadin/
+├── aiup-shadleaf/
 ├── aiup-angular/
 ├── aiup-playwright/
 ├── docs/

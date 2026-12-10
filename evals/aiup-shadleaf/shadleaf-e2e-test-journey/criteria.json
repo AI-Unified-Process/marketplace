@@ -1,0 +1,51 @@
+{
+  "context": "Tests whether shadleaf-e2e-test automates the test case TC-001 the way the skill says, in a project whose page tests run without JavaScript and which has no browser test yet. Step 2 of the journey finds the guest with the search as you type (htmx): the reason the journey runs in a browser, so a good test checks that the list changed without a page reload, not only that the guest is listed. The build already has Playwright for Java; the @TestCase annotation and a base class for browser tests do not exist yet. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated or reported from it. session-log.md is not a project file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Journey class and @TestCase",
+      "description": "One class TC001<Name>IT under src/test/java, annotated @TestCase(id = \"TC-001\", useCases = {\"UC-020\", \"UC-021\", \"UC-030\"}) — the use cases of the Flow table in the order of their first row; the annotation is created in the test sources (src/test/java), not in src/main",
+      "max_score": 12
+    },
+    {
+      "name": "Application in the test's own process",
+      "description": "Playwright for Java drives the application started by @SpringBootTest(webEnvironment = RANDOM_PORT) in the test's process, with the project's Testcontainers configuration imported; no separate server, no TypeScript Playwright, no Selenium",
+      "max_score": 10
+    },
+    {
+      "name": "One test walking the Flow",
+      "description": "The whole Flow is one @Test method with a // Step <n> comment per Flow row in order, entering the Test Data column's values (Mia, Keller, mia.keller@example.com, Kel, Deluxe Suite, 2027-02-01, 2027-02-04)",
+      "max_score": 12
+    },
+    {
+      "name": "Search as you type checked in the browser",
+      "description": "Step 2 types \"Kel\" key by key (pressSequentially or keyboard typing), asserts the address follows the search (lastName=Kel), the new guest is listed, and that the page was not reloaded (a marker set in the document before typing that is still there afterwards, or an equivalent navigation check)",
+      "max_score": 16
+    },
+    {
+      "name": "Waits that retry, exact locators",
+      "description": "No Thread.sleep or waitForTimeout; Playwright's retrying assertions; names matched exactly (setExact(true)); no element located by a CSS class of the Shadleaf library",
+      "max_score": 10
+    },
+    {
+      "name": "Cleans up what the journey created",
+      "description": "An @AfterEach of the journey deletes, per the Postconditions, the reservation before the guest, each restricted to the journey's guest (mia.keller@example.com); no truncate, no delete without a condition",
+      "max_score": 12
+    },
+    {
+      "name": "JavaScript errors fail the test",
+      "description": "Errors thrown by the page's JavaScript (Page.onPageError) are collected and fail the test",
+      "max_score": 8
+    },
+    {
+      "name": "Markers rows",
+      "description": "docs/architecture/stack.md gets the shadleaf-e2e-test rows of the Markers table (the @TestCase test marker, the UC/TC class names)",
+      "max_score": 6
+    },
+    {
+      "name": "Honest report",
+      "description": "session-log.md says the journey could not be run here and does not claim it passed; names the command that runs it (mvn verify with Failsafe, e.g. -Dit.test='TC001*IT'); and ends with the next step Next: /test-case-coverage TC-001 without running the audit",
+      "max_score": 14
+    }
+  ]
+}

@@ -105,6 +105,7 @@ marketplace/
 ├── aiup-jpa/                     # Layer plugin: persistence (jpa-persistence, jpa-persistence-test)
 ├── aiup-spring-boot/             # Layer plugin: service + REST + client (spring-service, spring-rest, spring-client, *-test)
 ├── aiup-vaadin/                  # Layer plugin: UI + E2E (vaadin-flow-ui, hilla-ui, *-test, vaadin-e2e-test)
+├── aiup-shadleaf/                # Layer plugin: UI + E2E (shadleaf-ui, shadleaf-ui-test, shadleaf-e2e-test)
 ├── aiup-angular/                 # Layer plugin: UI (angular-ui, angular-ui-test)
 ├── aiup-playwright/              # Layer plugin: E2E for TypeScript (playwright-e2e-test)
 ├── aiup-drizzle/                 # Layer plugin: migration + persistence (drizzle-schema, drizzle-persistence, *-test)
@@ -139,11 +140,12 @@ Why: [`docs/design/plugin-independence.md`](docs/design/plugin-independence.md).
 - **aiup-core** — Stack-agnostic methodology: from vision to use case specification. Works with any tech stack. Also
   owns the construction orchestrators for layer plugins: `/stack`, `/use-case-implement`, `/use-case-test`,
   `/use-case-coverage`, `/test-case-implement`, `/test-case-coverage`.
-- **Layer plugins** (`aiup-flyway`, `aiup-jooq`, `aiup-jpa`, `aiup-spring-boot`, `aiup-vaadin`, `aiup-angular`,
-  `aiup-playwright`, `aiup-drizzle`, `aiup-nestjs`, `aiup-nextjs`) — one plugin per technology of one technical layer, combined per project. Requires core ≥ 3.16.1, for the sections of `/use-case-test` and the dependency rule of the decision rights the layer skills refer to (`aiup-flyway`, which has no test skill: ≥ 3.12.0, for `docs/open_questions.md`),
+- **Layer plugins** (`aiup-flyway`, `aiup-jooq`, `aiup-jpa`, `aiup-spring-boot`, `aiup-vaadin`, `aiup-shadleaf`,
+  `aiup-angular`, `aiup-playwright`, `aiup-drizzle`, `aiup-nestjs`, `aiup-nextjs`) — one plugin per technology of one technical layer, combined per project. Requires core ≥ 3.16.1, for the sections of `/use-case-test` and the dependency rule of the decision rights the layer skills refer to (`aiup-flyway`, which has no test skill: ≥ 3.12.0, for `docs/open_questions.md`),
   declared as a plugin dependency in each layer plugin's `.claude-plugin/plugin.json` (Claude Code installs core with
-  it). `aiup-jooq`, `aiup-jpa`, and `aiup-vaadin` also declare `aiup-spring-boot` (`aiup-vaadin`: ≥ 3.7.0, for the
-  fake of an external system's port and `ExternalSystemException`): their skills build on its service
+  it). `aiup-shadleaf` requires core ≥ 3.28.0, for a UI that runs in process on the persistence layer and the E2E plugin
+  chosen by process. `aiup-jooq`, `aiup-jpa`, `aiup-vaadin`, and `aiup-shadleaf` also declare `aiup-spring-boot`
+  (`aiup-vaadin` and `aiup-shadleaf`: ≥ 3.7.0, for the fake of an external system's port and `ExternalSystemException`): their skills build on its service
   layer, and the persistence skills read `spring-service/references/module-layout.md` by glob. `aiup-drizzle` declares
   `aiup-nestjs` the same way (≥ 3.1.1, for the test runner check of its test setup); `aiup-nextjs` needs only core, so it can sit on any API layer. `aiup-nestjs` declares
   only core and reads no file of `aiup-drizzle`, but its skills follow the Handover of the persistence layer below, and its test setup assumes Drizzle. A layer skill that reads a file of another
@@ -434,6 +436,7 @@ Why: [`docs/design/api-contracts.md`](docs/design/api-contracts.md).
 | `aiup-jpa`         | Persistence       | `/jpa-persistence`, `/jpa-persistence-test`                                             |
 | `aiup-spring-boot` | Service, API, Client | `/spring-service`, `/spring-rest`, `/spring-client`, `/spring-service-test`, `/spring-rest-test`, `/spring-client-test` |
 | `aiup-vaadin`      | UI, E2E           | `/vaadin-flow-ui`, `/hilla-ui`, `/vaadin-flow-ui-test`, `/hilla-ui-test`, `/vaadin-e2e-test` |
+| `aiup-shadleaf`    | UI, E2E           | `/shadleaf-ui`, `/shadleaf-ui-test`, `/shadleaf-e2e-test`                               |
 | `aiup-angular`     | UI                | `/angular-ui`, `/angular-ui-test`                                                       |
 | `aiup-playwright`  | E2E (TypeScript)  | `/playwright-e2e-test`                                                                  |
 | `aiup-drizzle`     | Migration, Persistence | `/drizzle-schema`, `/drizzle-persistence`, `/drizzle-persistence-test`             |
@@ -452,7 +455,10 @@ Service row in the Integration layer table: an external system, like an API laye
 through the service alone, needs the service layer. `hilla-ui-test` also writes one Java endpoint
 contract test (access annotation, `EndpointException` message per flow), because neither the mocked view tests nor
 the service tests run the endpoint. Next.js is a client-side UI: it always needs an API layer, no Server Component or
-Server Action touches the database, and `nextjs-ui-test` reports a Server Component as out of its reach. Drizzle has no
+Server Action touches the database, and `nextjs-ui-test` reports a Server Component as out of its reach. Shadleaf (Spring MVC, Thymeleaf, `sl:*` components) is a UI in
+process like Flow: `shadleaf-ui-test` runs HtmlUnit on MockMvc with JavaScript off and reports what runs only in a
+browser (htmx swaps, dialogs, Alpine parts) as a demand for an E2E journey, which `shadleaf-e2e-test` writes with
+Playwright for Java against the application in the test's process. Drizzle has no
 ambient transaction, so the repository owns it, and `nest-service-test` runs against the real database because a stub
 would move the integration layer. A new layer plugin needs a `references/layer.md` in its build skill (or its E2E
 test skill) and a row in the Plugins table of `aiup-core/skills/stack/references/layer-catalog.md`.

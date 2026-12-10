@@ -1,0 +1,61 @@
+<!--/* UC-031 Search Reservations */-->
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sl="https://shadleaf.dev/sl"
+      th:replace="~{layout/main :: layout('Reservations', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="toolbar">
+    <form id="reservation-search" role="search" method="get" th:action="@{/reservations}">
+      <sl:field for="from" orientation="horizontal">
+        <sl:field-label>From</sl:field-label>
+        <sl:input type="date" name="from" th:value="${from}" required/>
+      </sl:field>
+      <sl:field for="to" orientation="horizontal">
+        <sl:field-label>To</sl:field-label>
+        <sl:input type="date" name="to" th:value="${to}" required/>
+      </sl:field>
+      <sl:button type="submit" variant="secondary">Search</sl:button>
+    </form>
+    <!--/* UC-030 Book Room */-->
+    <sl:button as="a" id="new-reservation" th:href="@{/reservations/new}">
+      <sl:slot name="icon-start"><sl:icon name="calendar-plus"/></sl:slot>
+      New Reservation
+    </sl:button>
+  </div>
+
+  <div id="reservation-results" th:if="${reservations != null}">
+    <sl:query-params except="from to" form="reservation-search"/>
+    <sl:table id="reservation-table" th:page="${reservations}">
+      <thead>
+        <tr>
+          <th>Last name</th>
+          <th>First name</th>
+          <th>Room type</th>
+          <th>Arrival</th>
+          <th>Departure</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="reservation : ${reservations}" th:id="|reservation-${reservation.id}|">
+          <td>[[${reservation.guestLastName}]]</td>
+          <td>[[${reservation.guestFirstName}]]</td>
+          <td>[[${reservation.roomTypeName}]]</td>
+          <td>[[${reservation.arrivalDate}]]</td>
+          <td>[[${reservation.departureDate}]]</td>
+        </tr>
+        <sl:table-empty colspan="5" th:if="${reservations.empty}">No reservations arrive in this period.</sl:table-empty>
+      </tbody>
+    </sl:table>
+    <div class="table-footer" th:unless="${reservations.empty}">
+      <sl:pagination-summary th:page="${reservations}"/>
+      <div class="table-footer-controls">
+        <sl:pagination-size th:page="${reservations}"/>
+        <sl:pagination th:page="${reservations}"/>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

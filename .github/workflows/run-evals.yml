@@ -36,6 +36,7 @@ on:
           - aiup-nestjs-nextjs
           - aiup-nextjs
           - aiup-playwright
+          - aiup-shadleaf
           - aiup-spring-boot
           - aiup-vaadin
           - aiup-vaadin-jooq

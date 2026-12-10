@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - 'aiup-core/**'
+      - 'aiup-shadleaf/**'
       - 'aiup-vaadin-jooq/**'
       - 'aiup-angular-jpa/**'
       - 'aiup-blazor-dotnet/**'
@@ -43,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [aiup-core, aiup-vaadin-jooq, aiup-angular-jpa, aiup-blazor-dotnet, aiup-nestjs-nextjs,
+        plugin: [aiup-shadleaf, aiup-core, aiup-vaadin-jooq, aiup-angular-jpa, aiup-blazor-dotnet, aiup-nestjs-nextjs,
                  aiup-flyway, aiup-jooq, aiup-jpa, aiup-spring-boot, aiup-vaadin, aiup-angular, aiup-playwright,
                  aiup-drizzle, aiup-nestjs, aiup-nextjs]
     steps:
