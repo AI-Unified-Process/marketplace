@@ -103,7 +103,8 @@ service" in the rest of this skill as "the repository":
 - No `@Transactional` in a controller. Each repository call is its own transaction; a step whose writes must succeed
   together is a gap of the persistence layer — one repository method that performs both.
 - A template reads only what the handler put in the model, as records or projections; never a lazy association of
-  an entity, which `open-in-view` (off) no longer loads.
+  an entity. Spring Boot keeps `spring.jpa.open-in-view` on by default, so such a read works and runs a query per
+  row while the page renders; a project that turns it off gets a `LazyInitializationException` instead.
 - The business rules the service would check live in the form object and the handler — a Bean Validation constraint,
   a guard, a lookup before the write — together with the query condition or database constraint below where one
   fits. Map the persistence exceptions (`DuplicateKeyException`, `DataIntegrityViolationException`, an empty
@@ -268,7 +269,8 @@ the layout); adding them is a new dependency, asked first. Shadleaf itself ships
   the specification uses.
 - A step that asks the actor to confirm (delete, irreversible actions) uses `<sl:alert-dialog>` with the title,
   description, and button labels from the specification, opened by a button with `commandfor="<id>"
-  command="show-modal"` or fetched by htmx. The destructive button submits a `POST` form (with htmx: `hx:delete`);
+  command="show-modal"` or fetched by htmx. The destructive button submits a `POST` form (with htmx: `hx:post` to the same path —
+  never `hx:delete`, which the `POST` handler answers with 405);
   `<sl:alert-dialog-cancel/>` is the alternative flow that keeps the data unchanged. Dialogs have no trigger or close
   parts.
 

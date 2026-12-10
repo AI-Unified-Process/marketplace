@@ -175,8 +175,8 @@ plugin outside this marketplace needs no row here. `scripts/check-layer-catalog.
 
 `aiup-jooq`, `aiup-jpa`, `aiup-vaadin`, and `aiup-shadleaf` build on Spring Boot and declare `aiup-spring-boot` as a plugin
 dependency, so Claude Code installs it with them: its service layer is what their persistence, UI, and tests connect
-to, and the persistence skills read the module layout reference of `spring-service`. Tessl has no dependency field; install
-`aiup-spring-boot` next to them there. `aiup-drizzle` declares `aiup-nestjs` the same way: its repositories are
+to, and the persistence skills read the module layout reference of `spring-service`. `npx skills` installs one plugin
+folder and no dependencies; install `aiup-spring-boot` next to them there. `aiup-drizzle` declares `aiup-nestjs` the same way: its repositories are
 NestJS providers, and its skills read the module layout and test setup references of that plugin. `aiup-flyway`,
 `aiup-angular`, `aiup-nestjs`, `aiup-nextjs`, and `aiup-playwright` need only `aiup-core`, so Angular and Next.js
 can sit on any API layer: their UI skills build on the Handover of whichever API skill the stack file names. `aiup-nestjs` reads no file of another plugin, but its service and test skills are written for Drizzle

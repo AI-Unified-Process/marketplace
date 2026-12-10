@@ -167,13 +167,15 @@ One test case → one class `TC<id><PascalCaseName>IT` (`TC-001-register-guest-a
 `TC001RegisterGuestAndBookRoomIT`), annotated `@TestCase(id = "TC-001", useCases = {"UC-020", "UC-021", "UC-030"})`.
 Start from [references/TC001RegisterGuestAndBookRoomIT.java.md](references/TC001RegisterGuestAndBookRoomIT.java.md).
 
-`@TestCase` sits on the class, because a test case has one coverage unit, the journey. `useCases` is the journey's
-itinerary: every use case the Use Case column of the Flow table links, each once, in the order of their first row — no
-more and no fewer. When the Flow changes, change the list with it.
+`@TestCase` sits on the class, because a test case has one coverage unit, the journey, where `@UseCase` sits on a
+method. `useCases` is the journey's itinerary, which the class name cannot carry: every use case the Use Case column
+of the Flow table links, each once, in the order of their first row — no more and no fewer, so a sensor or the
+coverage audit can compare the two in both directions. When the Flow changes, change the list with it.
 
-**Bootstrap step.** Before writing a journey, search the test sources for `@interface TestCase` and reuse the
-annotation when it is there. Create it only when it is missing, next to `UseCase.java`
-(`src/test/java/<root package>/usecase/TestCase.java`), never in `src/main/java`, with exactly this shape:
+**Bootstrap step.** Before writing a journey, search the test sources of the module under test for
+`@interface TestCase` and reuse the annotation when it is there. Create it only when it is missing, next to
+`UseCase.java` (`src/test/java/<root package>/usecase/TestCase.java`), never in `src/main/java`. A project's own
+annotation counts when it has `id` and `useCases`; otherwise create it with exactly this shape:
 
 ```java
 package com.example.app.usecase;

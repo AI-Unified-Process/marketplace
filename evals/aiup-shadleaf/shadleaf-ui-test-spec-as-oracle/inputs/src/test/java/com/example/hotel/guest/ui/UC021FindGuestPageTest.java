@@ -90,6 +90,16 @@ class UC021FindGuestPageTest {
 
     @Test
     @UseCase(id = "UC-021")
+    void answers_a_boosted_page_load_with_the_whole_page() {
+        assertThat(mvc.get().uri("/guests?lastName=Ber").header("HX-Request", "true")
+                .header("HX-Boosted", "true").header("HX-Target", "body"))
+                .hasStatusOk()
+                .bodyText()
+                .contains("<html", "id=\"guest-search\"", "anna.berger@example.com");
+    }
+
+    @Test
+    @UseCase(id = "UC-021")
     @WithAnonymousUser
     void sends_a_visitor_who_is_not_signed_in_to_the_login() {
         assertThat(mvc.get().uri("/guests"))

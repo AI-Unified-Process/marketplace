@@ -136,7 +136,7 @@ everything else; never remove or rename an attribute, other tests use it.
 | Postcondition                      | the persisted state read back through the page that shows it (the list, the edit form), or through the service when no page shows it |
 | Access, when the project secures the page | the actor's role sees the page; without authentication the redirect to the login, an authenticated user without the role `403` |
 | External system unavailable        | the port's fake switched to that flow: the specification's message on the form, never the provider's text |
-| htmx answer (only when the Handover lists one) | with `MockMvcTester` and the `HX-Request: true` header: the fragment alone (no `<html>`), and the `HX-Trigger` header carrying `sl-toast` with the full text when the write stays on the page; with `HX-History-Restore-Request: true` as well, the whole page |
+| htmx answer (only when the Handover lists one) | with `MockMvcTester` and the `HX-Request: true` header: the fragment alone (no `<html>`), and the `HX-Trigger` header carrying `sl-toast` with the full text when the write stays on the page; with `HX-History-Restore-Request: true` as well, or with `HX-Boosted: true` and `HX-Target: body` (a boosted page load), the whole page |
 
 - **Full stack, nothing mocked**: no `@MockitoBean` on a service, port, or repository of the use case's own call chain.
   An external system the use case calls is the exception: its port gets the fake the Test skill of the stack file's
@@ -216,9 +216,9 @@ class UC001ManagePersonsPageTest {
     @UseCase(id = "UC-001")
     void saves_a_new_person() throws IOException {
         HtmlPage form = webClient.getPage("http://localhost/persons/new");
-        input(form, "First Name").type("Ada");
-        input(form, "Last Name").type("Lovelace");
-        input(form, "Email").type("ada@example.com");
+        type(form, "First Name", "Ada");
+        type(form, "Last Name", "Lovelace");
+        type(form, "Email", "ada@example.com");
 
         HtmlPage list = submit(form, "Save");
 
@@ -231,24 +231,43 @@ class UC001ManagePersonsPageTest {
     @UseCase(id = "UC-001", scenario = "A1: Email Already Registered")
     void rejects_an_email_already_registered() throws IOException {
         HtmlPage form = webClient.getPage("http://localhost/persons/new");
-        input(form, "First Name").type("Grace");
-        input(form, "Last Name").type("Hopper");
-        input(form, "Email").type("registered@example.com");   // in R__uc001_manage_persons.sql
+        type(form, "First Name", "Grace");
+        type(form, "Last Name", "Hopper");
+        type(form, "Email", "registered@example.com");   // in R__uc001_manage_persons.sql
 
         HtmlPage answer = submit(form, "Save");
 
-        HtmlInput email = input(answer, "Email");
+        HtmlInput email = control(answer, "Email");
         assertThat(email.getAttribute("aria-invalid")).isEqualTo("true");
         assertThat(answer.getElementById(email.getAttribute("aria-describedby")).asNormalizedText())
                 .isEqualTo("Email already registered");
         assertThat(email.getValue()).isEqualTo("registered@example.com");
     }
 
-    static HtmlInput input(HtmlPage page, String label) {
-        return page.<HtmlLabel>getByXPath("//label").stream()
+    /** The control a label refers to, as the type the caller expects (HtmlInput, HtmlTextArea, HtmlSelect). */
+    @SuppressWarnings("unchecked")
+    static <T extends HtmlElement> T control(HtmlPage page, String label) {
+        return (T) page.<HtmlLabel>getByXPath("//label").stream()
                 .filter(l -> l.asNormalizedText().equals(label))
-                .map(l -> (HtmlInput) l.getReferencedElement())
+                .map(HtmlLabel::getReferencedElement)
                 .findFirst().orElseThrow(() -> new AssertionError("No field labelled " + label));
+    }
+
+    static void type(HtmlPage page, String label, String text) throws IOException {
+        HtmlElement field = control(page, label);
+        switch (field) {
+            case HtmlInput input -> input.type(text);
+            case HtmlTextArea area -> area.type(text);
+            default -> throw new AssertionError(label + " is a <" + field.getTagName() + ">, not a text field");
+        }
+    }
+
+    static void select(HtmlPage page, String label, String optionText) {
+        HtmlSelect select = control(page, label);
+        select.getOptions().stream()
+                .filter(o -> o.asNormalizedText().equals(optionText))
+                .findFirst().orElseThrow(() -> new AssertionError(label + " has no option " + optionText))
+                .setSelected(true);
     }
 
     static HtmlPage submit(HtmlPage page, String buttonText) throws IOException {
@@ -259,6 +278,11 @@ class UC001ManagePersonsPageTest {
     }
 }
 ```
+
+`control` returns the element the label refers to, typed as the caller asks: `sl:input` renders an `HtmlInput`,
+`sl:textarea` an `HtmlTextArea`, `sl:native-select` an `HtmlSelect`. For a component that needs Alpine
+(`sl:combobox`, `sl:select`, `sl:date-picker`), its documentation page, section "Without JavaScript", names the element
+the form submits; drive that one, and leave the component's own behaviour to the E2E journey.
 
 `aria-describedby` may name more than one id (a description and the error): split it and assert the error's
 element. Read the toaster's id from the layout; `toaster` is Shadleaf's default.
