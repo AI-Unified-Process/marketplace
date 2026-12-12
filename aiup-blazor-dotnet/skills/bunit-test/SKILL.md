@@ -135,6 +135,10 @@ public async Task PlacesOrder() { … }
 [Fact]
 [UseCase("UC-001", Scenario = "A2: Invalid Postal Code", BusinessRules = ["BR-003"])]
 public async Task RejectsInvalidPostalCode() { … }
+
+[Fact]
+[UseCase("UC-001", Requirements = ["NFR-002"])]
+public void LabelsEveryInput() { … }
 ```
 
 One test method per main success scenario, one per alternative flow (`A1`, `A2`, …), and one per

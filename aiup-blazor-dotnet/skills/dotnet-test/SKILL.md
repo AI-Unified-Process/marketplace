@@ -132,6 +132,10 @@ the headings of the `docs/use_cases/**/UC-XXX-*.md` specification exactly:
 public async Task PlacesOrder() { … }
 
 [Fact]
+[UseCase("UC-001", Requirements = ["NFR-002"])]
+public async Task RejectsNoteLongerThan500Characters() { … }
+
+[Fact]
 [UseCase("UC-001", Scenario = "A2: Invalid Postal Code", BusinessRules = ["BR-003"])]
 public async Task RejectsInvalidPostalCode()
 {

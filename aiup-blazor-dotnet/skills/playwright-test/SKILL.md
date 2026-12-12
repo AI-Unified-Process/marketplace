@@ -129,7 +129,7 @@ The values must match the headings of the `docs/use_cases/**/UC-XXX-*.md` specif
 flow heading such as `A2: Invalid Postal Code`, `BusinessRules` lists `BR-XXX` headings of the same
 use case, and `Requirements` lists the `NFR-XXX` and `C-XXX` ids of its `**Requirements:**` line whose limit the
 test asserts (never an `FR-*` id, never a system-wide NFR):
-`[UseCase("UC-001", Scenario = "A2: Invalid Postal Code", BusinessRules = ["BR-003"])]`.
+`[UseCase("UC-001", Scenario = "A2: Invalid Postal Code", BusinessRules = ["BR-003"], Requirements = ["NFR-002"])]`.
 
 ## Test Case Journeys (TC-*)
 
