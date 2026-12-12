@@ -8,7 +8,8 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 For maintainers. Each plugin has eval scenarios in `evals/<plugin>/<scenario>/`: a task (`task.md`), a fixture
 project, and a rubric (`criteria.json`, 100 points). Run a plugin's scenarios after changing one of its skills, to see
-whether the skill still does what the rubric asks, and how much better than an agent without the plugins.
+whether the skill still does what the rubric asks, and how much better than an agent without the plugins. The
+Werkstatt as a whole has an eval of its own: [Measuring the Werkstatt](werkstatt-eval.md).
 
 They run with `claude plugin eval` of Claude Code, on your own Claude plan or API key. They run on a pull request
 that bumps a plugin's version (below), never on a push to `main`: each scenario is a full agent session, and a

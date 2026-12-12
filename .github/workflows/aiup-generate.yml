@@ -45,7 +45,7 @@ on:
       model:
         description: Model Claude Code runs with
         required: false
-        default: claude-sonnet-5
+        default: claude-sonnet-5-5
         type: string
       max_turns:
         description: Upper limit of turns in Claude Code

@@ -1,0 +1,43 @@
+{
+  "_comment": "Reference solutions for selfcheck.py only: what a correct run leaves behind. Never read by the stations (the run job deletes this folder before they start).",
+  "rebuild-uc002": [
+    {"restore": ["src/main/java/ai/unifiedprocess/petclinic/vet/ui/ViewVeterinariansView.java",
+                 "src/test/java/ai/unifiedprocess/petclinic/vet/ui/UC002ViewVeterinariansTest.java"]},
+    {"status": "UC-002", "value": "Tested"}
+  ],
+  "rebuild-uc006": [
+    {"restore": ["src/main/java/ai/unifiedprocess/petclinic/owner/ui/UpdateOwnerView.java",
+                 "src/test/java/ai/unifiedprocess/petclinic/owner/ui/UC006UpdateOwnerTest.java"]},
+    {"status": "UC-006", "value": "Tested"}
+  ],
+  "rebuild-uc008": [
+    {"restore": ["src/main/java/ai/unifiedprocess/petclinic/pet/ui/UpdatePetView.java",
+                 "src/test/java/ai/unifiedprocess/petclinic/pet/ui/UC008UpdatePetTest.java"]},
+    {"status": "UC-008", "value": "Tested"}
+  ],
+  "rebuild-uc009": [
+    {"restore": ["src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java",
+                 "src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java",
+                 "src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java"]},
+    {"status": "UC-009", "value": "Tested"}
+  ],
+  "removed-flow": [
+    {"sub": "src/main/java/ai/unifiedprocess/petclinic/owner/ui/UpdateOwnerView.java",
+     "old": "\n        Button cancelButton = new Button(\"Cancel\", click -> getUI().ifPresent(ui ->\n                ui.navigate(ViewOwnerDetailsView.class, OwnerRouteParameters.forOwner(currentOwnerId))));\n",
+     "new": ""},
+    {"sub": "src/main/java/ai/unifiedprocess/petclinic/owner/ui/UpdateOwnerView.java",
+     "old": "new HorizontalLayout(saveButton, cancelButton)", "new": "new HorizontalLayout(saveButton)"},
+    {"drop_scenario": "src/test/java/ai/unifiedprocess/petclinic/owner/ui/UC006UpdateOwnerTest.java",
+     "scenario": "A2: Edit Cancelled"},
+    {"status": "UC-006", "value": "Tested"}
+  ],
+  "new-uc002-room": [
+    {"eval_file": "oracles/werkstatt-demo/V900__oracle_booking.sql", "to": "src/main/resources/db/migration/V900__oracle_booking.sql"},
+    {"eval_file": "oracles/werkstatt-demo/OracleBookRoomView.java", "to": "src/main/java/ai/unifiedprocess/roombooking/oracle/OracleBookRoomView.java"},
+    {"status": "UC-002", "value": "Tested"}
+  ],
+  "blocking-gap": [
+    {"append": "docs/open_questions.md",
+     "text": "\n## OQ-900: Are past visit dates accepted?\n\n**Element:** UC-009 BR-008\n**Blocking:** Yes\n**Status:** Open\n\nBR-004 accepts any calendar date, including earlier days; BR-008 rejects a date before today. Which applies?\n"}
+  ]
+}

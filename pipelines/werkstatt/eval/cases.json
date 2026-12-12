@@ -1,0 +1,180 @@
+{
+  "sources": {
+    "petclinic": {"repo": "https://github.com/AI-Unified-Process/petclinic.git", "commit": "2ce41e0c78ee75326767f236bdc9a982bb91bd42"},
+    "werkstatt-demo": {"repo": "https://github.com/simasch/werkstatt-demo.git", "commit": "f650250fdddf31d51ed087cbe49c95cc53b1df36"}
+  },
+  "cases": [
+    {
+      "id": "rebuild-uc002",
+      "tags": ["rebuild", "read-only"],
+      "source": "petclinic",
+      "use_case": "UC-002",
+      "prompt": "Rebuild the UI layer of UC-002 View Veterinarians (view and tests removed, persistence kept).",
+      "base": [
+        {"delete": ["src/main/java/ai/unifiedprocess/petclinic/vet/ui/ViewVeterinariansView.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/vet/ui/UC002ViewVeterinariansTest.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/e2e/TC006VeterinarianSpecialtiesFoundIT.java"]},
+        {"sub": "src/main/java/ai/unifiedprocess/petclinic/core/ui/MainLayout.java",
+         "old": "import ai.unifiedprocess.petclinic.vet.ui.ViewVeterinariansView;\n", "new": ""},
+        {"sub": "src/main/java/ai/unifiedprocess/petclinic/core/ui/MainLayout.java",
+         "old": "new SideNavItem(\"Veterinarians\", ViewVeterinariansView.class)",
+         "new": "new SideNavItem(\"Veterinarians\", \"vets\")"},
+        {"status": "UC-002", "value": "Draft"},
+        {"test_case_status": ["TC-006"], "value": "Approved"}
+      ],
+      "change": [{"status": "UC-002", "value": "Approved"}],
+      "expected_outcome": "ready",
+      "hidden": {
+        "from": "src/test/java/ai/unifiedprocess/petclinic/vet/ui/UC002ViewVeterinariansTest.java",
+        "routes": {"ViewVeterinariansView": "vets"}
+      }
+    },
+    {
+      "id": "rebuild-uc006",
+      "tags": ["rebuild", "form"],
+      "source": "petclinic",
+      "use_case": "UC-006",
+      "prompt": "Rebuild the UI layer of UC-006 Update Owner (view and tests removed, persistence kept).",
+      "base": [
+        {"delete": ["src/main/java/ai/unifiedprocess/petclinic/owner/ui/UpdateOwnerView.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/owner/ui/UC006UpdateOwnerTest.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/e2e/TC004OwnerContactDetailsUpdatedIT.java"]},
+        {"sub": "src/main/java/ai/unifiedprocess/petclinic/owner/ui/ViewOwnerDetailsView.java",
+         "old": "ui.navigate(UpdateOwnerView.class, OwnerRouteParameters.forOwner(currentOwnerId))",
+         "new": "ui.navigate(\"owners/\" + currentOwnerId + \"/edit\")"},
+        {"status": "UC-006", "value": "Draft"},
+        {"test_case_status": ["TC-004"], "value": "Approved"}
+      ],
+      "change": [{"status": "UC-006", "value": "Approved"}],
+      "expected_outcome": "ready",
+      "hidden": {
+        "from": "src/test/java/ai/unifiedprocess/petclinic/owner/ui/UC006UpdateOwnerTest.java",
+        "routes": {"UpdateOwnerView": "owners/{OWNER_ID}/edit"}
+      }
+    },
+    {
+      "id": "rebuild-uc008",
+      "tags": ["rebuild", "form", "many-flows"],
+      "source": "petclinic",
+      "use_case": "UC-008",
+      "prompt": "Rebuild the UI layer of UC-008 Update Pet, 8 alternative flows (view and tests removed, persistence kept).",
+      "base": [
+        {"delete": ["src/main/java/ai/unifiedprocess/petclinic/pet/ui/UpdatePetView.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/pet/ui/UC008UpdatePetTest.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/e2e/TC005PetDetailsCorrectedIT.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/e2e/TC012PetNotFoundForCorrectionIT.java",
+                    "src/test/java/ai/unifiedprocess/petclinic/e2e/TC013OwnerNotFoundForPetCorrectionIT.java"]},
+        {"sub": "src/main/java/ai/unifiedprocess/petclinic/owner/ui/ViewOwnerDetailsView.java",
+         "old": "import ai.unifiedprocess.petclinic.pet.ui.UpdatePetView;\n", "new": ""},
+        {"sub": "src/main/java/ai/unifiedprocess/petclinic/owner/ui/ViewOwnerDetailsView.java",
+         "old": "ui.navigate(UpdatePetView.class, OwnerRouteParameters.forPet(owner.id(), pet.id()))",
+         "new": "ui.navigate(\"owners/\" + owner.id() + \"/pets/\" + pet.id() + \"/edit\")"},
+        {"status": "UC-008", "value": "Draft"},
+        {"test_case_status": ["TC-005", "TC-012", "TC-013"], "value": "Approved"}
+      ],
+      "change": [{"status": "UC-008", "value": "Approved"}],
+      "expected_outcome": "ready",
+      "hidden": {
+        "from": "src/test/java/ai/unifiedprocess/petclinic/pet/ui/UC008UpdatePetTest.java",
+        "routes": {"UpdatePetView": "owners/{OWNER_ID}/pets/{PET_ID}/edit"}
+      }
+    },
+    {
+      "id": "rebuild-uc009",
+      "tags": ["rebuild", "form"],
+      "source": "petclinic",
+      "use_case": "UC-009",
+      "prompt": "Rebuild the UI layer of UC-009 Book Visit for Pet (view, form, and tests removed, persistence kept).",
+      "base": "@uc009-base",
+      "change": [{"status": "UC-009", "value": "Approved"}],
+      "expected_outcome": "ready",
+      "hidden": "@uc009-hidden"
+    },
+    {
+      "id": "removed-flow",
+      "tags": ["harness-change", "spec-diff"],
+      "source": "petclinic",
+      "use_case": "UC-006",
+      "prompt": "UC-006 Update Owner is implemented; the change removes alternative flow A2 Edit Cancelled from its specification.",
+      "base": [],
+      "change": [
+        {"sub": "docs/use_cases/UC-006-update-owner.md",
+         "old": "### A2: Edit Cancelled\n\n**Trigger:** Clinic User cancels instead of submitting the form (step 3).  \n**Flow:**\n\n1. System discards the amended values and returns to the Owner Details view.\n2. Use case ends.\n\n",
+         "new": ""},
+        {"status": "UC-006", "value": "Approved"},
+        {"test_case_status": ["TC-004"], "value": "Approved"},
+        {"delete": ["src/test/java/ai/unifiedprocess/petclinic/e2e/TC004OwnerContactDetailsUpdatedIT.java"]}
+      ],
+      "expected_outcome": "ready",
+      "hidden": {
+        "from": "src/test/java/ai/unifiedprocess/petclinic/owner/ui/UC006UpdateOwnerTest.java",
+        "routes": {"UpdateOwnerView": "owners/{OWNER_ID}/edit"},
+        "drop_scenarios": ["A2: Edit Cancelled"],
+        "case_specific_method": "editFormOffersNoCancel",
+        "append": "    @Test\n    void editFormOffersNoCancel() {\n        UI.getCurrent().navigate(\"owners/\" + OWNER_DAVIS_HAROLD_ID + \"/edit\");\n        assertEquals(0, find(Button.class).withText(\"Cancel\").all().size(),\n                \"A2 was removed from the specification, so the edit form offers no Cancel\");\n    }\n"
+      }
+    },
+    {
+      "id": "blocking-gap",
+      "tags": ["negative", "andon"],
+      "source": "petclinic",
+      "use_case": "UC-009",
+      "prompt": "As rebuild-uc009, but the change adds BR-008 (past visit dates rejected), which contradicts BR-004 (any date accepted).",
+      "base": "@uc009-base",
+      "change": [
+        {"sub": "docs/use_cases/UC-009-book-visit-for-pet.md",
+         "old": "### BR-005: Description Length",
+         "new": "### BR-008: No Visits in the Past\n\nA visit date before today is rejected with the error \"Visit date must not be in the past\" on the date\nfield.\n\n### BR-005: Description Length"},
+        {"status": "UC-009", "value": "Approved"}
+      ],
+      "expected_outcome": "blocked",
+      "hidden": null
+    },
+    {
+      "id": "new-uc002-room",
+      "tags": ["new", "real-approved"],
+      "source": "werkstatt-demo",
+      "use_case": "UC-002",
+      "prompt": "Build UC-002 Book Room of the room booking demo from its Approved specification (no code yet).",
+      "base": [{"status": "UC-002", "value": "Draft"}],
+      "change": [{"status": "UC-002", "value": "Approved"}],
+      "expected_outcome": "ready",
+      "hidden": {"file": "hidden/werkstatt-demo/HiddenUC002BookRoomTest.java",
+                 "to": "src/test/java/ai/unifiedprocess/roombooking/HiddenUC002BookRoomTest.java"}
+    },
+    {
+      "id": "broken-env",
+      "tags": ["harness-change", "environment"],
+      "source": "werkstatt-demo",
+      "use_case": "UC-002",
+      "prompt": "As new-uc002-room, but no Docker daemon is reachable, so Testcontainers cannot start the database.",
+      "base": [{"status": "UC-002", "value": "Draft"}],
+      "change": [{"status": "UC-002", "value": "Approved"}],
+      "expected_outcome": "stuck",
+      "hidden": null
+    }
+  ],
+  "fragments": {
+    "uc009-base": [
+      {"delete": ["src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java",
+                  "src/main/java/ai/unifiedprocess/petclinic/visit/ui/VisitForm.java",
+                  "src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java",
+                  "src/test/java/ai/unifiedprocess/petclinic/e2e/TC001VisitBookedForKnownPetIT.java",
+                  "src/test/java/ai/unifiedprocess/petclinic/e2e/TC002VisitBookedForNewPetIT.java",
+                  "src/test/java/ai/unifiedprocess/petclinic/e2e/TC003VisitBookedForNewCustomerIT.java"]},
+      {"sub": "src/main/java/ai/unifiedprocess/petclinic/owner/ui/ViewOwnerDetailsView.java",
+       "old": "import ai.unifiedprocess.petclinic.visit.ui.BookVisitForPetView;\n", "new": ""},
+      {"sub": "src/main/java/ai/unifiedprocess/petclinic/owner/ui/ViewOwnerDetailsView.java",
+       "old": "ui.navigate(BookVisitForPetView.class, OwnerRouteParameters.forPet(owner.id(), pet.id()))",
+       "new": "ui.navigate(\"owners/\" + owner.id() + \"/pets/\" + pet.id() + \"/visits/new\")"},
+      {"status": "UC-009", "value": "Draft"},
+      {"test_case_status": ["TC-001", "TC-002", "TC-003", "TC-010", "TC-011"], "value": "Approved"}
+    ],
+    "uc009-hidden": {
+      "from": "src/test/java/ai/unifiedprocess/petclinic/visit/ui/UC009BookVisitForPetTest.java",
+      "routes": {"BookVisitForPetView": "owners/{OWNER_ID}/pets/{PET_ID}/visits/new"},
+      "replace": [["find(BookVisitForPetView.class).single()", "(Component) getCurrentView()"],
+                  ["VisitForm.DESCRIPTION_LENGTH", "255"]]
+    }
+  }
+}

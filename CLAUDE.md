@@ -611,6 +611,10 @@ command names and would collide, and a combined plugin next to layer plugins wou
   `stuck`, and both are recorded in the metrics and the report. Stations that stop without a result (a crash, a
   killed process) end the use case `stuck` too, with a row in the report.
 - The implementer, the tester, and the fix station all get the specification diff, and it is against the merge base.
+  A diff too large to show is left out, but the stations are told that the specification changed.
+- A station that finds the environment broken (a tool, service, or container missing) writes it to
+  `.werkstatt/<UC>/environment.md`; the harness moves it into the notes, so it reaches the report. The metrics record
+  the tokens of every station by billing class and its turns.
 - The base branch (selection, spec diff, the refusal to run on it) is the `base_branch` input, the Studio's configured
   branch, else `github.event.repository.default_branch`; an older stub that sends none behaves as before. The scripts
   read `BASE_BRANCH`, falling back to `DEFAULT_BRANCH`.
@@ -641,6 +645,11 @@ command names and would collide, and a combined plugin next to layer plugins wou
   `GITHUB_TOKEN` opens it without checks. `aiup-generate.yml` takes the same secret.
 - `werkstatt.py self-test` and `self-test.sh` (stations with a fake `claude`) run in CI; a change to a station
   extends them. The scripts keep to bash 3.2.
+- The Werkstatt eval (`werkstatt-eval.yml`, `pipelines/werkstatt/eval/`, by hand only) runs `run-change.sh` with
+  the real Claude Code on fixture projects built from pinned commits, and grades the end state with hidden tests
+  that only the grade job holds; the run job deletes the eval folder before the stations start. A change to a case,
+  a fixture, or the grader passes `selfcheck.py` (oracle passes, null fails) first. Usage:
+  [`docs/werkstatt-eval.md`](docs/werkstatt-eval.md).
 - `run-local.sh` runs the stations on a developer's machine: it refuses uncommitted changes and the default branch,
   builds in a new worktree on a new `aiup/werkstatt-local-<stamp>` branch, never in the developer's checkout, asks
   before it starts (stations bypass permissions; macOS has no `setsid --wait`), and opens no pull request. It adds no
