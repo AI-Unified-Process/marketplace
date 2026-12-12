@@ -594,6 +594,10 @@ command names and would collide, and a combined plugin next to layer plugins wou
   `stuck`, and both are recorded in the metrics and the report. Stations that stop without a result (a crash, a
   killed process) end the use case `stuck` too, with a row in the report.
 - The implementer, the tester, and the fix station all get the specification diff, and it is against the merge base.
+  A diff too large to show is left out, but the stations are told that the specification changed.
+- A station that finds the environment broken (a tool, service, or container missing) writes it to
+  `.werkstatt/<UC>/environment.md`; the harness moves it into the notes, so it reaches the report. The metrics record
+  the tokens of every station by billing class and its turns.
 - The base branch (selection, spec diff, the refusal to run on it) is the `base_branch` input, the Studio's configured
   branch, else `github.event.repository.default_branch`; an older stub that sends none behaves as before. The scripts
   read `BASE_BRANCH`, falling back to `DEFAULT_BRANCH`.

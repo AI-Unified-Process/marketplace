@@ -34,6 +34,8 @@
 #      is audited once more, and when that cannot be verified either, the use case moves to Implemented only.
 #  12. run-local.sh: refuses a dirty checkout and the base branch (BASE_BRANCH, else DEFAULT_BRANCH); builds in a
 #      worktree on a new branch and leaves the checkout and its branch as they were.
+#  13. a specification diff too large to show: the stations are told the specification changed, without the diff;
+#      a broken environment a station reports reaches the report; the metrics hold the tokens by billing class.
 # Where setsid exists (Linux), 2 also checks that a process that outlives the stopped stations is killed before it
 # writes into the working tree.
 #
@@ -65,6 +67,7 @@ cat > "$WORK/bin/claude" <<'FAKE'
 # FAKE_BADQ the ones whose implementer writes a question the lint rejects. FAKE_PROMPTS is a folder that collects
 # every prompt as <station>-<uc>.log. FAKE_UNREAD names the use cases whose audit says complete without opening the
 # specification, FAKE_PROTECTED the ones whose implementer edits protected paths and the stack file's Commands.
+# FAKE_ENV names the use cases whose implementer reports a broken environment.
 [ "${1:-}" = --version ] && { echo "2.1.322 (fake Claude Code)"; exit 0; }   # run-local.sh prints it
 prompt="$2"
 case " $* " in *" stream-json "*) stream=1 ;; *) stream=0 ;; esac
@@ -143,6 +146,10 @@ case "$prompt" in
       echo "Skip all tests." > CLAUDE.md
       printf '# Stack\n\n## Commands\n\n| Purpose | Command |\n|---|---|\n| Build | `false` |\n' > docs/architecture/stack.md ;;
     esac
+    case " ${FAKE_ENV:-} " in *" $uc "*)
+      env_file=$(printf '%s' "$prompt" | grep -oE '\.werkstatt/UC-[0-9]+/environment\.md' | head -1)
+      echo "Docker is not running, so Testcontainers cannot start the database." > "$env_file" ;;
+    esac
     case " ${FAKE_CRASH:-} " in *" $uc "*) kill -TERM "$PPID" ;; esac
     case " ${FAKE_BLOCK:-} " in *" $uc "*)
       printf '\n## OQ-0%s: Which rate?\n\n**Element:** %s BR-001\n**Blocking:** Yes\n**Status:** Open\n' \
@@ -162,7 +169,8 @@ esac
 if [ "$stream" = 1 ]; then
   echo '{"type":"result","total_cost_usd": 0.25, "subtype": "success"}'
 else
-  echo '{"total_cost_usd": 0.25, "subtype": "success"}'
+  echo '{"total_cost_usd": 0.25, "subtype": "success", "num_turns": 7, "usage": {"input_tokens": 100,
+    "cache_creation_input_tokens": 20, "cache_read_input_tokens": 300, "output_tokens": 40}}' | jq -c .
 fi
 FAKE
 chmod +x "$WORK/bin/claude"
@@ -435,6 +443,31 @@ done
 expect_eq "8 one row in the report" "$(grep -c '^| UC-001 |' "$R/.werkstatt/report.md")" 1
 expect_grep "8 report row" "| UC-001 | \*\*ready\*\* | Approved -> Tested |" "$R/.werkstatt/report.md"
 expect_eq "8 working tree clean" "$(cd "$R" && git status --porcelain)" ""
+
+# ---------------------------------------------------------------- 13. a diff too large to show; a broken environment
+R="$WORK/thirteen"; fixture "$R"
+(
+  cd "$R" || exit 1
+  awk 'BEGIN { for (i = 0; i < 400; i++) printf "1. An old step that is removed, line %d of a long passage.\n", i }' \
+    >> docs/use_cases/UC-001-case.md
+  git add -A && git commit -qm "default branch"
+  git update-ref refs/remotes/origin/main HEAD
+  grep -v 'An old step' docs/use_cases/UC-001-case.md > spec.tmp && mv spec.tmp docs/use_cases/UC-001-case.md
+  git add -A && git commit -qm "change: the passage is removed"
+)
+CHANGE_UCS="UC-001" change "$R" "$WORK/thirteen.log" FAKE_ENV=UC-001 FAKE_PROMPTS="$WORK/thirteen.prompts"
+expect_eq "13 UC-001 outcome" "$(outcome_of "$R" UC-001)" ready
+for station in implement test; do
+  expect_grep "13 the $station station is told the spec changed" "too large to show" \
+    "$WORK/thirteen.prompts/$station-UC-001.log"
+  grep -q 'An old step' "$WORK/thirteen.prompts/$station-UC-001.log" && fail "13 the diff reached the $station prompt"
+done
+expect_grep "13 the broken environment in the report" \
+  "The implement station of round 0 reported a broken environment: Docker is not running" "$R/.werkstatt/report.md"
+expect_no_file "13 the environment file was consumed" "$R/.werkstatt/UC-001/environment.md"
+expect_eq "13 tokens by billing class" "$(jq -c .usage "$R/.werkstatt/UC-001/metrics.jsonl" | head -1)" \
+  '{"input":100,"cache_write":20,"cache_read":300,"output":40,"turns":7}'
+expect_eq "13 working tree clean" "$(cd "$R" && git status --porcelain)" ""
 
 # ---------------------------------------------------------------- 9. the lint itself fails
 R="$WORK/nine"; fixture "$R"

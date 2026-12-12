@@ -105,12 +105,20 @@ $d
 Reconcile the result with every change in this diff, not only with the current text. A removed line means the
 behaviour it described was dropped deliberately: delete what exists only for that behaviour, in the files this
 session may change."
+  elif [ -n "$d" ]; then
+    # Too large to show, but the station must still know that the specification changed and what that means.
+    SPEC_DIFF="The specification was changed on this branch, but its diff against \`$BASE_BRANCH\` is too large to show
+here. Reconcile the result with the whole current text: what it no longer describes was dropped deliberately, so
+delete what exists only for that behaviour, in the files this session may change."
   fi
 fi
 
 RULES="This run is part of the AI Unified Process Werkstatt: no person is present to answer questions.
 When the specification has a gap or a contradiction that decides the result, do not guess: record it with
 /aiup-core:open-questions in docs/open_questions.md with **Element:** $UC ..., **Blocking:** Yes, and stop.
+When the environment is broken (a tool, service, or container the build or the tests need is missing or does
+not start), write one line per problem to $F/environment.md naming what is broken, never a secret or the
+contents of a file. A person reads it after the run; nobody answers during it.
 Do not run git."
 
 log() { echo "::group::$*"; }
@@ -145,6 +153,11 @@ session() {
   fi
   cost=$(jq -r '.total_cost_usd // 0' "$out" 2>/dev/null || echo 0)
   case "$cost" in ''|*[!0-9.]*) cost=0 ;; esac
+  # Tokens by billing class and turns, so effort, caps, and rounds can be measured per station.
+  usage=$(jq -c '{input: (.usage.input_tokens // 0), cache_write: (.usage.cache_creation_input_tokens // 0),
+    cache_read: (.usage.cache_read_input_tokens // 0), output: (.usage.output_tokens // 0), turns: (.num_turns // 0)}' \
+    "$out" 2>/dev/null)
+  [ -n "$usage" ] || usage='{}'
   TOTAL_COST=$(awk -v a="$TOTAL_COST" -v b="$cost" 'BEGIN{printf "%.4f", a+b}')
   # A session cut off by --max-turns ends with this subtype; its half-done work goes on to the gates all the same,
   # but the report says why a round may have been wasted.
@@ -157,9 +170,16 @@ session() {
   fi
   jq -cn --arg uc "$UC" --arg st "$name" --argjson round "$ROUNDS" --argjson rc "$rc" --arg subtype "$subtype" \
         --argjson cost "$cost" --argjson sec "$(( $(date +%s) - t0 ))" --argjson failed "$failed" \
-        '{uc:$uc, station:$st, round:$round, exit:$rc, subtype:$subtype, cost_usd:$cost, seconds:$sec}
+        --argjson usage "$usage" \
+        '{uc:$uc, station:$st, round:$round, exit:$rc, subtype:$subtype, cost_usd:$cost, seconds:$sec, usage:$usage}
          + (if $failed == 1 then {failed:true} else {} end)' \
         >> "$F/metrics.jsonl"
+  # A broken environment the station reported reaches the pull request through the notes.
+  if [ -s "$F/environment.md" ]; then
+    grep -v '^[[:space:]]*$' "$F/environment.md" | cut -c1-300 \
+      | sed "s/^/The $name station of round $ROUNDS reported a broken environment: /" >> "$F/notes.log"
+    rm -f "$F/environment.md"
+  fi
   echo "exit=$rc subtype=$subtype cost=$cost total=$TOTAL_COST"
   SESSION_RC=$rc
   return $failed

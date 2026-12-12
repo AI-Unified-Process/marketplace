@@ -76,7 +76,15 @@ An id named twice in `use_cases` is built once: the second pass would find the u
 result with `skipped`. The stations get the specification's diff against the merge
 base, not against the tip of the default branch, where a later change there would read as a removed line to delete
 the code for. All three writing stations get it, not only the implementer: a tester that sees only the current text
-keeps the tests of a removed step, and they fail against the reduced code. And `artifact_locations` stays a hint in the prompts, because the Werkstatt itself reads the default
+keeps the tests of a removed step, and they fail against the reduced code. A diff too large to show is left out
+rather than cut, since a truncated diff misleads, but the stations are still told that the specification changed:
+without that, they take the current text for the whole story and keep the code of what it dropped.
+
+Nobody is there during a run to hear that Docker is not running or a tool is missing, and a red build does not say
+so: the fix rounds would spend the budget on it. A station writes such a problem to `.werkstatt/<UC>/environment.md`,
+one line each, never a secret or file contents, and the harness moves the lines into the notes of the report. The
+metrics record each station's tokens by billing class (uncached input, cache writes, cache reads, output) and its
+turns, so effort, `max_turns`, `max_rounds`, and the cost budget can be measured instead of guessed. And `artifact_locations` stays a hint in the prompts, because the Werkstatt itself reads the default
 paths under `docs/`.
 
 ## The andon cord is read from the file
