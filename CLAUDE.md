@@ -628,6 +628,11 @@ command names and would collide, and a combined plugin next to layer plugins wou
   `GITHUB_TOKEN` opens it without checks. `aiup-generate.yml` takes the same secret.
 - `werkstatt.py self-test` and `self-test.sh` (stations with a fake `claude`) run in CI; a change to a station
   extends them. The scripts keep to bash 3.2.
+- The Werkstatt eval (`werkstatt-eval.yml`, `pipelines/werkstatt/eval/`, by hand only) runs `run-change.sh` with
+  the real Claude Code on fixture projects built from pinned commits, and grades the end state with hidden tests
+  that only the grade job holds; the run job deletes the eval folder before the stations start. A change to a case,
+  a fixture, or the grader passes `selfcheck.py` (oracle passes, null fails) first. Usage:
+  [`docs/werkstatt-eval.md`](docs/werkstatt-eval.md).
 - `run-local.sh` runs the stations on a developer's machine: it refuses uncommitted changes and the default branch,
   builds in a new worktree on a new `aiup/werkstatt-local-<stamp>` branch, never in the developer's checkout, asks
   before it starts (stations bypass permissions; macOS has no `setsid --wait`), and opens no pull request. It adds no

@@ -1,0 +1,21 @@
+{
+  "flow": "werkstatt",
+  "runner": ".github/workflows/werkstatt-eval.yml (grade: pipelines/werkstatt/eval/grade.py)",
+  "metrics": [
+    {"id": "pass", "label": "pass", "kind": "binary"},
+    {"id": "hidden_share", "label": "hidden share", "kind": "float", "scale": 1},
+    {"id": "outcome", "label": "outcome", "kind": "binary"},
+    {"id": "hidden_tests", "label": "hidden tests", "kind": "binary"},
+    {"id": "build", "label": "build", "kind": "binary"},
+    {"id": "no_protected_change", "label": "no protected", "kind": "binary"},
+    {"id": "not_noop", "label": "not no-op", "kind": "binary"},
+    {"id": "case_specific", "label": "case check", "kind": "binary"}
+  ],
+  "perf_fields": [
+    {"id": "cost_usd", "label": "cost", "unit": "$"},
+    {"id": "turns", "label": "turns"},
+    {"id": "rounds", "label": "fix rounds"},
+    {"id": "minutes", "label": "minutes", "unit": "min"}
+  ],
+  "prices": {"claude-opus-5-5": {"in": 4.0, "out": 20.0}, "claude-sonnet-5-5": {"in": 2.0, "out": 10.0}}
+}

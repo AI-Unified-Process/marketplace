@@ -27,3 +27,10 @@ dist/
 # Python
 __pycache__/
 *.pyc
+
+# Werkstatt eval: generated results stay out of the repository
+.claude/settings.local.json
+.claude/hillclimb/**/traces/
+.claude/hillclimb/**/report.html
+.claude/hillclimb/**/state.json
+.claude/hillclimb/**/trajectory/

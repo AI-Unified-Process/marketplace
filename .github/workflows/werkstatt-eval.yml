@@ -1,0 +1,253 @@
+name: Werkstatt eval
+
+# Runs the Werkstatt (pipelines/werkstatt/run-change.sh) with the real Claude Code on the cases of
+# pipelines/werkstatt/eval/cases.json and grades the end state it leaves behind. One case is one use case of a small
+# project built from a pinned commit of a public repository. Started by hand only: a case is a full Werkstatt run and
+# can cost up to max_cost_usd.
+#
+# The run job and the grade job are separate on purpose: the hidden tests (from the source repository and
+# pipelines/werkstatt/eval/hidden/) exist only in the grade job, so the stations, which run with permission checks
+# bypassed, cannot read them. The run job deletes the eval folder from its checkout and the source clone before the
+# stations start. The plugins are installed from this checkout, not from GitHub, so a branch measures its own skills.
+#
+# Result: the artifact werkstatt-eval-<variant> holds results.jsonl, errors.jsonl, and traces/, in the layout of
+# .claude/hillclimb/werkstatt/<variant>/; the raw Werkstatt records of every case are kept as werkstatt-eval-run-*.
+# Needs the repository secret CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY, like the Werkstatt.
+
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: Case ids separated by spaces (empty runs every case)
+        required: false
+        default: ""
+      variant:
+        description: Name of this run in the results (baseline, v1, v2, ...)
+        required: true
+        default: baseline
+      model:
+        description: Model of the stations
+        required: true
+        default: claude-opus-5-5
+      max_turns:
+        description: Turn limit of one station session
+        required: true
+        default: "150"
+      max_rounds:
+        description: Fix rounds per use case
+        required: true
+        default: "4"
+      max_cost_usd:
+        description: Cost limit of one case in USD
+        required: true
+        default: "15"
+      timeout_minutes:
+        description: Time limit of one case's run job
+        required: true
+        default: "120"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cases: ${{ steps.plan.outputs.cases }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          CASES: ${{ inputs.cases }}
+        run: |
+          set -euo pipefail
+          all=$(python3 pipelines/werkstatt/eval/fixture.py list)
+          if [ -n "$CASES" ]; then
+            for c in $CASES; do
+              printf '%s\n' "$all" | grep -qx -- "$c" || { echo "::error::unknown case '$c'"; exit 1; }
+            done
+            all=$(printf '%s\n' $CASES)
+          fi
+          echo "cases=$(printf '%s\n' "$all" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.timeout_minutes) }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.cases) }}
+    env:
+      ENGINE: ${{ github.workspace }}/engine
+      PROJECT: ${{ github.workspace }}/project
+    steps:
+      - name: Start the clock
+        env:
+          TIMEOUT_MINUTES: ${{ inputs.timeout_minutes }}
+        run: echo "DEADLINE=$(( $(date +%s) + (TIMEOUT_MINUTES - 10) * 60 ))" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v6
+        with:
+          path: engine
+          persist-credentials: false
+          # The hidden tests and the oracles are never downloaded here, not even as Git objects.
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/pipelines/werkstatt/eval/hidden/
+            !/pipelines/werkstatt/eval/oracles/
+            !/pipelines/werkstatt/eval/oracles.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Build the project of the case
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          python3 "$ENGINE/pipelines/werkstatt/eval/fixture.py" build "$CASE" "$PROJECT"
+          uc=$(jq -r --arg c "$CASE" '.cases[] | select(.id == $c) | .use_case' "$ENGINE/pipelines/werkstatt/eval/cases.json")
+          echo "UC=$uc" >> "$GITHUB_ENV"
+          # The expected results, the oracles, and the hidden tests stay out of the stations' reach.
+          rm -rf "$ENGINE/pipelines/werkstatt/eval"
+
+      - name: Install Claude Code and the plugins of this checkout
+        run: |
+          set -euo pipefail
+          npm install -g @anthropic-ai/claude-code@2.1.322
+          claude plugin marketplace add "$ENGINE"
+          cd "$PROJECT"
+          plugins=$(python3 "$ENGINE/pipelines/werkstatt/werkstatt.py" plugins \
+            --catalog "$ENGINE/aiup-core/skills/stack/references/layer-catalog.md" --stack-plugin "")
+          for plugin in $plugins; do
+            claude plugin install "$plugin@ai-unified-process-marketplace"
+          done
+          lint=$(find "$HOME/.claude/plugins" -path '*aiup-core*/skills/spec-review/scripts/spec_lint.py' | sort | tail -1)
+          echo "SPEC_LINT=${lint:-$ENGINE/aiup-core/skills/spec-review/scripts/spec_lint.py}" >> "$GITHUB_ENV"
+
+      - name: Run the stations
+        env:
+          CASE: ${{ matrix.case }}
+          BASE_BRANCH: main
+          MODEL: ${{ inputs.model }}
+          MAX_TURNS: ${{ inputs.max_turns }}
+          MAX_ROUNDS: ${{ inputs.max_rounds }}
+          MAX_COST_USD: ${{ inputs.max_cost_usd }}
+          CORRELATION_ID: eval-${{ github.run_id }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          cd "$PROJECT"
+          export GITHUB_OUTPUT="$PROJECT/.werkstatt/outputs"
+          mkdir -p .werkstatt
+          if [ "$CASE" = broken-env ]; then
+            # No Docker daemon, so Testcontainers cannot start the database: the environment the case is about.
+            # Stopped, not hidden behind DOCKER_HOST, which a station could simply unset.
+            sudo systemctl stop docker.socket docker.service
+          fi
+          bash "$ENGINE/pipelines/werkstatt/run-change.sh" "$UC" || true
+          cat .werkstatt/report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Pack the project
+        if: always()
+        run: tar -C "$PROJECT" -czf "${{ github.workspace }}/project.tgz" .
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: werkstatt-eval-run-${{ matrix.case }}
+          path: project.tgz
+          if-no-files-found: ignore
+
+  grade:
+    needs: [plan, run]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.cases) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: werkstatt-eval-run-${{ matrix.case }}
+
+      - name: Grade
+        env:
+          CASE: ${{ matrix.case }}
+          VARIANT: ${{ inputs.variant }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          set -euo pipefail
+          mkdir -p out project
+          if [ ! -f project.tgz ]; then
+            printf '%s\n' "$(jq -cn --arg c "$CASE" --arg v "$VARIANT" \
+              '{prompt_id:$c, rep:0, variant:$v, failure_class:"harness", detail:"the run job left no project"}')" > out/errors.jsonl
+            exit 0
+          fi
+          tar -C project -xzf project.tgz
+          src=$(jq -r --arg c "$CASE" '.cases[] | select(.id == $c) | .source' pipelines/werkstatt/eval/cases.json)
+          repo=$(jq -r --arg s "$src" '.sources[$s].repo' pipelines/werkstatt/eval/cases.json)
+          commit=$(jq -r --arg s "$src" '.sources[$s].commit' pipelines/werkstatt/eval/cases.json)
+          git clone -q "$repo" source && git -C source checkout -q "$commit"
+          python3 pipelines/werkstatt/eval/grade.py "$CASE" "$PWD/project" "$PWD/source" "$PWD/out" --variant "$VARIANT"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: werkstatt-eval-grade-${{ matrix.case }}
+          path: out/
+          if-no-files-found: ignore
+
+  collect:
+    needs: grade
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: werkstatt-eval-grade-*
+          path: graded
+      - name: Merge the rows
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$VARIANT/traces"
+          cat graded/*/results.jsonl > "$VARIANT/results.jsonl" 2>/dev/null || : > "$VARIANT/results.jsonl"
+          cat graded/*/errors.jsonl > "$VARIANT/errors.jsonl" 2>/dev/null || true
+          cp graded/*/traces/*.json "$VARIANT/traces/" 2>/dev/null || true
+          {
+            echo "| case | pass | outcome | hidden | build | cost USD | minutes |"
+            echo "|---|---|---|---|---|---|---|"
+            jq -r '"| \(.prompt_id) | \(.grade.pass) | \(.meta.outcome) | \(.grade.hidden_share) | \(.grade.build) | \(.cost_usd) | \(.minutes) |"' "$VARIANT/results.jsonl"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: werkstatt-eval-${{ inputs.variant }}
+          path: ${{ inputs.variant }}/
