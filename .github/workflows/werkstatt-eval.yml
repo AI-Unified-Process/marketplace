@@ -29,6 +29,10 @@ on:
         description: Model of the stations
         required: true
         default: claude-opus-5-5
+      effort:
+        description: Effort level of the stations (low, medium, high, xhigh, max; empty = Claude Code's default)
+        required: false
+        default: ""
       max_turns:
         description: Turn limit of one station session
         required: true
@@ -142,6 +146,7 @@ jobs:
           CASE: ${{ matrix.case }}
           BASE_BRANCH: main
           MODEL: ${{ inputs.model }}
+          EFFORT: ${{ inputs.effort }}
           MAX_TURNS: ${{ inputs.max_turns }}
           MAX_ROUNDS: ${{ inputs.max_rounds }}
           MAX_COST_USD: ${{ inputs.max_cost_usd }}
@@ -202,6 +207,7 @@ jobs:
           CASE: ${{ matrix.case }}
           VARIANT: ${{ inputs.variant }}
           MODEL: ${{ inputs.model }}
+          EFFORT: ${{ inputs.effort }}
         run: |
           set -euo pipefail
           mkdir -p out project

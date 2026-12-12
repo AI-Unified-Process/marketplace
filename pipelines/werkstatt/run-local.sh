@@ -26,8 +26,8 @@
 # Env: BASE_BRANCH (the branch the change forked from; default: DEFAULT_BRANCH, else origin's HEAD, else main),
 #      WORKTREE (default: <checkout>-werkstatt-<stamp> next to the checkout), TIMEOUT_MINUTES (optional: the
 #      stations stop then and the use case still running ends stuck), SPEC_LINT (default: spec_lint.py of the
-#      installed aiup-core), and the limits of run-uc.sh: MODEL, MAX_TURNS, MAX_ROUNDS, MAX_COST_USD (per use case),
-#      STACK_PLUGIN (a combined stack plugin; empty for layer plugins), ARTIFACT_LOCATIONS.
+#      installed aiup-core), and the limits of run-uc.sh: MODEL, EFFORT, MAX_TURNS, MAX_ROUNDS, MAX_COST_USD (per use
+#      case), STACK_PLUGIN (a combined stack plugin; empty for layer plugins), ARTIFACT_LOCATIONS.
 set -uo pipefail
 
 ENGINE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -105,7 +105,7 @@ AI Unified Process Werkstatt, local run
   from          $branch ($(git rev-parse --short HEAD)), base branch $BASE_BRANCH
   worktree      $WORKTREE
   result branch $result_branch
-  model         ${MODEL:-claude-opus-5-5}, at most \$${MAX_COST_USD:-15} per use case
+  model         ${MODEL:-claude-opus-5-5}, effort ${EFFORT:-default}, at most \$${MAX_COST_USD:-15} per use case
   claude        $(claude --version 2>/dev/null | head -n 1) (the GitHub run pins 2.1.322)
 
 The stations run Claude Code with --permission-mode bypassPermissions as you, on this machine:

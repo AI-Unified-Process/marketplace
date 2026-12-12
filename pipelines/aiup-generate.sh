@@ -25,7 +25,8 @@
 # Expected from the stub (declared as variables of the custom pipeline):
 #   PLUGIN, SKILL, SUBJECT, ARTIFACT_LOCATIONS, CORRELATION_ID, MODEL, MAX_TURNS,
 #   TIMEOUT_MINUTES, and optionally BASE_BRANCH (the Studio's configured branch; an
-#   older stub does not declare it and the repository's main branch is used)
+#   older stub does not declare it and the repository's main branch is used) and EFFORT
+#   (the effort level of the session; unset or empty keeps Claude Code's default)
 # Expected from the repository (secured repository variables, one of the two):
 #   ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN
 set -euo pipefail
@@ -281,9 +282,13 @@ done
 # the command name reaches the skill as its arguments, and the skills expect the hints
 # there. Plugin and skill were checked against the catalogue above; nothing else ever
 # stands before the colon or the space.
+# The session runs unattended, and the skills decide by whether someone can answer them
+# (ask, or record the question and go on), so the prompt says so - word for word as in
+# .github/workflows/aiup-generate.yml.
 prompt="/$PLUGIN:$SKILL ${SUBJECT:-} $arguments
 ${ARTIFACT_LOCATIONS:-}
-$hint"
+$hint
+This run is unattended: no person is present to answer questions. Where the skill would ask, follow its rule for when no one can answer."
 
 # Bypassing rather than accepting the edits because the code and test skills verify
 # their result with Maven, and that is a Bash call. The pipeline container runs the
@@ -313,12 +318,47 @@ if command -v timeout > /dev/null 2>&1; then
 else
   echo "WARNING: this image has no 'timeout' command; TIMEOUT_MINUTES is not enforced" >&2
 fi
+#
+# EFFORT empty passes no --effort, so Claude Code's default for the model applies. The
+# session writes its result as JSON outside the working tree: the log shows the result
+# text as before, plus the tokens by billing class and the turns, so effort and MAX_TURNS
+# can be measured, and a session cut off by MAX_TURNS says so instead of passing for done.
+effort_args=()
+if [ -n "${EFFORT:-}" ]; then
+  effort_args=(--effort "$EFFORT")
+fi
+result_file=$(mktemp)
 session_status=0
 IS_SANDBOX=1 ${limit[@]+"${limit[@]}"} claude -p "$prompt" \
   --model "$MODEL" \
+  ${effort_args[@]+"${effort_args[@]}"} \
   --max-turns "$MAX_TURNS" \
+  --output-format json \
   --permission-mode bypassPermissions \
-  --disallowedTools "Bash(git:*)" || session_status=$?
+  --disallowedTools "Bash(git:*)" > "$result_file" || session_status=$?
+python3 - "$result_file" "$MAX_TURNS" "${EFFORT:-default}" <<'PY' || true
+import json, sys
+raw = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+try:
+    r = json.loads(raw)
+except ValueError:
+    r = None
+if not isinstance(r, dict):
+    print(raw, end="")  # no JSON result (the session failed or was stopped): show what it printed
+    sys.exit(0)
+if r.get("result"):
+    print(r["result"])
+u = r.get("usage") or {}
+print("Session usage: " + json.dumps({
+    "subtype": r.get("subtype", ""), "effort": sys.argv[3], "turns": r.get("num_turns", 0),
+    "cost_usd": r.get("total_cost_usd", 0), "input": u.get("input_tokens", 0),
+    "cache_write": u.get("cache_creation_input_tokens", 0), "cache_read": u.get("cache_read_input_tokens", 0),
+    "output": u.get("output_tokens", 0)}))
+if r.get("subtype") == "error_max_turns":
+    print(f"WARNING: the session stopped at the turn limit (MAX_TURNS={sys.argv[2]}); its result may be incomplete",
+          file=sys.stderr)
+PY
+rm -f "$result_file"
 if [ "$session_status" -eq 124 ] || [ "$session_status" -eq 137 ]; then
   echo "ERROR: the session was stopped after $TIMEOUT_MINUTES minutes (TIMEOUT_MINUTES); the run has no result" >&2
 fi

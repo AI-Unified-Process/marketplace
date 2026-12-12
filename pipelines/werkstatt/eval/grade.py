@@ -235,7 +235,7 @@ def main(argv):
         "model": ",".join(sorted(models)) or os.environ.get("MODEL", "claude-opus-5-5"),
         "usage": usage, "cost_usd": round(cost, 4), "turns": turns,
         "rounds": summary.get("fix_rounds", 0), "minutes": round(summary.get("seconds", 0) / 60, 1),
-        "meta": {"variant": variant, "outcome": outcome, "werkstatt_cost_usd": summary.get("cost_usd")},
+        "meta": {"variant": variant, "effort": os.environ.get("EFFORT") or "default", "outcome": outcome, "werkstatt_cost_usd": summary.get("cost_usd")},
     }
     with open(os.path.join(out, "results.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(row) + "\n")

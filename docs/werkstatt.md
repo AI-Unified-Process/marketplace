@@ -220,7 +220,8 @@ change branch in a new Git worktree next to the checkout, on a new branch `aiup/
 checkout you work in is never touched: a blocked or stuck use case resets and cleans the tree it runs in. No pull
 request is opened. The result is the commits on that branch and the report in `<worktree>/.werkstatt/report.md`;
 the script prints the commands to review it, merge it, or push it and open the pull request yourself. The limits are
-environment variables with the names of the inputs: `MODEL`, `MAX_TURNS`, `MAX_ROUNDS`, `MAX_COST_USD` (per use
+environment variables with the names of the inputs: `MODEL`, `EFFORT` (the effort level of every station;
+empty: Claude Code's default for the model), `MAX_TURNS`, `MAX_ROUNDS`, `MAX_COST_USD` (per use
 case), `STACK_PLUGIN`, `TIMEOUT_MINUTES`, plus `BASE_BRANCH` (default: `DEFAULT_BRANCH`, else `origin/HEAD`, else
 `main`) and `WORKTREE`.
 
@@ -258,7 +259,7 @@ the question):
 Outputs: `outcome` (`ready`, `blocked`, `stuck`, `pending`, `none`; `none` also when every use case named was
 skipped, and then no pull request is opened) and `pull_request`. The artifact `werkstatt-<id>` holds the
 records of every station: `summary.json` per use case, `metrics.jsonl` (station, round, exit code, the session's
-result subtype, cost, seconds), the build logs, the lint output and the coverage matrix. A session cut off by
+result subtype, effort level, cost, seconds), the build logs, the lint output and the coverage matrix. A session cut off by
 `max_turns` (subtype `error_max_turns`) goes on to the gates with what it wrote, and the pull request lists it under
 *Notes*, so a fix round it caused is visible. The audit's stream-json tool log (`session-audit-r<round>.jsonl`) and the
 findings of its verification (`verify-r<round>.txt`) are kept too.
