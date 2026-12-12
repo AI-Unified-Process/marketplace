@@ -229,8 +229,8 @@ thirty audits**:
    nothing behind them — at zero audit cost.
 3. **Then rank and cap.** Full audits go only to the suspicious rows: the status claims
    `Implemented` or `Tested` but a marker is missing, or the status is `Approved` while markers
-   exist (a status lagging behind the code). Default cap: **five full audits per invocation**, run
-   one at a time.
+   exist (a status lagging behind the code). Default cap: **five full audits per invocation**. The
+   audits are read-only and independent: run them in parallel where the host allows.
 4. **Ask before exceeding the cap, naming the number** — "30 use cases, 7 look suspicious. Audit
    those 7 now, or name the ones you want?" Never silently run 30.
 5. The deliverable is the summary table plus the full matrices only for the ones actually audited,

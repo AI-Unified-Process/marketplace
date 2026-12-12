@@ -328,10 +328,12 @@ and `/use-case-test` runs its Test skill — never build anything for it here.
       "API Contract"
    6. **UI** — with the use case's mockups, when it has a `**Mockup:**` line — see "Mockups"
 9. Run the Build command from `docs/architecture/stack.md` and fix compile errors in the code this run wrote.
-10. **Check the contract between the layers.** Every type, method, and endpoint a layer above calls exists with the
-    same name, field names, and types in the layer below; a client-side UI's request and response models match the
-    API's DTOs field by field, including nullability and date formats. Fix a mismatch in the layer that deviates
-    from the Handover of the layer below.
+10. **Check the contract the build cannot check.** The build in step 9 already checks names and types between the
+    layers it compiles together (the Java layers, or NestJS on Drizzle), and Hilla generates its TypeScript models
+    from the endpoints. Check by hand only the rest: the
+    hand-written request and response models of a client-side UI (Angular, Next.js) against the API's DTOs, field by
+    field, including nullability and date formats, and a Hilla view when the build runs no TypeScript check. Fix a
+    mismatch in the layer that deviates from the Handover of the layer below.
 11. Check that every business rule of the use case has its `UC-XXX BR-YYY` marker in at least one layer.
 12. Report and hand off — see [After the Implementation](#after-the-implementation).
 
