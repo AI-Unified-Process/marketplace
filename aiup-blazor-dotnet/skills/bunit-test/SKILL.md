@@ -147,6 +147,20 @@ observe (a required role, an accessible label). Name the class `UC001PlaceOrderT
 digits of the id plus the PascalCase use case name — unless the project already follows another
 `UC<id>…Test` convention; then follow that one.
 
+## Authorization and External Systems
+
+- **`[Authorize]` is not tested here.** The router's `AuthorizeRouteView` enforces a page's `[Authorize]`; bUnit
+  renders the page directly and ignores it. Do not write a test that claims to prove the role restriction. The
+  handler's check belongs to `/dotnet-test`, and the route's to `/playwright-test`. Test only what the page itself
+  decides: render as the actor's role (`SetAuthorized(…)`, `SetRoles(…)`, and the claims the page reads with
+  `SetClaims(…)`), and assert that an action hidden or disabled with `<AuthorizeView>` stays hidden for a user
+  without the role.
+- **An external system** the use case calls is never reached. When the test runs the page with the real handler,
+  register the fake of the port that `/dotnet-test` wrote (`Services.AddSingleton<IPaymentProviderClient>(fake)`),
+  switch it to drive a flow the system causes, and assert the specification's message on the page. When there is no
+  fake yet, say so and run `/dotnet-test UC-XXX` first, rather than mocking the port ad hoc. A test that replaces the
+  handler needs no fake.
+
 ## Workflow
 
 1. **Read the Specification**:
@@ -161,7 +175,8 @@ digits of the id plus the PascalCase use case name — unless the project alread
    - Name the class `UC<id><UseCaseName>Test` (e.g. `UC001PlaceOrderTest`).
    - Inherit from `Bunit.BunitContext` (bUnit 2; in a project still on bUnit 1.x the class is `Bunit.TestContext` — follow the version the test project references).
    - Register mock services using `Services.AddSingleton` or `Services.AddScoped`.
-   - Setup authentication context if required (`var authContext = AddAuthorization();`, then `authContext.SetAuthorized("ada")` and `SetRoles(...)`; bUnit 1.x: `this.AddTestAuthorization()`).
+   - Setup authentication context if required (`var authContext = AddAuthorization();`, then `authContext.SetAuthorized("ada")`, `SetRoles(...)`, and `SetClaims(...)` for the claims the page reads; bUnit 1.x: `this.AddTestAuthorization()`) — see "Authorization and External Systems".
+   - Register the fake of each external system's port when the page runs with the real handler — see "Authorization and External Systems".
    - Mock JSInterop calls if the component invokes browser APIs (`JSInterop.SetupVoid("localStorage.setItem").SetVoidResult();`).
 4. **Render & Test Component**:
    - Render component: `var cut = Render<UC001_Page>();` (bUnit 1.x: `RenderComponent<UC001_Page>()`, which bUnit 2 rejects at compile time).

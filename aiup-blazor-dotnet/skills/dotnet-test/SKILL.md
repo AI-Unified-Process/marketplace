@@ -153,7 +153,8 @@ public async Task RejectsInvalidPostalCode()
     // Act: the handler takes the factory and the validator, as /implement writes it;
     // the factory hands it a fresh context on the same connection
     var handler = new UC001_Handler(new TestDbContextFactory(options), new UC001_Validator());
-    var result = await handler.HandleAsync(new UC001_Command(1, PostalCode: "12"), CancellationToken.None);
+    var result = await handler.HandleAsync(
+        new UC001_Command(TestUsers.Customer(1), PostalCode: "12"), CancellationToken.None);
 
     // Assert: the message of A2, and nothing stored
     Assert.Equal("Please enter a valid postal code.", result.Error);
@@ -167,6 +168,16 @@ internal sealed class TestDbContextFactory(DbContextOptions<AppDbContext> option
 {
     public AppDbContext CreateDbContext() => new(options);
 }
+
+// Once per test project: the signed-in user a command carries, with the claims and roles the app reads
+internal static class TestUsers
+{
+    public static ClaimsPrincipal Customer(long id, params string[] roles) =>
+        new(new ClaimsIdentity(
+            [new Claim("customer_id", id.ToString()),
+             .. (roles.Length == 0 ? new[] { "Customer" } : roles).Select(r => new Claim(ClaimTypes.Role, r))],
+            authenticationType: "Test"));
+}
 ```
 
 One test method per main success scenario, one per alternative flow (`A1`, `A2`, …), and one per
@@ -175,6 +186,39 @@ Name the class `UC001PlaceOrderHandlerTest` — `UC` plus the
 digits of the id plus the PascalCase use case name — plus `Handler` (so it sits next to the bUnit class
 `UC001PlaceOrderTest` in the same project) — unless the project already follows another `UC<id>…Test`
 convention; then follow that one.
+
+## Authorization
+
+When the page and the handler limit the use case to a role (section "Authorization" of `/implement`), test the
+handler's check, because a bUnit render does not enforce the page's `[Authorize]`:
+
+- Run every test as a user with the actor's role, built the way the app reads it (`TestUsers` above: the role claim
+  and the id claim the handler reads).
+- Add one test in which a signed-in user **without** the role calls the handler, and assert
+  `UnauthorizedAccessException` (or the project's equivalent) and that nothing was stored. Mark it with the linked
+  `NFR-*`/`C-*` that requires the role, if there is one.
+- A business rule that limits the actor to their own records ("only own orders") gets a test in which another
+  user's record is the target: the handler rejects it, and the record is unchanged.
+
+## External Systems
+
+No test reaches a real external system, a provider's sandbox included. For each system the use case calls (section
+"External Systems" of `/implement`):
+
+- **A fake of the port**, once per system in the test project (`FakePaymentProviderClient : IPaymentProviderClient`),
+  shared by every test that needs it. By default it answers the main success scenario. It can be switched to each
+  flow the system causes (`DeclineNext()`, `FailNext()`, the second throwing the port's
+  `…UnavailableException`), and it records what it was asked (`Charges`). It holds no logic of the use case.
+- **The handler tests** pass the fake to the handler: the main success scenario with the normal answer, every
+  alternative flow the system causes by switching the fake, the specification's message, and the postconditions,
+  including what was sent (`Assert.Single(fake.Charges)`) and that nothing was stored on a failure.
+- **The adapter tests** (`PaymentProviderClientTest`) give the real adapter an `HttpClient` over a hand-written stub
+  `HttpMessageHandler` that records the request and returns a canned response. They assert the request on the wire
+  (method, path, body fields the contract names), the mapping of the answer, and each outcome the contract
+  documents: a decline maps to its exception, a timeout or `HttpRequestException` to the unavailable one. Use
+  WireMock.Net only when the project already references it; otherwise the stub handler needs no new dependency.
+  Mark them with `[UseCase]` and the scenario of the flow they cover.
+- Name the fake in the report, so `/bunit-test` and `/playwright-test` put the same one in place.
 
 ## Workflow
 
@@ -188,6 +232,7 @@ convention; then follow that one.
 3. **Setup Test Class**:
    - Create the `UseCaseAttribute` if the test project lacks it (see "Traceability").
    - Name the class `UC<id><UseCaseName>HandlerTest` and mark every test method with `[UseCase(...)]`.
+   - When the use case is limited to a role or calls an external system, add the tests of "Authorization" and "External Systems" above; write the fake of each port before the handler tests that need it.
 4. **Setup Test Database Context**:
    - **Prefer SQLite in-memory or Testcontainers**: Use `UseSqlite("DataSource=:memory:")` (keeping connection open during test execution) or `Testcontainers` for realistic relational database behavior. Avoid `UseInMemoryDatabase` for EF Core tests as it does not enforce relational constraints or raw SQL behavior.
 5. **Execute & Assert (AAA Pattern with Fresh DbContext Instances)**:

@@ -123,6 +123,8 @@ Search, do not assume. Use the id markers first, then the domain vocabulary.
 | bUnit tests            | `[UseCase("UC-001"` in `UC001<Name>Test` in a `*.Tests` project, rendering the use case's `.razor` component |
 | Playwright tests       | `[UseCase("UC-001"` in `UC001<Name>IT` in the `*.Tests.E2E` project; for a test case `TC001<JourneyName>IT` with `[Fact(DisplayName = "TC-001: …")]` and one `// Step <n>: <name>` comment per Flow row |
 | Business rules in code | `// UC-001 BR-003:` directly above the handler logic, EF Core query, validator rule (`RuleFor`), or entity configuration (`HasIndex(...).IsUnique()`) that enforces the rule |
+| Authorization          | `[Authorize(Roles = …)]` or `[Authorize(Policy = …)]` on the page (in the `.razor` file or its code-behind), and `IsInRole` / `IAuthorizationService.AuthorizeAsync` in the handler |
+| External systems       | the port `I<System>Client`, its exceptions, and the adapter under `Integrations/<System>/`; the fake `Fake<System>Client` and the adapter test `<System>ClientTest` in a `*.Tests` project |
 | Implementation         | the feature folder `Features/UC001_<Feature>/`: the page `UC001_Page.razor` with its `@page` route and code-behind `.razor.cs`, the `UC001_Command` or `UC001_Query`, `UC001_Handler`, and `UC001_Validator`; the EF Core entities, their `IEntityTypeConfiguration<T>` classes, and the migrations under `Migrations/`; the page's entry in `NavMenu.razor` |
 
 **Requirement markers.** A test that names an `NFR-XXX` or `C-XXX` in its marker (`Requirements = ["NFR-002"]`
@@ -175,6 +177,11 @@ Judging tests:
 - A handler test against EF Core's `UseInMemoryDatabase` provider does not cover a rule enforced by a
   relational constraint (a unique index, a foreign key, a check constraint): that provider enforces
   none of them. The unit is `Partial` until a test runs against SQLite or a real database.
+- A bUnit test does not cover a page's `[Authorize]`: bUnit ignores it. The role restriction needs a handler test
+  that rejects a user without the role, and the route needs a Playwright test.
+- A step that calls an external system is covered on the handler side by a handler test that uses the port's fake,
+  and on the wire by an adapter test against a stubbed `HttpMessageHandler` (or WireMock.Net). A test that reaches
+  the real system, a sandbox included, is a finding and covers nothing.
 - An assertion on a message string covers a postcondition only when the specification names that
   outcome; asserting *any* notification appeared does not.
 - Test data seeded in a migration or fixture covers a precondition; a comment saying the data
@@ -187,6 +194,13 @@ Judging the implementation:
   (`<DataAnnotationsValidator>`, an `EditForm` check) is `Partial`: the handler still accepts the
   invalid command. A `UC001_Validator` counts only when the handler (or the pipeline in front of it)
   actually runs it.
+- A role restriction (the actor, or a linked `NFR-*`/`C-*` that requires a role) enforced only by `[Authorize]` or
+  `<AuthorizeView>` on the page is `Partial`: the handler accepts any caller. A handler that takes whose data to act
+  on from the command's id fields instead of the signed-in user's claims leaves an ownership rule `Partial`, even
+  when the query filters by that id.
+- A step or alternative flow that calls an external system needs the handler's call through the port and the
+  adapter's call on the wire. A handler that calls `HttpClient` itself, or an adapter that does not map the flow's
+  outcome to its exception, is `Partial`.
 - An alternative flow needs its trigger *detected* and its steps executed, including "Use case
   continues at step N" / "Use case ends" — a flow whose error path silently falls through to the
   happy path is `Partial`.

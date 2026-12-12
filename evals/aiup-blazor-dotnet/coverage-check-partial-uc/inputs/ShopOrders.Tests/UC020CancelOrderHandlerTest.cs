@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
@@ -34,13 +35,17 @@ public sealed class UC020CancelOrderHandlerTest : IDisposable
 
     private UC020_Handler Handler() => new(new TestDbContextFactory(options), clock);
 
+    private static ClaimsPrincipal Customer(long id) =>
+        new(new ClaimsIdentity(
+            [new Claim("customer_id", id.ToString()), new Claim(ClaimTypes.Role, "Customer")], "Test"));
+
     [Fact]
     [UseCase("UC-020", Requirements = ["NFR-009"])]
     public async Task CancelsPlacedOrderAndStoresTimestamp()
     {
         var id = Seed(7, OrderStatus.Placed, clock.GetUtcNow().AddHours(-2));
 
-        var result = await Handler().HandleAsync(new UC020_Command(id, 7), CancellationToken.None);
+        var result = await Handler().HandleAsync(new UC020_Command(Customer(7), id), CancellationToken.None);
 
         Assert.True(result.Cancelled);
         using var db = new AppDbContext(options);
@@ -55,7 +60,7 @@ public sealed class UC020CancelOrderHandlerTest : IDisposable
     {
         var id = Seed(7, OrderStatus.Shipped, clock.GetUtcNow().AddHours(-2));
 
-        var result = await Handler().HandleAsync(new UC020_Command(id, 7), CancellationToken.None);
+        var result = await Handler().HandleAsync(new UC020_Command(Customer(7), id), CancellationToken.None);
 
         Assert.False(result.Cancelled);
         Assert.Equal("Shipped orders cannot be cancelled.", result.Error);
@@ -69,7 +74,7 @@ public sealed class UC020CancelOrderHandlerTest : IDisposable
     {
         var id = Seed(8, OrderStatus.Placed, clock.GetUtcNow().AddHours(-2));
 
-        var result = await Handler().HandleAsync(new UC020_Command(id, 7), CancellationToken.None);
+        var result = await Handler().HandleAsync(new UC020_Command(Customer(7), id), CancellationToken.None);
 
         Assert.False(result.Cancelled);
         using var db = new AppDbContext(options);

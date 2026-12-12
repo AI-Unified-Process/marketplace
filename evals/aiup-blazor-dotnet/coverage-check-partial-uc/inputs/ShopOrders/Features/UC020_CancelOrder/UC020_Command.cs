@@ -1,6 +1,8 @@
+using System.Security.Claims;
+
 namespace ShopOrders.Features.UC020_CancelOrder;
 
-public sealed record UC020_Command(long OrderId, long CustomerId);
+public sealed record UC020_Command(ClaimsPrincipal User, long OrderId);
 
 public sealed record UC020_Result(bool Cancelled, string? Error);
 

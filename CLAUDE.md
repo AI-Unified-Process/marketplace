@@ -499,6 +499,16 @@ Same coverage design as aiup-vaadin-jooq (see below): `agents/uc-coverage.md` is
 The plugin declares `aiup-core` as a dependency, because its skills follow the format of `/open-questions` and run
 `spec_lint.py --questions`.
 
+Within one slice it keeps the layer plugins' rules on authorization and external systems:
+- **Authorization.** The actor's role goes on the page (`[Authorize]`) and in the handler, with the acting user taken
+  from `AuthenticationState`. bUnit does not enforce `[Authorize]`, so the handler test and the Playwright test do.
+- **External systems.** One port per system, `I<System>Client` in `Integrations/<System>/`, with an exception per flow
+  and `ExternalSystemException` for unavailability. The wire format comes from a contract the project holds, and a
+  retry only from an NFR or an ADR. `/dotnet-test` writes the fake and the adapter test against a stubbed
+  `HttpMessageHandler`, and an in-process E2E host uses the same fake.
+- **Stack file.** A Blazor project has none, so there is no `## External systems` table: a system without a client in
+  the solution and without a contract is reported, not built.
+
 ### Vaadin/jOOQ (stack-specific, deprecated)
 
 | Phase        | Skill (slash command) | Description                                                           |

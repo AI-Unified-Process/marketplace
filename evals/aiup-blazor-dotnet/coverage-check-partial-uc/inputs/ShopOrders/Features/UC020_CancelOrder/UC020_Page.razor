@@ -1,5 +1,5 @@
 @page "/orders"
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Customer")]
 
 <h1>My orders</h1>
 

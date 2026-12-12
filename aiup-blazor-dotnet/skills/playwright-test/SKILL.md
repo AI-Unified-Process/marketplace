@@ -146,6 +146,26 @@ state are the subject — do not re-test every validation message of each use ca
 | **Validation**     | Assertions after the last step                                                            |
 | **Postconditions** | Cleanup in `DisposeAsync` (or a `finally` block): remove exactly the records listed, in the stated order, and tolerate records that a failed run never created |
 
+## Authorization and External Systems
+
+- **A page limited to a role** gets one test that opens its route as a signed-in user **without** the role (or not
+  signed in) and asserts what the application does then: the redirect to the login page, or its "not authorized"
+  content. Sign in the way the project's tests already do (a seeded test user, a test authentication handler in the
+  host). When the project has no way to sign in a test user, say so, leave the test out, and list it as not
+  automated.
+- **An external system** the use case calls is never reached, a provider's sandbox included. How the test keeps it
+  out depends on how it starts the application:
+  - *In the test's process* — a `WebApplicationFactory<Program>` host (on Kestrel, so the browser can reach it):
+    replace the port in `ConfigureTestServices` with the fake `/dotnet-test` wrote, the same one the handler tests
+    use. The steps that call the system run, and a flow the system causes may be driven by switching the fake.
+  - *As a separate process* — `E2E_BASE_URL`, a container, a deployment: the fake cannot reach it. The application
+    needs configuration that points the system's `BaseUrl` at a stub server the project already uses (WireMock.Net,
+    for example) that answers the main success scenario. Leave a flow the system causes to the handler tests unless
+    the stub can be switched per test. Without such configuration, say so, leave out the steps that call the
+    system, and list them in the report as not automated.
+
+  Either way, never point the application at the real system.
+
 ## Workflow
 
 1. **Read Use Case / Test Case Specs**:
@@ -158,6 +178,7 @@ state are the subject — do not re-test every validation message of each use ca
    - Name the class `UC<id><UseCaseName>IT` for a use case or `TC<id><JourneyName>IT` for a test case.
    - Inherit from `Microsoft.Playwright.Xunit.PageTest`.
    - Configure a web application test server fixture (`WebApplicationFactory<Program>` or custom host fixture) to launch the app automatically on a dynamic port during test execution, or read base URL from configuration (`https://localhost:5001`).
+   - When the use case is limited to a role or calls an external system, follow "Authorization and External Systems" above.
 3. **Implement E2E User Journeys**:
    - For a use case: one test per main success scenario, alternative flow, and observable business rule, each with `[UseCase(...)]`.
    - For a test case: follow "Test Case Journeys (TC-*)" above.

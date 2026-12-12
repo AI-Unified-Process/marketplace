@@ -84,6 +84,7 @@ your-solution/
 ├── <Application>/
 │   ├── Data/                            # DbContext and EF configurations
 │   ├── Migrations/                      # /ef-migration
+│   ├── Integrations/<System>/           # /implement: port, exceptions, adapter of an external system
 │   └── Features/
 │       └── UCXXX_<FeatureName>/         # /implement
 ├── <Application>.Tests/                 # /bunit-test and /dotnet-test
@@ -92,6 +93,20 @@ your-solution/
 
 A feature folder can contain the Blazor page, code-behind, scoped CSS, command or query, handler, and validator. The
 skills inspect existing project and test conventions before selecting exact names and paths.
+
+## Authorization and external systems
+
+- **Authorization.** The use case's actor maps to a role or policy the project already defines. The page carries
+  `[Authorize]`, and the handler checks the role again, because a handler can be called from more than one place. The
+  acting user comes from `AuthenticationState`, never from a route, query, or form value. A missing role or a
+  project without authentication is reported as a gap, never invented. `/dotnet-test` tests the handler's check with
+  a user without the role, and `/playwright-test` tests the route.
+- **External systems.** A system on the use case's `**Secondary Actors:**` line is called through one port per
+  system (`I<System>Client` in `Integrations/<System>/`), with one exception per flow the system causes, carrying the
+  specification's message. Unavailability derives from `ExternalSystemException`. The wire format comes from a
+  contract the project holds, never invented, and a retry or fallback only from an NFR or an ADR. No test reaches
+  the system: `/dotnet-test` writes a fake of the port and tests the adapter against a stubbed `HttpMessageHandler`.
+  An E2E test that runs the app in process puts the same fake in place.
 
 ## Traceability
 

@@ -14,11 +14,12 @@ public partial class UC020_Page
     private IReadOnlyList<UC020_OrderRow> orders = [];
     private UC020_OrderRow? pending;
     private string? message;
+    private ClaimsPrincipal user = new();
     private long customerId;
 
     protected override async Task OnInitializedAsync()
     {
-        var user = (await AuthState).User;
+        user = (await AuthState).User;
         customerId = long.Parse(user.FindFirstValue("customer_id")!);
         orders = await Handler.ListAsync(customerId, CancellationToken.None);
     }
@@ -39,7 +40,7 @@ public partial class UC020_Page
 
     private async Task ConfirmAsync()
     {
-        var result = await Handler.HandleAsync(new UC020_Command(pending!.Id, customerId), CancellationToken.None);
+        var result = await Handler.HandleAsync(new UC020_Command(user, pending!.Id), CancellationToken.None);
         pending = null;
         message = result.Cancelled ? "Order cancelled" : result.Error;
         orders = await Handler.ListAsync(customerId, CancellationToken.None);

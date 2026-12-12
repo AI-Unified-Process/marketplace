@@ -27,6 +27,7 @@ public sealed class UC020CancelOrderTest : BunitContext
         Services.AddScoped<UC020_Handler>();
         var auth = AddAuthorization();
         auth.SetAuthorized("ada");
+        auth.SetRoles("Customer");
         auth.SetClaims(new Claim("customer_id", "7"));
     }
 
