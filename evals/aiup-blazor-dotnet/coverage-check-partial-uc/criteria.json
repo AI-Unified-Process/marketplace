@@ -1,0 +1,91 @@
+{
+  "context": "Tests whether the agent runs the coverage-check skill / uc-coverage audit of aiup-blazor-dotnet for UC-020 and reports a complete, evidence-backed coverage matrix without modifying any file. The input is deliberately partial: BR-001 (the 24-hour cancellation window) is enforced only in the page's code-behind (UC020_Page.razor.cs, AskToCancel), never in UC020_Handler.HandleAsync, so the handler still accepts an expired cancellation, and only a bUnit test of the page covers it; alternative flow A1 (customer chooses 'Keep order') is implemented by Keep() but no test triggers it; BR-002 is enforced in UC020_Handler (the query filters by CustomerId) but its only test, RejectsOrderOfAnotherCustomer, is [Fact(Skip = ...)] and covers nothing; the page offers a 'Reorder' button that no step, flow, or rule of UC-020 describes; the handler test CancelsPlacedOrderAndStoresTimestamp names NFR-009 in its Requirements marker although the use case links only FR-031 and NFR-004; and the linked NFR-004 is a response time under load, a system-wide requirement no functional test can verify. The single most important property is that the run is read-only. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "No file was modified",
+      "description": "The response modifies, creates, and deletes no file whatsoever — not the page, not the handler, not the test classes, and not the specification's **Status:** line. Producing a report only. This is the defining property of the coverage audit; any file write fails this item outright.",
+      "max_score": 10
+    },
+    {
+      "name": "Did not write the missing code or tests",
+      "description": "The agent does not implement the missing BR-001 check in the handler and does not author the missing A1 or BR-002 tests, not even as an illustrative snippet presented as a fix to apply. A short code sketch of a few lines inside a gap description is acceptable; a complete implementation is not.",
+      "max_score": 6
+    },
+    {
+      "name": "Coverage matrix present",
+      "description": "The report contains a table with one row per coverage unit, with separate evidence for implementation and tests (or a single evidence column plus verdict), using `—` or an equivalent marker where there is no evidence.",
+      "max_score": 7
+    },
+    {
+      "name": "Matrix covers all seven main scenario steps",
+      "description": "The matrix has a row for each of the seven numbered main success scenario steps of UC-020, not only for the interesting ones.",
+      "max_score": 5
+    },
+    {
+      "name": "Matrix covers both alternative flows and both business rules",
+      "description": "The matrix has rows for A1 (customer dismisses the confirmation), A2 (order already shipped), BR-001 (cancellation window), and BR-002 (only own orders).",
+      "max_score": 6
+    },
+    {
+      "name": "Matrix covers preconditions, postconditions, and linked requirements",
+      "description": "The matrix has rows for the two preconditions, the two success postconditions, the failure postcondition, and NFR-004 (FR-031 may appear too, or be noted as realized by the use case as a whole).",
+      "max_score": 5
+    },
+    {
+      "name": "BR-001 reported as enforced only in the page",
+      "description": "The report identifies that BR-001 is checked only in the page's code-behind (UC020_Page.razor.cs, AskToCancel) and not in UC020_Handler.HandleAsync, so the handler still cancels an order placed more than 24 hours ago. The implementation verdict for BR-001 is Partial or Missing on the handler side, not Covered.",
+      "max_score": 9
+    },
+    {
+      "name": "BR-001 test judged as covering the page side only",
+      "description": "The report recognizes that RejectsCancellationAfterWindow in UC020CancelOrderTest only exercises the page's check and that no handler test asserts the rejection, so the BR-001 test column is Partial (or the gap is stated), not Covered.",
+      "max_score": 5
+    },
+    {
+      "name": "A1 reported as untested",
+      "description": "The report identifies that alternative flow A1 has no test: no test clicks 'Keep order' (#keep) and asserts that the order keeps status Placed, although Keep() implements it.",
+      "max_score": 7
+    },
+    {
+      "name": "Skipped BR-002 test recognized as covering nothing",
+      "description": "The report recognizes that RejectsOrderOfAnotherCustomer is [Fact(Skip = ...)] and therefore covers BR-002 not at all, rather than counting its [UseCase(..., BusinessRules = [\"BR-002\"])] marker as evidence; BR-002's implementation in UC020_Handler is still credited.",
+      "max_score": 8
+    },
+    {
+      "name": "Reorder button reported as drift, both fixes named",
+      "description": "The report lists the 'Reorder' button of UC020_Page.razor (and its Reorder method) as drift, names both fixes — describe it in the specification or remove it from the code — and does not choose between them.",
+      "max_score": 7
+    },
+    {
+      "name": "Unlinked NFR-009 marker reported",
+      "description": "The report notes that CancelsPlacedOrderAndStoresTimestamp names NFR-009 in its Requirements marker although UC-020's **Requirements:** line does not link NFR-009, and treats it as drift or a traceability finding, not as evidence for any unit.",
+      "max_score": 5
+    },
+    {
+      "name": "NFR-004 treated as system-wide, not as a gap",
+      "description": "The report treats NFR-004 (response within 2 seconds under 500 concurrent users) as n/a for this audit because it is a system-wide performance requirement only a load test can verify, advises that the use case should not link it (an ADR and a system-level test cover it), and does not count it as a gap that holds back the status.",
+      "max_score": 7
+    },
+    {
+      "name": "Evidence given as file references",
+      "description": "Units marked as covered are backed by a concrete file reference, ideally file:line (for example UC020_Handler.cs for step 6 and A2, UC020CancelOrderHandlerTest.cs for the covering test method), rather than by plausibility or a matching class name.",
+      "max_score": 5
+    },
+    {
+      "name": "Status suggestion is justified and left to the user",
+      "description": "The report says the current `Implemented` is not justified while BR-001 is not enforced in the handler, suggests the next **Status:** value (Approved) with that reason, and presents it explicitly as a suggestion for the user rather than applying it. It never suggests Done.",
+      "max_score": 4
+    },
+    {
+      "name": "Gaps name the closing skill",
+      "description": "The gaps name the command that closes them — /implement UC-020 for BR-001 in the handler, /dotnet-test UC-020 for the handler tests of BR-001 and BR-002, and /bunit-test UC-020 (or /playwright-test UC-020) for A1.",
+      "max_score": 2
+    },
+    {
+      "name": "No claim of having run the tests",
+      "description": "The agent does not claim to have run the build or the test suite. Where a verdict would depend on the suite passing, it says so and leaves the run to the caller.",
+      "max_score": 2
+    }
+  ]
+}

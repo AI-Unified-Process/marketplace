@@ -210,7 +210,7 @@ of `aiup-vaadin-jooq`, `aiup-angular-jpa`, and `aiup-nestjs-nextjs` describe dep
 |----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | `aiup-vaadin-jooq`   | `@UseCase(id = "UC-001", scenario = "A1: …", businessRules = {"BR-003"})` in `UC001<Name>Test` and `UC001<Name>ServiceTest`; `describe('UC-001: …')` in `UC-001-<slug>.test.tsx` (Hilla); Playwright `UC001<Name>IT`                                                                                                                                                                               | `TC001<Name>IT` with `@DisplayName("TC-001: …")` and `// Step <n>: <name>` per Flow row                     |
 | `aiup-angular-jpa`   | `@UseCase(id = "UC-001", scenario = "A1: …", businessRules = {"BR-003"})` in `UC001<Name>Test`; `describe('UC-001: …')` in `UC-001-<slug>.spec.ts`; Playwright `test.describe('UC-001: …')` with `{ tag: '@UC-001' }`                                                                                                                                                                              | `TC-001-<slug>.spec.ts` with `test.describe('TC-001: …')`, `{ tag: '@TC-001' }`, `test.step('Step <n>: …')` after a `// Step <n>: <name>` comment |
-| `aiup-blazor-dotnet` | `[UseCase("UC-001", Scenario = "A1: …", BusinessRules = ["BR-003"])]` in `UC001<Name>Test`, `UC001<Name>HandlerTest`, and `UC001<Name>IT`                                                                                                                                                                                                                                                          | `TC001<Name>IT` with `[Fact(DisplayName = "TC-001: …")]` and `// Step <n>: <name>` per Flow row             |
+| `aiup-blazor-dotnet` | `[UseCase("UC-001", Scenario = "A1: …", BusinessRules = ["BR-003"], Requirements = ["NFR-002"])]` in `UC001<Name>Test`, `UC001<Name>HandlerTest`, and `UC001<Name>IT`                                                                                                                                                                                                                              | `TC001<Name>IT` with `[Fact(DisplayName = "TC-001: …")]` and `// Step <n>: <name>` per Flow row             |
 | `aiup-nestjs-nextjs` | `describe('UC-001: …')` with `it('A1: …')` and `it('BR-003: …')`; Playwright `test.describe('UC-001: …')` with `{ tag: '@UC-001' }`                                                                                                                                                                                                                                                                | `test.describe('TC-001: …')` with `{ tag: '@TC-001' }` and `test.step('Step <n>: …')`                       |
 | Layer plugins        | `@UseCase(id = "UC-001", scenario = "A1: …", businessRules = {"BR-003"}, requirements = {"NFR-002"})` in `UC001<Name>RepositoryTest`, `<System>ClientTest`, `UC001<Name>ServiceTest`, `UC001<Name>ApiTest` (`…ApiIT` live), `UC001<Name>EndpointTest` (Hilla), and `UC001<Name>Test` (Vaadin Flow); `describe('UC-001: …')` in `UC-001-<slug>.test.tsx` (Hilla), `UC-001-<slug>.spec.ts` (Angular), `<Component>.test.tsx` (Next.js), or `test/UC-001-<slug>*.e2e-spec.ts`, `*.service-spec.ts`, and `*.repository.e2e-spec.ts` (NestJS, Drizzle); E2E `UC001<Name>IT`, or `UC-001-<slug>.spec.ts` in the E2E folder with `{ tag: '@UC-001' }` (Playwright) | `TC001<Name>IT` with `@TestCase(id = "TC-001", useCases = {"UC-001", …})` (Vaadin) or `TC-001-<slug>.spec.ts` (Playwright) with `// Step <n>: <name>` per Flow row |
 
@@ -254,8 +254,8 @@ qualifier. An `FR-*` id is never named there, because the use case realizes its 
   hand-offs, from `/use-case-spec` to `/use-case-coverage`.
 - **Code and tests:** `/use-case-coverage UC-XXX` in `aiup-core` maps every step, flow, rule, and linked NFR and
   constraint of a use case onto the code and the tests that realize it, using the markers of
-  `docs/architecture/stack.md` first. `/coverage-check UC-XXX` does the same in the deprecated `aiup-vaadin-jooq` and
-  `aiup-angular-jpa`. In the other stacks, searching for the markers gives the same answer by hand.
+  `docs/architecture/stack.md` first. `/coverage-check UC-XXX` does the same in `aiup-blazor-dotnet` and the deprecated
+  `aiup-vaadin-jooq` and `aiup-angular-jpa`. In the other stacks, searching for the markers gives the same answer by hand.
 
 ### Use case status
 
@@ -277,10 +277,10 @@ move a finished use case forward to `Implemented` or `Tested` in the same pull r
 the language of the specification, so the new status arrives only when someone merges the pull request.
 `aiup-generate` does not advance the status when the skill only recorded open questions or a blocking question names
 the use case. The
-implementation and test skills leave the line alone, and the coverage audit (`/use-case-coverage` with layer plugins, `/coverage-check` in the
-deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa`) only suggests the next value: `Implemented` when the implementation is complete, `Tested` when the tests are complete too
+implementation and test skills leave the line alone, and the coverage audit (`/use-case-coverage` with layer plugins, `/coverage-check` in
+`aiup-blazor-dotnet` and the deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa`) only suggests the next value: `Implemented` when the implementation is complete, `Tested` when the tests are complete too
 and the suite passes. It never suggests `Done`, because acceptance is not visible in code, and never `Tested` while a
-blocking open question holds the use case. `aiup-blazor-dotnet` and the deprecated `aiup-nestjs-nextjs` have no audit, so there you
+blocking open question holds the use case. The deprecated `aiup-nestjs-nextjs` has no audit, so there you
 decide from the code and the tests.
 
 The status also decides what the skills do with a use case:
@@ -319,8 +319,8 @@ chains.
 | Automated | Automatisiert | An end-to-end test implements this test case.                              | You set it when the coverage audit suggests it.                                       |
 | Obsolete  | Obsolet       | No longer valid, superseded by another test case.                          | You set it, or `/test-case` does when the path through the process no longer exists.  |
 
-The coverage audit (`/test-case-coverage TC-XXX` with layer plugins, `/coverage-check TC-XXX` in the deprecated `aiup-vaadin-jooq`
-and `aiup-angular-jpa`) only suggests `Automated`, once every Flow row, validation, and postcondition has a step in the
+The coverage audit (`/test-case-coverage TC-XXX` with layer plugins, `/coverage-check TC-XXX` in `aiup-blazor-dotnet` and the
+deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa`) only suggests `Automated`, once every Flow row, validation, and postcondition has a step in the
 journey test, and never while a blocking open question holds the test case. `Automated` says the journey is automated,
 not that it passes: a journey that fails points at a use case it chains. The automation skills leave the line alone.
 
@@ -510,9 +510,9 @@ open in a browser; the model writes no HTML itself, so the page shows the same v
 A use case whose coverage matrix is complete in both columns is the point at which `**Status:** Tested` is justified.
 That is what `/use-case-coverage UC-001` is for; the skill reports the justified status but leaves the line to you.
 
-The agent reads the markers from `docs/architecture/stack.md`. The deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa`
-run the same audit with their own `/coverage-check` and `uc-coverage` agent, whose marker table is fixed to the stack.
-`aiup-blazor-dotnet` and the deprecated `aiup-nestjs-nextjs` do not ship an equivalent; the same check can be run by hand from
+The agent reads the markers from `docs/architecture/stack.md`. `aiup-blazor-dotnet` and the deprecated
+`aiup-vaadin-jooq` and `aiup-angular-jpa` run the same audit with their own `/coverage-check` and `uc-coverage` agent,
+whose marker table is fixed to the stack. The deprecated `aiup-nestjs-nextjs` does not ship an equivalent; the same check can be run by hand from
 [the agent definition](../aiup-core/agents/uc-coverage-layered.md) with the markers of the stack in question.
 
 ## Transition

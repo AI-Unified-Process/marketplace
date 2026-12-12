@@ -212,8 +212,8 @@ user asks to fix it; polishing the wording of a ready use case is not a reason f
 - a use case at `Implemented` or later that changed after its status was set (`SPEC_CHANGED_AFTER_STATUS`) → the
   finding names what changed. A person judges it first: a change of wording only is accepted with `--update-baseline`,
   without an audit. Otherwise `/use-case-coverage UC-XXX` with the units the finding names (`/use-case-coverage UC-003
-  BR-002 NFR-004`), or without units when it reaches the whole use case (with the deprecated aiup-vaadin-jooq or
-  aiup-angular-jpa always `/coverage-check UC-XXX`). When the audit finds gaps, the user sets the status back and the
+  BR-002 NFR-004`), or without units when it reaches the whole use case (with aiup-blazor-dotnet or the deprecated
+  aiup-vaadin-jooq or aiup-angular-jpa always `/coverage-check UC-XXX`). When the audit finds gaps, the user sets the status back and the
   work runs again; a status set anew and committed clears the finding. When the audit confirms the use case, the user
   accepts this state with `--update-baseline`; the next change is reported again
 - an ADR without an NFR or constraint (`ADR_UNLINKED`) → `/architecture-decision ADR-XXX link NFR-YYY`; when the
@@ -280,12 +280,12 @@ a test case, and are Verified by the status of their use cases, and lists each r
 first stage it misses. An `Obsolete` test case does not count. Verified is derived from a status: it says nobody has
 found a gap, not that a test run passed. Hand-offs: not linked →
 `/use-case-spec` (or `/use-case-diagram` when no use case fits); not in a test case → `/test-case`; not Verified →
-`/use-case-coverage UC-XXX` for its use cases (with the deprecated aiup-vaadin-jooq or aiup-angular-jpa `/coverage-check UC-XXX`). A
+`/use-case-coverage UC-XXX` for its use cases (with aiup-blazor-dotnet or the deprecated aiup-vaadin-jooq or aiup-angular-jpa `/coverage-check UC-XXX`). A
 system-wide NFR or constraint may rightly apply to the whole system; say so instead of pushing a link. A system-wide
 one with `no ADR` is realized by nothing yet: hand off to `/architecture-decision` when it asks for a decision. `--format json`
 prints the same matrix as JSON. Show the output verbatim; it reads `docs/` only and reports no findings. If the user
 wants it as a file, they redirect it themselves (e.g. `> docs/traceability.md`); this skill writes no file. Whether code
-and tests realize the use cases is `/use-case-coverage` (or `/coverage-check` in the deprecated aiup-vaadin-jooq and aiup-angular-jpa),
+and tests realize the use cases is `/use-case-coverage` (or `/coverage-check` in aiup-blazor-dotnet and the deprecated aiup-vaadin-jooq and aiup-angular-jpa),
 not this matrix.
 
 ## Change Impact

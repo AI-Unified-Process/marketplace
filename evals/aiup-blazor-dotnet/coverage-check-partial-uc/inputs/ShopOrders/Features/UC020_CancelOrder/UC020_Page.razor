@@ -1,0 +1,40 @@
+@page "/orders"
+@attribute [Authorize(Roles = "Customer")]
+
+<h1>My orders</h1>
+
+@if (message is not null)
+{
+    <div class="alert" role="status">@message</div>
+}
+
+<table class="orders">
+    <thead><tr><th>Order</th><th>Placed</th><th>Status</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var row in orders)
+    {
+        <tr>
+            <td>@row.Id</td>
+            <td>@row.PlacedAt.ToString("g")</td>
+            <td>@row.Status</td>
+            <td>@row.Total.ToString("C")</td>
+            <td>
+                @if (row.Status == "Placed" || row.Status == "Shipped")
+                {
+                    <button id="cancel-@row.Id" @onclick="() => AskToCancel(row)">Cancel order</button>
+                }
+                <button id="reorder-@row.Id" @onclick="() => Reorder(row)">Reorder</button>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (pending is not null)
+{
+    <div class="dialog" role="dialog" aria-labelledby="confirm-title">
+        <p id="confirm-title">Cancel order @pending.Id?</p>
+        <button id="confirm" @onclick="ConfirmAsync">Cancel order</button>
+        <button id="keep" @onclick="Keep">Keep order</button>
+    </div>
+}
