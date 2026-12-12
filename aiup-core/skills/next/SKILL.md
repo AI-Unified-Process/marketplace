@@ -146,7 +146,9 @@ first, so work that has started is finished before new work begins.
 | Advice       | an NFR or constraint no use case and no ADR links                         | `/architecture-decision`                            |
 
 With `--stack-plugin`, the combined plugin's commands replace `/use-case-implement`, `/use-case-test`,
-`/use-case-coverage`, and `/test-case-implement`, and the `/stack` rows do not apply.
+`/use-case-coverage`, and `/test-case-implement`, and the `/stack` rows do not apply. The audit is `/coverage-check`
+in `aiup-blazor-dotnet`, `aiup-vaadin-jooq`, and `aiup-angular-jpa`; `aiup-nestjs-nextjs` has none, so its first test
+skill takes the audit's place.
 
 A changed use case at `Implemented` or later is one step for all of them: the reason names, per use case, what
 changed (`Step 3`, `BR-002`, `requirement link +NFR-004`) and its audit, narrowed to the units the change reaches

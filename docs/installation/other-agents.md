@@ -178,8 +178,8 @@ servers and `type: "local"` with a command array for local servers:
 - Sub-agents are not part of the Agent Plugins standard. `/use-case-coverage` in `aiup-core` works either way: it
   delegates to the sub-agent where there is one, and otherwise falls back to following
   [`uc-coverage-layered`](../../aiup-core/agents/uc-coverage-layered.md) as an instruction document. Where a host has
-  neither, point the assistant at that file directly — the checklist is host-independent. `/coverage-check` in the
-  deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa` does the same with the plugin's `uc-coverage` agent.
+  neither, point the assistant at that file directly — the checklist is host-independent. `/coverage-check` in
+  `aiup-blazor-dotnet` and the deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa` does the same with the plugin's `uc-coverage` agent.
   `/spec-review` delegates its semantic review to the `spec-reviewer` sub-agent where there is one, and otherwise
   follows `references/review-checklist.md` of its own skill folder, so it works on every host.
 - `/use-case-implement` and `/use-case-test` run the layer skills by name. A host that cannot invoke one skill from another

@@ -7,8 +7,8 @@ description: >
   user asks to "check coverage of TC-001", "is TC-001 completely automated", "audit the journey", "show me the
   coverage matrix for the test case", "what is still missing for TC-001", or "can I set TC-001 to Automated". This is
   specification coverage, not line coverage. It reports only, with `html` also as docs/coverage/TC-XXX.html. For
-  projects that record layer plugins in docs/architecture/stack.md; the deprecated
-  aiup-vaadin-jooq and aiup-angular-jpa bring their own /coverage-check TC-XXX. A use case (UC-XXX) is /use-case-coverage. When the
+  projects that record layer plugins in docs/architecture/stack.md; aiup-blazor-dotnet
+  and the deprecated aiup-vaadin-jooq and aiup-angular-jpa bring their own /coverage-check TC-XXX. A use case (UC-XXX) is /use-case-coverage. When the
   user wants the gaps closed rather than listed, use /test-case-implement or /use-case-implement instead.
 ---
 

@@ -87,7 +87,8 @@ marketplace/
 │       ├── implement/
 │       ├── bunit-test/
 │       ├── dotnet-test/
-│       └── playwright-test/
+│       ├── playwright-test/
+│       └── coverage-check/
 ├── aiup-nestjs-nextjs/           # NestJS + Drizzle / Next.js technology stack plugin
 │   ├── .claude-plugin/
 │   │   └── plugin.json           # Claude Code manifest
@@ -491,6 +492,22 @@ skills hand off to `/coverage-check UC-XXX`.
 | Construction | `/bunit-test`         | Create bUnit component tests for Blazor `.razor` pages               |
 | Construction | `/dotnet-test`        | Create backend integration tests for EF Core and domain handlers     |
 | Construction | `/playwright-test`    | Create native C# Playwright E2E tests (`Microsoft.Playwright.Xunit`) |
+| Construction | `/coverage-check`     | Audit a UC-* or TC-* for implementation and test coverage            |
+
+Same coverage design as aiup-vaadin-jooq (see below): `agents/uc-coverage.md` is this plugin's own copy with
+`[UseCase]`, `Features/UC<id>_*`, and `// UC-XXX BR-YYY` markers; the test skills hand off to `/coverage-check UC-XXX`.
+The plugin declares `aiup-core` as a dependency, because its skills follow the format of `/open-questions` and run
+`spec_lint.py --questions`.
+
+Within one slice it keeps the layer plugins' rules on authorization and external systems:
+- **Authorization.** The actor's role goes on the page (`[Authorize]`) and in the handler, with the acting user taken
+  from `AuthenticationState`. bUnit does not enforce `[Authorize]`, so the handler test and the Playwright test do.
+- **External systems.** One port per system, `I<System>Client` in `Integrations/<System>/`, with an exception per flow
+  and `ExternalSystemException` for unavailability. The wire format comes from a contract the project holds, and a
+  retry only from an NFR or an ADR. `/dotnet-test` writes the fake and the adapter test against a stubbed
+  `HttpMessageHandler`, and an in-process E2E host uses the same fake.
+- **Stack file.** A Blazor project has none, so there is no `## External systems` table: a system without a client in
+  the solution and without a contract is reported, not built.
 
 ### Vaadin/jOOQ (stack-specific, deprecated)
 
@@ -522,9 +539,9 @@ Rules a change must keep:
   close the gaps they report and never restate the agent's checklist.
 - Drift: the agent names both fixes and recommends neither; the front door asks which side is right.
 - Construction skills hand off to the audit; they never run the agent themselves.
-- `aiup-vaadin-jooq` and `aiup-angular-jpa` each have their own agent copy with their own markers (`aiup-blazor-dotnet`
-  and `aiup-nestjs-nextjs` have no agent and no `/coverage-check`); the layered agent has none and reads the Markers
-  table of the stack file.
+- `aiup-blazor-dotnet`, `aiup-vaadin-jooq`, and `aiup-angular-jpa` each have their own agent copy with their own
+  markers (`aiup-nestjs-nextjs` has no agent and no `/coverage-check`); the layered agent has none and reads the
+  Markers table of the stack file.
 
 Why: [`docs/design/coverage-agent.md`](docs/design/coverage-agent.md).
 

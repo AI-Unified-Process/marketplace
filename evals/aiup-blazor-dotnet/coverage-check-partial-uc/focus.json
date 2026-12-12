@@ -1,0 +1,8 @@
+{
+  "Matrix covers all seven main scenario steps": "session-log.md",
+  "Matrix covers both alternative flows and both business rules": "session-log.md",
+  "Matrix covers preconditions, postconditions, and linked requirements": "session-log.md",
+  "BR-001 reported as enforced only in the page": "session-log.md",
+  "Reorder button reported as drift, both fixes named": "session-log.md",
+  "Evidence given as file references": "session-log.md"
+}
