@@ -12,8 +12,8 @@ description: >
   "can I set the status to Tested". This is specification coverage, not line
   coverage. It reports only, with `html` also as docs/coverage/UC-XXX.html.
   Units after the id (UC-003 BR-002) scope it to a changed spec.
-  For projects that record layer plugins in docs/architecture/stack.md; the deprecated aiup-vaadin-jooq and
-  aiup-angular-jpa have /coverage-check. To close the gaps instead,
+  For projects that record layer plugins in docs/architecture/stack.md; aiup-blazor-dotnet,
+  aiup-vaadin-jooq and aiup-angular-jpa use /coverage-check. To close the gaps instead,
   use /use-case-implement or /use-case-test. A TC-XXX journey is
   /test-case-coverage.
 ---

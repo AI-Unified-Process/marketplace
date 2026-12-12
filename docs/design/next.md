@@ -56,7 +56,8 @@ specifications.)
   changes nothing has no result to propose.
 - **Combined stack plugins.** A project uses layer plugins or one combined stack plugin. The script cannot see which
   plugins are installed, but the agent can: the skill passes `--stack-plugin` when a combined plugin's `/implement`
-  is available, and the script then uses that plugin's commands and drops the `/stack` steps.
+  is available, and the script then uses that plugin's commands and drops the `/stack` steps. A combined plugin
+  without a coverage audit (`aiup-nestjs-nextjs`) gets its first test skill where the audit would be.
 - **The stack file in Elaboration.** With layer plugins, `/stack` comes right after `/entity-model`, before the use
   case diagram: the architecture is decided once per project, and the use case specifications' `**Layers:**` lines
   and the external systems already refer to it. It used to wait until a use case was `Approved`; the start chain on

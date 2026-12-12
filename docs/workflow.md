@@ -254,8 +254,8 @@ qualifier. An `FR-*` id is never named there, because the use case realizes its 
   hand-offs, from `/use-case-spec` to `/use-case-coverage`.
 - **Code and tests:** `/use-case-coverage UC-XXX` in `aiup-core` maps every step, flow, rule, and linked NFR and
   constraint of a use case onto the code and the tests that realize it, using the markers of
-  `docs/architecture/stack.md` first. `/coverage-check UC-XXX` does the same in the deprecated `aiup-vaadin-jooq` and
-  `aiup-angular-jpa`. In the other stacks, searching for the markers gives the same answer by hand.
+  `docs/architecture/stack.md` first. `/coverage-check UC-XXX` does the same in `aiup-blazor-dotnet` and the deprecated
+  `aiup-vaadin-jooq` and `aiup-angular-jpa`. In the other stacks, searching for the markers gives the same answer by hand.
 
 ### Use case status
 
@@ -319,8 +319,8 @@ chains.
 | Automated | Automatisiert | An end-to-end test implements this test case.                              | You set it when the coverage audit suggests it.                                       |
 | Obsolete  | Obsolet       | No longer valid, superseded by another test case.                          | You set it, or `/test-case` does when the path through the process no longer exists.  |
 
-The coverage audit (`/test-case-coverage TC-XXX` with layer plugins, `/coverage-check TC-XXX` in the deprecated `aiup-vaadin-jooq`
-and `aiup-angular-jpa`) only suggests `Automated`, once every Flow row, validation, and postcondition has a step in the
+The coverage audit (`/test-case-coverage TC-XXX` with layer plugins, `/coverage-check TC-XXX` in `aiup-blazor-dotnet` and the
+deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa`) only suggests `Automated`, once every Flow row, validation, and postcondition has a step in the
 journey test, and never while a blocking open question holds the test case. `Automated` says the journey is automated,
 not that it passes: a journey that fails points at a use case it chains. The automation skills leave the line alone.
 

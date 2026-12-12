@@ -208,7 +208,7 @@ the three plugins installed above, has no browser journey to automate, and `/tes
 ```text
 /test-case UC-001 UC-004
 /test-case-implement TC-001      # layer plugins; /playwright-test TC-001 with a combined stack plugin
-/test-case-coverage TC-001       # layer plugins; /coverage-check TC-001 with the deprecated aiup-vaadin-jooq or aiup-angular-jpa
+/test-case-coverage TC-001       # layer plugins; /coverage-check TC-001 with aiup-blazor-dotnet or the deprecated aiup-vaadin-jooq or aiup-angular-jpa
 ```
 
 When several use cases form one business process — work handed over between roles, waiting for an event or a
@@ -234,8 +234,8 @@ a specified use case.
 which reads the markers of `docs/architecture/stack.md` and reports which parts of the specification still have no code
 or no test behind them. Run it when you want the audit — typically before accepting a use case as done, when it judges
 implementation and tests together in one matrix. Add `html` (`/use-case-coverage UC-001 html`) to also save the
-report as `docs/coverage/UC-001.html`. The deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa` run the same
-audit with their own `/coverage-check UC-001`.
+report as `docs/coverage/UC-001.html`. `aiup-blazor-dotnet` and the deprecated `aiup-vaadin-jooq` and
+`aiup-angular-jpa` run the same audit with their own `/coverage-check UC-001`.
 
 In a GitHub project the same construction can run unattended: the [Werkstatt](werkstatt.md) builds the `Approved`
 use cases of a change branch through these skills and proposes the result, with every finished use case at `Tested`,
