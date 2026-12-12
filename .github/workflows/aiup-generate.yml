@@ -45,7 +45,7 @@ on:
       model:
         description: Model Claude Code runs with
         required: false
-        default: claude-sonnet-5-5
+        default: claude-opus-5-5
         type: string
       effort:
         # Optional, so a stub that sends nothing keeps Claude Code's default effort for the model.
