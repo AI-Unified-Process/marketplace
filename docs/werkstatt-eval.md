@@ -8,8 +8,8 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 The skill evals (`docs/evals.md`) measure one skill at a time. The Werkstatt eval measures the whole run instead:
 `run-change.sh`, with the real Claude Code and the plugins, on a use case of a small project. It answers whether
-a change to the stations, the prompts, the skills, the model, or a limit (`max_turns`, `max_rounds`,
-`max_cost_usd`) makes more use cases come out right, and at what cost.
+a change to the stations, the prompts, the skills, the model, the effort level, or a limit (`max_turns`,
+`max_rounds`, `max_cost_usd`) makes more use cases come out right, and at what cost.
 
 ## The cases
 
@@ -40,7 +40,7 @@ The hidden tests never reach the stations: the run and the grade are separate jo
 ## Running it
 
 **Actions → Werkstatt eval → Run workflow**, with the cases (empty: all), a variant name (`baseline`, `v1`, ...),
-and the model and limits. The artifact `werkstatt-eval-<variant>` holds `results.jsonl`, `errors.jsonl`, and
+and the model, the effort level (empty: Claude Code's default), and the limits. The artifact `werkstatt-eval-<variant>` holds `results.jsonl`, `errors.jsonl`, and
 `traces/`; put it under `.claude/hillclimb/werkstatt/<variant>/` and build the report with the `/claude-api` report
 builder. A case costs up to `max_cost_usd` (default 15 USD).
 

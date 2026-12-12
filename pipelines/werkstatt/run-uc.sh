@@ -25,8 +25,8 @@
 # that, the tester gets the new log in the same round (test code only): a test that does not compile or contradicts
 # the specification is the tester's to repair, and no other station may touch it.
 #
-# Env: UC, ENGINE (marketplace checkout), MODEL, MAX_TURNS, MAX_ROUNDS, MAX_COST_USD, STACK_PLUGIN (empty for
-#      layer plugins), BASE_BRANCH (the branch the change forked from; falls back to DEFAULT_BRANCH, then main),
+# Env: UC, ENGINE (marketplace checkout), MODEL, EFFORT (empty: Claude Code's default), MAX_TURNS, MAX_ROUNDS,
+#      MAX_COST_USD, STACK_PLUGIN (empty for layer plugins), BASE_BRANCH (the branch the change forked from; falls back to DEFAULT_BRANCH, then main),
 #      ARTIFACT_LOCATIONS (a hint in the prompts only: the Werkstatt itself reads
 #      docs/), SPEC_LINT, RETRY_WAIT (seconds before a failed session is started once more, default 30)
 # Writes .werkstatt/<UC>/summary.json and the records of every station.
@@ -35,6 +35,11 @@ set -uo pipefail
 UC="${UC:?UC is required, e.g. UC-003}"
 ENGINE="${ENGINE:?ENGINE is required}"
 MODEL="${MODEL:-claude-opus-5-5}"
+# The effort level of every station. Empty passes no --effort, so Claude Code's default for the model applies; the
+# level is a value to measure per station (the metrics record it), not to carry over from an earlier model.
+EFFORT="${EFFORT:-}"
+EFFORT_ARGS=()
+[ -z "$EFFORT" ] || EFFORT_ARGS=(--effort "$EFFORT")
 MAX_TURNS="${MAX_TURNS:-150}"
 MAX_ROUNDS="${MAX_ROUNDS:-4}"
 MAX_COST_USD="${MAX_COST_USD:-15}"
@@ -134,6 +139,7 @@ session() {
   if [ "$name" = audit ]; then
     claude -p "$prompt" \
       --model "$MODEL" \
+      ${EFFORT_ARGS[@]+"${EFFORT_ARGS[@]}"} \
       --max-turns "$MAX_TURNS" \
       --output-format stream-json --verbose \
       --permission-mode bypassPermissions \
@@ -144,6 +150,7 @@ session() {
   else
     claude -p "$prompt" \
       --model "$MODEL" \
+      ${EFFORT_ARGS[@]+"${EFFORT_ARGS[@]}"} \
       --max-turns "$MAX_TURNS" \
       --output-format json \
       --permission-mode bypassPermissions \
@@ -169,9 +176,10 @@ session() {
     failed=1
   fi
   jq -cn --arg uc "$UC" --arg st "$name" --argjson round "$ROUNDS" --argjson rc "$rc" --arg subtype "$subtype" \
+        --arg effort "${EFFORT:-default}" \
         --argjson cost "$cost" --argjson sec "$(( $(date +%s) - t0 ))" --argjson failed "$failed" \
         --argjson usage "$usage" \
-        '{uc:$uc, station:$st, round:$round, exit:$rc, subtype:$subtype, cost_usd:$cost, seconds:$sec, usage:$usage}
+        '{uc:$uc, station:$st, round:$round, exit:$rc, subtype:$subtype, effort:$effort, cost_usd:$cost, seconds:$sec, usage:$usage}
          + (if $failed == 1 then {failed:true} else {} end)' \
         >> "$F/metrics.jsonl"
   # A broken environment the station reported reaches the pull request through the notes.
@@ -409,7 +417,7 @@ build() {
 }
 
 build_feedback() {
-  echo "The build or the tests failed. The end of the log:
+  echo "The build or the tests failed. The end of the log (the whole log is $BUILD_LOG):
 ~~~text
 $(tail -n 150 "$BUILD_LOG")
 ~~~"

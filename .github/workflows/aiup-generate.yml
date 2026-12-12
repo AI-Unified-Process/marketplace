@@ -47,6 +47,12 @@ on:
         required: false
         default: claude-sonnet-5-5
         type: string
+      effort:
+        # Optional, so a stub that sends nothing keeps Claude Code's default effort for the model.
+        description: Effort level of the session (low, medium, high, xhigh, max; empty = Claude Code's default)
+        required: false
+        default: ""
+        type: string
       max_turns:
         description: Upper limit of turns in Claude Code
         required: false
@@ -421,10 +427,13 @@ jobs:
           # after the command name reaches the skill as its arguments, and the skills
           # expect the hints there. Plugin and skill were checked against the catalogue
           # above; nothing else ever stands before the colon or the space.
+          # The last line says the session is unattended, because the skills decide by whether
+          # someone can answer them - word for word as in pipelines/aiup-generate.sh.
           prompt: |
             /${{ inputs.plugin }}:${{ inputs.skill }} ${{ inputs.subject }} ${{ steps.mode.outputs.arguments }}
             ${{ inputs.artifact_locations }}
             ${{ steps.spec_change.outputs.hint }}
+            This run is unattended: no person is present to answer questions. Where the skill would ask, follow its rule for when no one can answer.
           # The permission mode has to be set here: the action only grants it in its tag
           # mode (@claude in a comment), and a workflow_dispatch run is its agent mode,
           # where nothing but these arguments applies. Without it the skill is allowed to
@@ -437,6 +446,7 @@ jobs:
           # the permission mode, so the block holds.
           claude_args: |
             --model ${{ inputs.model }}
+            ${{ inputs.effort != '' && format('--effort {0}', inputs.effort) || '' }}
             --max-turns ${{ inputs.max_turns }}
             --permission-mode bypassPermissions
             --disallowedTools Bash(git:*)

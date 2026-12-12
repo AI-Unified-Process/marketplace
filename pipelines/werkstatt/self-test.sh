@@ -25,7 +25,8 @@
 #      ends stuck, also where no coverage audit would catch it, and leaves no untracked file behind.
 #   8. a red build caused by a test: the implementer cannot repair it, the tester gets the new log in the same round
 #      and does; the specification diff reaches the implementer, the tester and the fix station; an id named twice
-#      is built once and reported once.
+#      is built once and reported once; the fix and repair prompts name the whole build log; without EFFORT no
+#      session gets --effort.
 #   9. a spec lint that fails itself (exit 2) ends the use case stuck, not blocked.
 #  10. a question the lint rejects (`**Blocking:** Yes (...)`) blocks the use case, although no parser reads it as
 #      blocking; the question stays, the code is dropped.
@@ -35,7 +36,8 @@
 #  12. run-local.sh: refuses a dirty checkout and the base branch (BASE_BRANCH, else DEFAULT_BRANCH); builds in a
 #      worktree on a new branch and leaves the checkout and its branch as they were.
 #  13. a specification diff too large to show: the stations are told the specification changed, without the diff;
-#      a broken environment a station reports reaches the report; the metrics hold the tokens by billing class.
+#      a broken environment a station reports reaches the report; the metrics hold the tokens by billing class;
+#      EFFORT reaches every session as --effort and the metrics.
 # Where setsid exists (Linux), 2 also checks that a process that outlives the stopped stations is killed before it
 # writes into the working tree.
 #
@@ -67,9 +69,11 @@ cat > "$WORK/bin/claude" <<'FAKE'
 # FAKE_BADQ the ones whose implementer writes a question the lint rejects. FAKE_PROMPTS is a folder that collects
 # every prompt as <station>-<uc>.log. FAKE_UNREAD names the use cases whose audit says complete without opening the
 # specification, FAKE_PROTECTED the ones whose implementer edits protected paths and the stack file's Commands.
-# FAKE_ENV names the use cases whose implementer reports a broken environment.
+# FAKE_ENV names the use cases whose implementer reports a broken environment. FAKE_ARGS is a file that collects
+# the flags of every session, one session per line.
 [ "${1:-}" = --version ] && { echo "2.1.322 (fake Claude Code)"; exit 0; }   # run-local.sh prints it
 prompt="$2"
+[ -z "${FAKE_ARGS:-}" ] || { shift 2; echo "$*" >> "$FAKE_ARGS"; }
 case " $* " in *" stream-json "*) stream=1 ;; *) stream=0 ;; esac
 uc=$(printf '%s' "$prompt" | grep -oE 'UC-[0-9]+' | head -1)
 n=${uc#UC-}
@@ -425,7 +429,8 @@ R="$WORK/eight"; fixture "$R"
   grep -v 'old step' docs/use_cases/UC-001-case.md > spec.tmp && mv spec.tmp docs/use_cases/UC-001-case.md
   git add -A && git commit -qm "change: the step is removed"
 )
-CHANGE_UCS="UC-001 UC-001" change "$R" "$WORK/eight.log" FAKE_BADTEST=UC-001 FAKE_PROMPTS="$WORK/eight.prompts"
+CHANGE_UCS="UC-001 UC-001" change "$R" "$WORK/eight.log" FAKE_BADTEST=UC-001 FAKE_PROMPTS="$WORK/eight.prompts" \
+  FAKE_ARGS="$WORK/eight.args"
 expect_grep "8 outcome" "^outcome=ready$" "$R.output"
 expect_grep "8 use cases named once" "^use_cases=UC-001$" "$R.output"
 expect_eq "8 UC-001 outcome" "$(outcome_of "$R" UC-001)" ready
@@ -437,6 +442,13 @@ expect_eq "8 the test was repaired" "$(cat "$R/src/test/UC001Test.java")" "class
 expect_file "8 build log after the fix" "$R/.werkstatt/UC-001/build-r1-fix.log"
 expect_grep "8 the tester gets the new log" "Repair round 1" "$WORK/eight.prompts/test-UC-001.log"
 expect_grep "8 the fix station may not repair tests" "A separate session repairs the tests" "$WORK/eight.prompts/fix-UC-001.log"
+expect_grep "8 the fix prompt names the whole log" "the whole log is .werkstatt/UC-001/build-r0.log" \
+  "$WORK/eight.prompts/fix-UC-001.log"
+expect_grep "8 the repair prompt names the whole log" "the whole log is .werkstatt/UC-001/build-r1-fix.log" \
+  "$WORK/eight.prompts/test-UC-001.log"
+expect_file "8 the flags of the sessions" "$WORK/eight.args"
+grep -q -- '--effort' "$WORK/eight.args" && fail "8 no --effort without EFFORT"
+expect_eq "8 the default effort in the metrics" "$(jq -r .effort "$R/.werkstatt/UC-001/metrics.jsonl" | sort -u)" default
 for station in implement test fix; do
   expect_grep "8 spec diff in the $station prompt" "^-1. The old step that is removed." "$WORK/eight.prompts/$station-UC-001.log"
 done
@@ -455,7 +467,8 @@ R="$WORK/thirteen"; fixture "$R"
   grep -v 'An old step' docs/use_cases/UC-001-case.md > spec.tmp && mv spec.tmp docs/use_cases/UC-001-case.md
   git add -A && git commit -qm "change: the passage is removed"
 )
-CHANGE_UCS="UC-001" change "$R" "$WORK/thirteen.log" FAKE_ENV=UC-001 FAKE_PROMPTS="$WORK/thirteen.prompts"
+CHANGE_UCS="UC-001" change "$R" "$WORK/thirteen.log" FAKE_ENV=UC-001 FAKE_PROMPTS="$WORK/thirteen.prompts" \
+  EFFORT=low FAKE_ARGS="$WORK/thirteen.args"
 expect_eq "13 UC-001 outcome" "$(outcome_of "$R" UC-001)" ready
 for station in implement test; do
   expect_grep "13 the $station station is told the spec changed" "too large to show" \
@@ -467,6 +480,9 @@ expect_grep "13 the broken environment in the report" \
 expect_no_file "13 the environment file was consumed" "$R/.werkstatt/UC-001/environment.md"
 expect_eq "13 tokens by billing class" "$(jq -c .usage "$R/.werkstatt/UC-001/metrics.jsonl" | head -1)" \
   '{"input":100,"cache_write":20,"cache_read":300,"output":40,"turns":7}'
+expect_eq "13 every session gets the effort" "$(grep -c -- '--model [^ ]* --effort low ' "$WORK/thirteen.args")" \
+  "$(wc -l < "$R/.werkstatt/UC-001/metrics.jsonl" | tr -d ' ')"
+expect_eq "13 the effort in the metrics" "$(jq -r .effort "$R/.werkstatt/UC-001/metrics.jsonl" | sort -u)" low
 expect_eq "13 working tree clean" "$(cd "$R" && git status --porcelain)" ""
 
 # ---------------------------------------------------------------- 9. the lint itself fails
