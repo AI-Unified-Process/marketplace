@@ -99,7 +99,8 @@ and an NFR or constraint no use case links is listed as system-wide, with
 the ADRs that link it ("no ADR" when none does). It reads
 docs/ only; whether code and
 tests realize the use cases is /use-case-coverage (layer plugins) or
-/coverage-check (the deprecated aiup-vaadin-jooq and aiup-angular-jpa).
+/coverage-check (aiup-blazor-dotnet, and the deprecated aiup-vaadin-jooq
+and aiup-angular-jpa).
 
 Both also list the open questions that are Open or Answered, and the
 architecture decisions with the requirements they link.
