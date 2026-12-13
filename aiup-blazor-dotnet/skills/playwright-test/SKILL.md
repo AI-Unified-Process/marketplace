@@ -104,7 +104,7 @@ coverage audit can find it. A test without the marker counts as a gap.
 | Argument                  | Test class                                     | Marker                                                                 |
 |---------------------------|------------------------------------------------|------------------------------------------------------------------------|
 | `UC-*` (a use case)       | `UC<id><UseCaseName>IT`, e.g. `UC001PlaceOrderIT` | `[UseCase(...)]` on every test method                                  |
-| `TC-*` (a test case)      | `TC<id><JourneyName>IT`, e.g. `TC001CustomerOnboardingIT` | `[Fact(DisplayName = "TC-001: <goal>")]` and a `// Step <n>: <name>` comment per Flow row |
+| `TC-*` (a test case)      | `TC<id><JourneyName>IT`, e.g. `TC001CustomerOnboardingIT` | `[Fact(DisplayName = "TC-001: <journey name>")]` and a `// Step <n>: <name>` comment per Flow row |
 
 **Bootstrap step.** Search the solution for `class UseCaseAttribute`. If the E2E project does not
 have one, create it there (e.g. `Traceability/UseCaseAttribute.cs`).
@@ -140,7 +140,7 @@ state are the subject — do not re-test every validation message of each use ca
 
 | Test case section  | Becomes                                                                                   |
 |--------------------|-------------------------------------------------------------------------------------------|
-| **Overview**       | Class `TC<id><JourneyName>IT`; one `[Fact(DisplayName = "TC-001: <goal>")]` method         |
+| **Overview**       | Class `TC<id><JourneyName>IT`; one `[Fact(DisplayName = "TC-001: <journey name>")]` method         |
 | **Preconditions**  | Seeded test data the journey relies on; extend the seed data, never insert through back doors |
 | **Flow**           | One private step method per row, called in order, with a `// Step <n>: <name>` comment each; the literal values of the Test Data column |
 | **Validation**     | Assertions after the last step                                                            |

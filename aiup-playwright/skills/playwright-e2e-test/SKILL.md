@@ -213,7 +213,7 @@ not re-test every validation message of each use case here.
 
 | Test case section        | Test code                                                                                         |
 |--------------------------|---------------------------------------------------------------------------------------------------|
-| **Overview** (ID, Goal)  | `test.describe('TC-001: <goal>', …)`, and `{ tag: '@TC-001' }` on the test                          |
+| **Overview** (ID, Goal)  | `test.describe('TC-001: <journey name>', …)`, and `{ tag: '@TC-001' }` on the test                          |
 | **Roles**                | Log in or act as that role when the application has authentication                                 |
 | **Preconditions**        | Satisfied by the seed data; assert them at the start when that is cheap                            |
 | **Flow** table           | One `await test.step('Step <n>: <name>', …)` per row, in order, each preceded by `// Step <n>: <name>` |

@@ -245,7 +245,7 @@ the values were chosen, or the next person will "tidy" them into a collision.
 2. Look for existing tests carrying the `@UC-XXX` or `@TC-XXX` tag and reconcile rather than duplicate
 3. Confirm the config boots both servers and waits on readiness, not a bare port
 4. Write one test per scenario or flow-table path, tagged with `@UC-XXX`; a test case journey is one
-   `test.describe('TC-XXX: <goal>')` tagged with `@TC-XXX`, with one `test.step('Step <n>: <name>')`
+   `test.describe('TC-XXX: <journey name>')` tagged with `@TC-XXX`, with one `test.step('Step <n>: <name>')`
    per Flow row
 5. Run `npx playwright test`
 6. On failure, decide first whether the test or the code is wrong — see

@@ -2,7 +2,7 @@
   "name": "aiup-shadleaf",
   "displayName": "AI Unified Process Shadleaf",
   "description": "AI Unified Process UI and E2E layers with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, in-process page tests, and Playwright for Java journeys",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Jakob Albrecht",
     "url": "https://github.com/mrwylan"

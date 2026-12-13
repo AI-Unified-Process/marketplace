@@ -126,7 +126,7 @@ One test case document → one test class named `TC<id><PascalCaseName>IT` (e.g.
 
 | Test case section | Test code |
 |-------------------|-----------|
-| **Overview** (ID, Goal) | Class-level `@DisplayName("TC-001: <goal>")` for traceability |
+| **Overview** (ID, Goal) | Class-level `@DisplayName("TC-001: <journey name>")` for traceability |
 | **Roles** | Log in / act as that role if the app has authentication |
 | **Preconditions** | Ensure via Flyway test data; assert them at the start if cheap to check |
 | **Flow** table | One private step method per row, called in order from a single `@Test` method; a `// Step <n>: <name>` comment per call |
