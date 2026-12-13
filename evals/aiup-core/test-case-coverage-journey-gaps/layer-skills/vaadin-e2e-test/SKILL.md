@@ -223,7 +223,7 @@ public @interface TestCase {
 
 | Test case section          | Test code                                                                                             |
 |----------------------------|-------------------------------------------------------------------------------------------------------|
-| **Overview** (ID, Goal)    | `@TestCase(id = "TC-001", useCases = {…})` on the class; `@DisplayName("TC-001: <goal>")` on the journey's `@Test` method |
+| **Overview** (ID, Goal)    | `@TestCase(id = "TC-001", useCases = {…})` on the class; `@DisplayName("TC-001: <journey name>")` on the journey's `@Test` method |
 | **Roles**                  | Log in as that role if the application has authentication                                             |
 | **Preconditions**          | The test data (see Test Data); assert them at the start if cheap to check                            |
 | **Flow** table             | One private step method per row, called in order from a single `@Test`, each call with `// Step <n>: <name>` |

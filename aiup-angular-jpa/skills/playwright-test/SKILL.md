@@ -215,7 +215,7 @@ One test case document → one file named `TC-XXX-<slug>.spec.ts` (e.g.
 
 | Test case section            | Test code                                                                                                  |
 |------------------------------|------------------------------------------------------------------------------------------------------------|
-| **Overview** (ID, Goal)      | `test.describe('TC-001: <goal>', …)` and `{ tag: '@TC-001' }` on the test, for traceability                 |
+| **Overview** (ID, Goal)      | `test.describe('TC-001: <journey name>', …)` and `{ tag: '@TC-001' }` on the test, for traceability                 |
 | **Roles**                    | Log in / act as that role if the app has authentication                                                     |
 | **Preconditions**            | Ensure via Flyway test data; assert them at the start if cheap to check                                      |
 | **Flow** table               | One `await test.step('Step <n>: <name>', …)` per row, in order, inside a single `test`, each preceded by a `// Step <n>: <name>` comment |
