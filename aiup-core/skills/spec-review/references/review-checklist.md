@@ -7,8 +7,20 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 # Semantic Review Checklist
 
 The checks below need understanding, so `spec_lint.py` cannot make them. Each one says what to look for, where, and
-how to tell a finding from a false alarm. Severity is `warning` when the defect will make the implementation or the
-tests wrong, and `info` when it only makes the specification harder to read or maintain. Never `error`.
+how to tell a finding from a false alarm. Never `error`.
+
+## Severity
+
+A finding is `warning` only when you can name its consequence: what an implementation or a test written from this
+text would do, and why that is wrong or differs from what the specification means elsewhere ("a developer builds
+a 14-day loan, UC-002 expects 28"; "a tester cannot decide pass or fail: 'in time' has no limit"). Write that
+consequence into the finding. A finding without one is `info`, whatever severity its check below names: the
+severities of the checks are the most a finding of that kind can get, never the least. Everything that only makes
+the specification harder to read or maintain is `info`.
+
+Report what is on the page, not what could also be written: a case no requirement, rule, entity, or other use case
+gives a reason for (a concurrent edit, a lost connection, a timeout, a user who changes their mind) is not missing
+from the specification, and is no finding at all. When you are unsure whether something is a defect, it is `info`.
 
 ## What to Read
 
@@ -29,6 +41,7 @@ author one more round of `/use-case-spec` and `/spec-review`. When the fix of a 
 alternative flow, a new business rule, a use case split in two), say in the same finding what that text must also
 cover so that the next run does not report it: the step its trigger names and how it ends, the failure postconditions
 it must keep, the glossary term it introduces. Name the requirement, not the wording: the author writes the fix.
+One pass means every finding at once, not more findings: the bar of [Severity](#severity) holds for each of them.
 
 ## 1. Contradictions
 
@@ -90,8 +103,11 @@ A subfunction the diagram draws as an `<<include>>` from several use cases is in
 
 **Where:** the Main Success Scenario, alternative flows, and postconditions.
 
-- A step that can fail — a validation, a lookup, a payment, a call to another system, a concurrent change — without
-  an alternative flow whose trigger references that step (`(step N)`)
+- A step that fails for a reason the specification gives — it validates the actor's input, it calls an external
+  system or a secondary actor, it applies a business rule that can reject, or a requirement, the entity model (a
+  unique or mandatory attribute), or another use case names a way it fails — without an alternative flow whose
+  trigger references that step (`(step N)`). A step that could only fail for a reason nothing in the documents
+  names (a concurrent change, a lookup that finds nothing it was just shown) is no finding
 - A failure postcondition that is not a minimum guarantee: a system reaction ("System displays an error message")
   or a statement true for only one failure path. Failure postconditions must hold for every unsuccessful end.
   A use case that changes no data has the placeholder `_None — the use case changes no data._` instead; a

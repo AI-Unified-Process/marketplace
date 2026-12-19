@@ -61,6 +61,9 @@ Pass" says: report every finding, not the most important ones.
 - An ambiguity an `Open` or `Answered` question of `docs/open_questions.md` already asks is no new finding; name the
   question (`OQ-003`) in the finding of the check that would report it, or leave it out.
 - Check the conditions before you report a contradiction: different rules for different actors or states are not one.
+- Give a finding `warning` only when you can name its consequence for the implementation or the tests, as the
+  section "Severity" of the checklist says, and write that consequence into the finding; otherwise it is `info`.
+  A case no document gives a reason for is no finding.
 - Find the line yourself. A finding whose line you cannot give is not ready to report.
 
 ## Step 4 — Report
@@ -74,7 +77,7 @@ Return exactly this, and nothing before or after it:
 
 | Severity | File:Line                              | Element       | Check          | Finding                                                     |
 |----------|----------------------------------------|---------------|----------------|-------------------------------------------------------------|
-| warning  | docs/use_cases/UC-004-book-room.md:61  | UC-004 BR-002 | Contradiction  | Allows booking 12 months ahead; UC-009 BR-001 says 6 months |
+| warning  | docs/use_cases/UC-004-book-room.md:61  | UC-004 BR-002 | Contradiction  | Allows booking 12 months ahead; UC-009 BR-001 says 6 months: the two screens accept different dates |
 | info     | docs/use_cases/UC-004-book-room.md:15  | UC-004 step 3 | Wrong level    | "clicks the blue button" is UI detail                        |
 ```
 

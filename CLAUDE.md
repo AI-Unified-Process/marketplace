@@ -287,6 +287,10 @@ Skills follow the AI Unified Process phases: Inception, Elaboration, Constructio
   "One Pass" of the checklist, which the agent and the inline review both read);
   `/use-case-spec` checks its text against `references/review-checklist.md` (by glob, one copy) before it hands off,
   without running the review.
+- Not pushy: a semantic finding is `warning` only when it names its consequence for the implementation or the tests
+  (the section severity is a ceiling), a case no document gives a reason for is no finding, a finding new on unchanged
+  text in a repeated run is `info`, and the report ends with one **Next** line, one command per owning document, and
+  no question.
 - Business rules stay numbered per use case; there is no syntax for entity references in use cases.
 - A link is no evidence: an `Obsolete` test case counts for nothing, and an NFR or constraint no use case links is
   system-wide, outside the coverage count, listed with the ADRs that link it (`no ADR` when none does).

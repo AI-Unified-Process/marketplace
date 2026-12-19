@@ -46,6 +46,13 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 - **Converges.** The verdict states **Ready for Approved** (lint exit 0, no open semantic warning); `info`
   findings get no fix command, and a repeated run in the same conversation reports what changed since the last one
   instead of a fresh list. Without this, every fix is followed by a review that finds the next thing.
+- **Not pushy.** A review that lists many warnings, asks after every report whether to run the fix, and turns each
+  second opinion into another round wears the author down more than it helps. So a finding is `warning` only when the
+  reviewer names its consequence for the implementation or the tests, and a case no document gives a reason for
+  (a concurrent change, a timeout) is no finding at all; the severity of a checklist section is the most its findings
+  can get. A finding new on unchanged text in a repeated run is shown as `info`, so it neither changes the verdict nor
+  asks for another round. The report ends with one **Next** line, one command per document that owns findings, and
+  no question; with a `yes` it names only the status step.
 - **Few rounds.** Besides the non-determinism, three causes sent one use case through many rounds of
   `/use-case-spec` and `/spec-review`: the review reported the findings it ranked highest and left the rest for the next run;
   a fix added a flow or a rule that needed something of its own; and the writer never saw the reviewer's checklist.

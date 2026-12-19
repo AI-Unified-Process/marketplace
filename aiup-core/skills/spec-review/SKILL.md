@@ -90,7 +90,7 @@ location and nature, never by quoting the text itself.
 3. **Delegate the semantic review** to the `spec-reviewer` sub-agent — see [Delegation](#delegation).
 4. **Write the report** in the format below. When this conversation already holds a spec review of the same scope,
    compare with it — see [Repeated Runs](#repeated-runs).
-5. **Hand off** — see [After the Report](#after-the-report). Then stop.
+5. **Hand off** — one **Next** line, see [After the Report](#after-the-report). Then stop.
 
 ## Delegation
 
@@ -110,7 +110,8 @@ the review to find. The agent must read the documents itself; a caller's summary
 and earlier findings anchor it on the last run.
 
 The agent returns the `**Semantic:**` line and the table of semantic findings. Put them into the report as they came
-back: do not drop, re-word, or re-rank a finding, and do not change a severity. If you think a finding is wrong, say so
+back: do not drop, re-word, or re-rank a finding, and do not change a severity (the one exception: a finding new on
+unchanged text in a repeated run, see [Repeated Runs](#repeated-runs)). If you think a finding is wrong, say so
 underneath the table and leave the row alone. The only rows you take out are those the user declined or accepted
 earlier in this conversation — see [Repeated Runs](#repeated-runs).
 
@@ -150,6 +151,8 @@ review.
 
 <One or two sentences: does Part A pass (exit code 0)? Which semantic warnings deserve attention before the use case
 moves to Approved?>
+
+**Next:** `/use-case-spec UC-004` (2 lint errors, 2 warnings), `/use-case-diagram` (UC-007)
 ```
 
 - Severities in the table are `warning` or `info` only. Order: warnings first, then by file and line.
@@ -191,9 +194,14 @@ names with `--output`. Lint findings do not go into it: the caller runs
 
 ## After the Report
 
-Turn lint findings and semantic `warning` findings into the command that fixes them, and offer them; run one only if
-the user says yes. Do not offer a command for an `info` finding — list it in the report and leave it there unless the
-user asks to fix it; polishing the wording of a ready use case is not a reason for another round.
+End the report with one **Next** line that names the commands fixing the lint findings and the semantic `warning`
+findings: one command per document that owns them, not one per finding (`/use-case-spec UC-004` fixes every
+finding of UC-004 at once), in the order of the list below. Name them and stop: no question, no offer to run them,
+no proposal of a further review. Run one only when the user asks for it. When the verdict is `yes`, the **Next** line
+names no fix command, only the status step of the verdict. An `info` finding gets no command — it stays in the
+report unless the user asks to fix it; polishing the wording of a ready use case is not a reason for another round.
+
+Which command owns which finding:
 
 - a use case (flows, rules, wording, level, a mockup link to a missing file, an API link that does not resolve) → `/use-case-spec UC-XXX`
 - a use case missing from, or extra in, the diagram → `/use-case-diagram`
@@ -248,12 +256,13 @@ the conversation already holds a spec review of the same scope, add a section un
 - Declined earlier, not repeated: UC-007 (Wrong level)
 ```
 
-- **New on changed text** is a real finding: the fix introduced it. Offer the command as usual.
-- **New on unchanged text** was missed or ranked lower last time. Report it, but do not let it turn a `yes` into a
-  `no` on its own: ask the user whether it is worth another round.
+- **New on changed text** is a real finding: the fix introduced it. Name its command on the **Next** line as usual.
+- **New on unchanged text** was missed or ranked lower last time: a second opinion, not a regression. Report it as
+  `info`, whatever severity the agent gave it (the only severity you change), so it never turns a `yes` into a `no`
+  and gets no command. Do not ask whether it is worth another round.
 - A finding the user declined or accepted earlier in the conversation is not reported again, only counted.
-- A finding that comes back after a fix aimed at it: say that the fix did not settle it, and ask the user how to
-  resolve it instead of offering the same command a second time.
+- A finding that comes back after a fix aimed at it: say that the fix did not settle it, and leave the decision to
+  the user; do not name the same command a second time.
 
 The lint findings need no such comparison; they are the same on every run.
 
