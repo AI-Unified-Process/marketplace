@@ -6,11 +6,11 @@ description: >
   steps, alternative flows, business rules, preconditions, and postconditions
   have code and tests behind them, which are still open, and which code or
   tests have drifted away from the specification. Use when the user asks to
-  "check coverage", "run a coverage check", "is UC-001 fully implemented", "is
+  "check coverage", "is UC-001 fully implemented", "is
   UC-001 completely tested", "audit the use case", "show me the coverage
   matrix", "what is still missing for UC-001", or
   "can I set the status to Tested". This is specification coverage, not line
-  coverage. It reports only (`html`: also as a page); the status only after a yes.
+  coverage. It reports only (`html`: also a page); sets a status only on a yes.
   Units after the id (UC-003 BR-002) scope it to a changed spec.
   For projects that record layer plugins in docs/architecture/stack.md; aiup-blazor-dotnet,
   aiup-vaadin-jooq and aiup-angular-jpa use /coverage-check. To close the gaps instead,
