@@ -106,6 +106,7 @@ Some steps need a person, not a command. Say so plainly:
 |-----------------------------------------|---------------------------------------------------------------------------|
 | `/open-questions answer OQ-XXX`         | the person the question is for (product owner, business analyst, architect) answers it; the skill records it |
 | `/spec-review UC-XXX` on a `Draft` use case | the review runs as a command; when it says ready, the author sets `**Status:** Reviewed` |
+| `/spec-review UC-XXX` on a changed `Approved` use case | a person first judges whether the change is wording only; then they accept it with `spec_lint.py --update-baseline`. Otherwise they set `**Status:** Draft` and commit it before the review, and the product owner approves the new text |
 | `Approval of UC-XXX`                    | the product owner decides; they set `**Status:** Approved`, or send it back to `Draft` with what is missing. No command runs |
 | `/acceptance-protocol`                  | testers run the acceptance; the skill writes the protocol and records their results |
 | `/use-case-coverage UC-XXX <units>` on a changed use case | a person first judges whether the change is wording only; then they accept it with `spec_lint.py --update-baseline` and no audit runs |

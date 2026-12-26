@@ -113,9 +113,9 @@ with a verdict, say so underneath it and leave the row alone.
   whether the suite passes. A test case's `Automated` says the journey is automated, not that it
   passes; pass it on without asking, and never claim the journey was run.
 - Pass the `### Suggested status` on, and name the line that would change. When all of this holds, ask once whether to
-  set it: a full audit of the use case (mode `both`, not work in progress), `Implemented` or `Tested` suggested, a value ahead of the current one, and
-  the current one at `Approved` or later; for `Tested` also a green run of the test suite, as the user confirmed. In a sweep, ask once for
-  all of them. After a yes, change the value of the first `**Status:**` line only, in the language of the
+  set it: a full audit of the use case (mode `both`, not work in progress), `Implemented` or `Tested` suggested, a
+  value ahead of the current one, and the current one at `Approved` or later; for `Tested` also a green run of the
+  test suite, as the user confirmed. In a sweep, ask once for all of them. After a yes, change the value of the first `**Status:**` line only, in the language of the
   specification (`Implementiert`, `Getestet`), and remind the user to commit it. Without a yes, or when no one can
   answer, leave the line alone. Every other status, and any step back, stays the user's to set. A test case's
   `Automated` is a suggestion only.
