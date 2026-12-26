@@ -97,6 +97,14 @@ this state and not every later one. Test results stay out: reading them would ti
 stack's report format (see #43). The check also covers `Reviewed`: that status stands for a review that said ready,
 and a review says nothing about text written after it either, so `/next` asks for the review again (#66).
 
+It covers `Approved` for the same reason: the product owner approved one text, and without the check the next run
+built another. `/use-case-spec` sets a `Reviewed` or `Approved` use case back to `Draft` when it changes the content,
+as `/test-case` does with a changed Flow; the check finds the edits made by hand. The price is that an answered open
+question written into an `Approved` use case needs a new approval, because it changed the approved text. The `Draft`
+has to be committed: the check reads the Git history, and `Approved` to `Approved` shows no new approval. From
+`Implemented` on no skill sets the status back, because the change may be wording only, and a new status would move
+the commit the narrowed audit compares with.
+
 The check names what changed, element by element, keyed like the units of the coverage audit (`Step 3`, `A2 new`,
 `BR-001`, `Pre-1`, `requirement link +NFR-004`, `NFR-004 in the catalog`), and at `Implemented` or later the units
 an audit of the change has to cover (#83). Saying only that something changed sent every edit, one word or one new

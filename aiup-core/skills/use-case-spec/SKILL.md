@@ -213,19 +213,24 @@ in the implementation, not the specification.
     `/spec-review UC-XXX` for each of them (or `/spec-review` for the whole project after writing all
     use cases) before a use case moves to `Reviewed`. Do not run it yourself and do not copy its
     checklist here — one checklist, in one place.
-17. **Suggest a status after a change.** When you changed a use case that was already at `Reviewed` or later, its
-    status no longer holds for the new text. This skill is the only one that changes a specification, so the
-    suggestion belongs here. Name the `**Status:**` line and the value you suggest, in the language of the document;
-    the user sets it, you do not:
+17. **Set or suggest a status after a change.** When you changed a use case that was already at `Reviewed` or later, its
+    status no longer holds for the new text. This skill is the only one that changes a specification, so this step
+    belongs here. The change counts when it alters a step, flow, rule, condition, actor, goal, trigger, linked
+    requirement, or entry layer, also when it writes the answer to an open question into the text:
 
-    | Status before    | The change alters a step, flow, rule, condition, or actor                                  |
+    | Status before    | What you do                                                                                |
     |------------------|--------------------------------------------------------------------------------------------|
-    | `Reviewed`       | `Draft`, and `/spec-review UC-XXX`; `Reviewed` anew once it says ready                     |
-    | `Approved`       | `Draft`, and `/spec-review UC-XXX`; the product owner approves the new text again          |
-    | `Implemented`, `Tested`, `Done` | `Approved`, when the product owner approved the change; then `/use-case-implement UC-XXX` and `/use-case-test UC-XXX` for it (with a combined stack plugin, its `/implement` and test skills), and `/use-case-coverage UC-XXX` suggests the status again. Otherwise `Draft`, as above. A `Done` use case needs a new acceptance |
+    | `Reviewed`       | Set `Draft`; next is `/spec-review UC-XXX`, and `Reviewed` anew once it says ready         |
+    | `Approved`       | Set `Draft`; next is `/spec-review UC-XXX`, and the product owner approves the new text again |
+    | `Implemented`, `Tested`, `Done` | Leave the line alone and suggest `Approved`, when the product owner approved the change; then `/use-case-implement UC-XXX` and `/use-case-test UC-XXX` for it (with a combined stack plugin, its `/implement` and test skills), and `/use-case-coverage UC-XXX` suggests the status again. Otherwise suggest `Draft`. A `Done` use case needs a new acceptance |
+
+    Set `Draft` without asking: change the value of the first `**Status:**` line only, in the language of the document
+    (`Entwurf`), and say in the report which use case went back, from which status, and why. Never set any other
+    status, and never move one forward. When you are not sure whether a change is wording only, treat it as a change
+    of content.
 
     A change of wording alone keeps the status: say that `/spec-review` will report `SPEC_CHANGED_AFTER_STATUS`, naming
-    the changed elements, until the review (at `Reviewed`) confirms it, or (later) the user judges it wording only or a
+    the changed elements, until the review (at `Reviewed`) confirms it, or (at `Approved` or later) the user judges it wording only or a
     coverage audit of the changed units confirms it, and the user accepts the state with
-    `spec_lint.py --update-baseline`. Remind the user to commit the status they set: that commit is what the check
-    compares with.
+    `spec_lint.py --update-baseline`. Remind the user to commit a changed status, also a `Draft` you set, before it
+    moves on: that commit is what the check compares with.

@@ -10,7 +10,7 @@ description: >
   UC-001 completely tested", "audit the use case", "show me the coverage
   matrix", "what is still missing for UC-001", or
   "can I set the status to Tested". This is specification coverage, not line
-  coverage. It reports only, with `html` also as docs/coverage/UC-XXX.html.
+  coverage. It reports only (`html`: also as a page); the status only after a yes.
   Units after the id (UC-003 BR-002) scope it to a changed spec.
   For projects that record layer plugins in docs/architecture/stack.md; aiup-blazor-dotnet,
   aiup-vaadin-jooq and aiup-angular-jpa use /coverage-check. To close the gaps instead,
@@ -142,8 +142,8 @@ verdict stays in the chat, below the report.
 The page is self-contained (no external assets): the score as tiles, the matrix with a badge per verdict and a filter
 for the open rows, the sections as written, a link to the specification, and the date and commit it was generated on.
 After writing it, say where it is in one line; do not repeat the matrix. In a sweep, write one page per audited id,
-never one for a triage row. Whether to commit `docs/coverage/` or add it to `.gitignore` is the user's call. This page
-is the only file the skill writes, and only with `html`.
+never one for a triage row. Whether to commit `docs/coverage/` or add it to `.gitignore` is the user's call. Apart from
+the status line after a yes, this page is the only file the skill writes, and only with `html`.
 
 ## After the Report
 
@@ -168,8 +168,12 @@ is the only file the skill writes, and only with `html`.
   the tests, name its result; otherwise offer to run the test commands of the Commands table in
   `docs/architecture/stack.md` and run them only if the user says yes. Ask the user only when neither
   is possible. A red or unknown run keeps the suggestion at `Implemented`.
-- Pass the `### Suggested status` on as a suggestion, and name the line that would change. Do not
-  edit the specification's `**Status:**` line as part of this report. After a scoped audit, see
+- Pass the `### Suggested status` on, and name the line that would change. When all of this holds, ask once whether to
+  set it: a full audit of the use case (not scoped, not work in progress), `Implemented` or `Tested` suggested, a
+  value ahead of the current one, and the current one at `Approved` or later; for `Tested` also a green run of the test suite. In a sweep, ask once for
+  all of them. After a yes, change the value of the first `**Status:**` line only, in the language of the
+  specification (`Implementiert`, `Getestet`), and remind the user to commit it. Without a yes, or when no one can
+  answer, leave the line alone. Every other status, and any step back, stays the user's to set. After a scoped audit, see
   [Scoped Audit](#scoped-audit).
 - Open questions are not yours to close: offer `/open-questions answer OQ-XXX` for an `Open` one
   and the skill that resolves an `Answered` one, and never record a gap of the report as a question.
@@ -239,8 +243,9 @@ thirty audits**:
 
 ## DO NOT
 
-- Do not write or edit code, tests, or specifications — including the `**Status:**` line. The only file you write is
-  the HTML page of [HTML Report](#html-report), and only with `html`.
+- Do not write or edit code, tests, or specifications. You write two things and no others: the HTML page of
+  [HTML Report](#html-report), only with `html`, and the value of the `**Status:**` line, only after the user's yes
+  (see [After the Report](#after-the-report)).
 - Do not restate or paraphrase the agent's audit checklist in this file; `agents/uc-coverage-layered.md`
   owns it.
 - Do not soften, upgrade, or drop a verdict, and do not present a summary in place of the matrix.

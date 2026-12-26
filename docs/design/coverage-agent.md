@@ -32,7 +32,11 @@ The constraints that hold this design together apply to both and must survive ed
   including the specification's `**Status:**` line. A reviewer that fixes its own findings hides them.
 - **No `file:line`, no `Covered`.** The evidence rule is what keeps the audit from rubber-stamping the code the
   calling agent has just written.
-- **The front doors stay thin and read-only.** `/use-case-coverage`, `/test-case-coverage`, and `/coverage-check`
+- **The status is set after a yes, by the front door.** After a full audit, `/use-case-coverage` and the Blazor
+  `/coverage-check` ask once and then set `Implemented` or `Tested`. The verdict comes from the audit, the decision
+  from the user; an implementation or test skill that set the status would confirm its own work. The agent itself
+  still writes nothing. A scoped audit sets no status, and a step back stays the user's.
+- **The front doors stay thin.** `/use-case-coverage`, `/test-case-coverage`, and `/coverage-check`
   are only doors to the agent: argument parsing, delegation, faithful presentation, hand-off. They must never gain
   the ability to close the gaps they report, and they must not restate the agent's checklist — that is how one would
   grow into the combined implement-and-test skill this design deliberately avoids.

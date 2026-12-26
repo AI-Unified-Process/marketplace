@@ -136,6 +136,7 @@ first, so work that has started is finished before new work begins.
 | Construction | a test case is `Approved`, every use case it chains is implemented, and the stack has an E2E layer | `/test-case-implement TC-XXX` |
 | Construction | an `Approved` use case names a secondary actor that `## External systems` does not list and no use case has as primary actor | `/stack` |
 | Construction | a use case is `Approved`                                                  | `/use-case-implement UC-XXX`                        |
+| Construction | a use case at `Approved` changed after its status was set (it is not offered for implementation) | back to `Draft`, `/spec-review UC-XXX`, then a new approval; or the person's acceptance of a wording change |
 | Construction | a use case is `Reviewed`                                                  | `Approval of UC-XXX`: the product owner's decision  |
 | Construction | a use case at `Reviewed` changed after its status was set                 | `/spec-review UC-XXX`, then `Reviewed` anew         |
 | Construction | a use case is `Draft`                                                     | `/spec-review UC-XXX`, then `Reviewed`              |
