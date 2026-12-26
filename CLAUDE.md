@@ -112,6 +112,9 @@ marketplace/
 ├── aiup-drizzle/                 # Layer plugin: migration + persistence (drizzle-schema, drizzle-persistence, *-test)
 ├── aiup-nestjs/                  # Layer plugin: service + REST (nest-service, nest-rest, *-test)
 ├── aiup-nextjs/                  # Layer plugin: UI (nextjs-ui, nextjs-ui-test)
+├── aiup-efcore/                  # Layer plugin: migration + persistence (efcore-schema, efcore-persistence, *-test)
+├── aiup-dotnet/                  # Layer plugin: service + client for .NET (dotnet-service, dotnet-client, *-test)
+├── aiup-blazor/                  # Layer plugin: UI + E2E (blazor-ui, blazor-ui-test, blazor-e2e-test)
 ├── docs/                         # User guides, installation docs, design notes (docs/design/), and templates
 ├── pipelines/                    # Shared Bitbucket generation workflow implementation
 │   └── werkstatt/                # Werkstatt stations, run by .github/workflows/aiup-werkstatt.yml
@@ -142,21 +145,21 @@ Why: [`docs/design/plugin-independence.md`](docs/design/plugin-independence.md).
   owns the construction orchestrators for layer plugins: `/stack`, `/use-case-implement`, `/use-case-test`,
   `/use-case-coverage`, `/test-case-implement`, `/test-case-coverage`.
 - **Layer plugins** (`aiup-flyway`, `aiup-jooq`, `aiup-jpa`, `aiup-spring-boot`, `aiup-vaadin`, `aiup-shadleaf`,
-  `aiup-angular`, `aiup-playwright`, `aiup-drizzle`, `aiup-nestjs`, `aiup-nextjs`) — one plugin per technology of one technical layer, combined per project. Requires core ≥ 3.16.1, for the sections of `/use-case-test` and the dependency rule of the decision rights the layer skills refer to (`aiup-flyway`, which has no test skill: ≥ 3.12.0, for `docs/open_questions.md`),
+  `aiup-angular`, `aiup-playwright`, `aiup-drizzle`, `aiup-nestjs`, `aiup-nextjs`, `aiup-efcore`, `aiup-dotnet`, `aiup-blazor`) — one plugin per technology of one technical layer, combined per project. Requires core ≥ 3.16.1, for the sections of `/use-case-test` and the dependency rule of the decision rights the layer skills refer to (`aiup-flyway`, which has no test skill: ≥ 3.12.0, for `docs/open_questions.md`),
   declared as a plugin dependency in each layer plugin's `.claude-plugin/plugin.json` (Claude Code installs core with
   it). `aiup-shadleaf` requires core ≥ 3.28.0, for a UI that runs in process on the persistence layer and the E2E plugin
   chosen by process. `aiup-jooq`, `aiup-jpa`, `aiup-vaadin`, and `aiup-shadleaf` also declare `aiup-spring-boot`
   (`aiup-vaadin` and `aiup-shadleaf`: ≥ 3.7.0, for the fake of an external system's port and `ExternalSystemException`): their skills build on its service
   layer, and the persistence skills read `spring-service/references/module-layout.md` by glob. `aiup-drizzle` declares
   `aiup-nestjs` the same way (≥ 3.1.1, for the test runner check of its test setup); `aiup-nextjs` needs only core, so it can sit on any API layer. `aiup-nestjs` declares
-  only core and reads no file of `aiup-drizzle`, but its skills follow the Handover of the persistence layer below, and its test setup assumes Drizzle. A layer skill that reads a file of another
+  only core and reads no file of `aiup-drizzle`, but its skills follow the Handover of the persistence layer below, and its test setup assumes Drizzle. `aiup-efcore` and `aiup-blazor` (core ≥ 3.28.0)
+  declare `aiup-dotnet`, whose module layout and test setup they read; `aiup-dotnet` declares only core. A layer skill that reads a file of another
   plugin must declare that plugin as a dependency. The Agent Plugins manifest has no dependency field and `npx skills`
-  installs one plugin folder at a time, so its users install core, and `aiup-spring-boot` or `aiup-nestjs` where it is
+  installs one plugin folder at a time, so its users install core, and `aiup-spring-boot`, `aiup-nestjs`, or `aiup-dotnet` where it is
   declared, explicitly.
 - **Combined stack plugins** — UI, backend, and data access in one plugin. `aiup-vaadin-jooq`, `aiup-angular-jpa`,
-  and `aiup-nestjs-nextjs` are deprecated (superseded by the layer plugins, removed with aiup-core 4.0.0). `aiup-blazor-dotnet` stays
-  combined for good: its Vertical Slice Architecture keeps a use case's handler and data access in one slice, which
-  horizontal layers would split. Require core.
+  `aiup-nestjs-nextjs`, and `aiup-blazor-dotnet` are deprecated (superseded by the layer plugins, removed with
+  aiup-core 4.0.0). Require core.
 
 A project uses either layer plugins or one combined stack plugin, never both.
 
@@ -172,7 +175,7 @@ Rules a change must keep:
 - Each build skill, and each E2E test skill, ships `references/layer.md` and `references/markers.md`. A new layer
   plugin of this marketplace also adds its row to the Plugins table of `layer-catalog.md`
   (`scripts/check-layer-catalog.sh`). The contract is `docs/guides/layer-skill.md`; keep it in step with the
-  skeleton under *Layer plugins (Java, TypeScript)*.
+  skeleton under *Layer plugins (Java, TypeScript, .NET)*.
 - Shared rules live once, in `/use-case-implement` and `/use-case-test`; layer skills and the `test-case-*` skills
   refer to them by slash command and never copy them.
 - Layers run bottom-up, and every layer skill ends with a **Handover** block, written into the reply before the next
@@ -440,7 +443,7 @@ Why: [`docs/design/mockups.md`](docs/design/mockups.md).
 
 Why: [`docs/design/api-contracts.md`](docs/design/api-contracts.md).
 
-### Layer plugins (Java, TypeScript)
+### Layer plugins (Java, TypeScript, .NET)
 
 | Plugin             | Layer             | Skills                                                                                  |
 |--------------------|-------------------|-----------------------------------------------------------------------------------------|
@@ -455,6 +458,9 @@ Why: [`docs/design/api-contracts.md`](docs/design/api-contracts.md).
 | `aiup-drizzle`     | Migration, Persistence | `/drizzle-schema`, `/drizzle-persistence`, `/drizzle-persistence-test`             |
 | `aiup-nestjs`      | Service, API      | `/nest-service`, `/nest-rest`, `/nest-service-test`, `/nest-rest-test`                  |
 | `aiup-nextjs`      | UI                | `/nextjs-ui`, `/nextjs-ui-test`                                                         |
+| `aiup-efcore`      | Migration, Persistence | `/efcore-schema`, `/efcore-persistence`, `/efcore-persistence-test`                |
+| `aiup-dotnet`      | Service, Client   | `/dotnet-service`, `/dotnet-client`, `/dotnet-service-test`, `/dotnet-client-test`      |
+| `aiup-blazor`      | UI, E2E           | `/blazor-ui`, `/blazor-ui-test`, `/blazor-e2e-test`                                     |
 
 Every layer skill follows the same skeleton: Instructions, Scope (consumes / produces / never touches), Run Directly
 or from /use-case-implement, technology sections with where the BR marker goes in this layer, Markers, DO NOT, Workflow,
@@ -473,7 +479,11 @@ process like Flow: `shadleaf-ui-test` runs HtmlUnit on MockMvc with JavaScript o
 browser (htmx swaps, dialogs, Alpine parts) as a demand for an E2E journey, which `shadleaf-e2e-test` writes with
 Playwright for Java against the application in the test's process. Drizzle has no
 ambient transaction, so the repository owns it, and `nest-service-test` runs against the real database because a stub
-would move the integration layer. A new layer plugin needs a `references/layer.md` in its build skill (or its E2E
+would move the integration layer. In a .NET project the layers are files in one slice folder
+(`Features/UC<id>_<Name>/`), never folders of their own: `UC<id>_Data` holds the queries and owns the transaction, the
+handler the rules, and neither is shared between use cases. `blazor-ui-test` (bUnit) replaces the handler, so the
+integration layer is Service and a Blazor project always has a service layer; `blazor-ui` builds pages for Interactive
+Server and static rendering only. There is no .NET API layer skill. A new layer plugin needs a `references/layer.md` in its build skill (or its E2E
 test skill) and a row in the Plugins table of `aiup-core/skills/stack/references/layer-catalog.md`.
 
 ### Angular / JPA (stack-specific, deprecated)
@@ -491,7 +501,7 @@ Same coverage design as aiup-vaadin-jooq (see below): `agents/uc-coverage.md` is
 Boot, Vitest, and Playwright markers; `/implement` hands off to `/spring-boot-test` and `/vitest-test`, and the test
 skills hand off to `/coverage-check UC-XXX`.
 
-### C# / Blazor .NET 10 (stack-specific)
+### C# / Blazor .NET 10 (stack-specific, deprecated)
 
 | Phase        | Skill (slash command) | Description                                                          |
 |--------------|-----------------------|----------------------------------------------------------------------|

@@ -42,23 +42,18 @@ Then install the layer plugins of your stack — one per layer. A REST API with 
 
 Add `aiup-vaadin` for a Vaadin UI, or `aiup-angular` and `aiup-playwright` for an Angular UI; take `aiup-jpa` instead
 of `aiup-jooq` for JPA. A TypeScript project takes `aiup-drizzle` and `aiup-nestjs`, with `aiup-nextjs` and
-`aiup-playwright` for a Next.js UI. Run `/stack` once in the project to record the combination. Each layer plugin declares
+`aiup-playwright` for a Next.js UI. A Blazor project takes `aiup-efcore`, `aiup-dotnet`, and `aiup-blazor`. Run `/stack` once in the project to record the combination. Each layer plugin declares
 `aiup-core` as a plugin dependency (3.16.1 or later; `aiup-flyway` 3.12.0), so Claude Code
 installs core with it when it is missing.
 
-Or install the combined stack plugin instead of layer plugins, for C# and Blazor:
-
-```text
-/plugin install aiup-blazor-dotnet
-```
-
-It does not go together with layer plugins. Three more combined stack plugins are deprecated in favour of the layer
-plugins and will be removed with `aiup-core` 4.0.0. Install one only for a project that already uses it; the
+The combined stack plugins are deprecated in favour of the layer plugins and will be removed with `aiup-core` 4.0.0.
+They do not go together with layer plugins. Install one only for a project that already uses it; the
 [migration guide](../migration.md) moves such a project:
 
 ```text
 /plugin install aiup-vaadin-jooq      # deprecated: use aiup-flyway, aiup-jooq, aiup-spring-boot, aiup-vaadin
 /plugin install aiup-angular-jpa      # deprecated: use aiup-flyway, aiup-jpa, aiup-spring-boot, aiup-angular, aiup-playwright
+/plugin install aiup-blazor-dotnet    # deprecated: use aiup-efcore, aiup-dotnet, aiup-blazor
 /plugin install aiup-nestjs-nextjs    # deprecated: use aiup-drizzle, aiup-nestjs, aiup-nextjs, aiup-playwright
 ```
 

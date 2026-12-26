@@ -24,7 +24,7 @@
     {
       "name": "aiup-blazor-dotnet",
       "source": "./aiup-blazor-dotnet",
-      "description": "AI Unified Process for the C# / Blazor .NET 10 stack - migrations, implementation, tests"
+      "description": "Deprecated — use the layer plugins. AI Unified Process for the C# / Blazor .NET 10 stack - migrations, implementation, tests"
     },
     {
       "name": "aiup-nestjs-nextjs",
@@ -85,6 +85,21 @@
       "name": "aiup-shadleaf",
       "source": "./aiup-shadleaf",
       "description": "AI Unified Process UI and E2E layers with Shadleaf - server-rendered Spring MVC and Thymeleaf pages with sl:* components, optional htmx 4, in-process page tests, and Playwright for Java journeys"
+    },
+    {
+      "name": "aiup-efcore",
+      "source": "./aiup-efcore",
+      "description": "AI Unified Process migration and persistence layers for .NET - Entity Framework Core entities, generated migrations, data access per use case, and its tests"
+    },
+    {
+      "name": "aiup-dotnet",
+      "source": "./aiup-dotnet",
+      "description": "AI Unified Process service and client layers for .NET - use case handlers in vertical slices, external system clients, and their tests"
+    },
+    {
+      "name": "aiup-blazor",
+      "source": "./aiup-blazor",
+      "description": "AI Unified Process UI and E2E layers with Blazor - Razor pages, bUnit page tests, and Playwright for .NET browser tests"
     }
   ]
 }

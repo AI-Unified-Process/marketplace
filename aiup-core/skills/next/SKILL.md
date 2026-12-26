@@ -63,7 +63,7 @@ it never reads commit messages or authors.
    | layer plugins, or none yet                                         | none                                |
    | `aiup-vaadin-jooq` (deprecated; `/implement`, `/browserless-test`) | `--stack-plugin aiup-vaadin-jooq`   |
    | `aiup-angular-jpa` (deprecated; `/implement`, `/spring-boot-test`) | `--stack-plugin aiup-angular-jpa`   |
-   | `aiup-blazor-dotnet` (`/implement`, `/dotnet-test`)                | `--stack-plugin aiup-blazor-dotnet` |
+   | `aiup-blazor-dotnet` (deprecated; `/implement`, `/dotnet-test`)    | `--stack-plugin aiup-blazor-dotnet` |
    | `aiup-nestjs-nextjs` (deprecated; `/implement`, `/nest-test`)      | `--stack-plugin aiup-nestjs-nextjs` |
 
    When a combined plugin is installed and `docs/architecture/stack.md` exists too, say that a project uses one form,

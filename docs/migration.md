@@ -6,12 +6,11 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 # Moving from a combined stack plugin to layer plugins
 
-`aiup-vaadin-jooq`, `aiup-angular-jpa`, and `aiup-nestjs-nextjs` are deprecated and will be removed with `aiup-core`
-4.0.0. A project that uses one of them keeps its code, its
-tests, and everything under `docs/`; what changes is which plugins are installed, which commands run, and where the
-`UseCase` annotation lives. This guide walks through the change. `aiup-blazor-dotnet` stays combined: its
-Vertical Slice Architecture keeps a use case's handler and data access in one slice, which layer plugins would split
-apart. Nothing here applies to it.
+`aiup-vaadin-jooq`, `aiup-angular-jpa`, `aiup-blazor-dotnet`, and `aiup-nestjs-nextjs` are deprecated and will be
+removed with `aiup-core` 4.0.0. A project that uses one of them keeps its code, its tests, and everything under `docs/`;
+what changes is which plugins are installed, which commands run, and where the `UseCase` annotation of a Java project
+lives. This guide walks through the change. A Blazor project follows the same steps; what differs there is in the
+section [Coming from aiup-blazor-dotnet](#coming-from-aiup-blazor-dotnet).
 
 Read [Workflow and artifacts](workflow.md#workflow) for how the two forms differ, and the
 [layer catalog](../aiup-core/skills/stack/references/layer-catalog.md) for the layers and the plugins of each.
@@ -38,6 +37,7 @@ the layer skills would build the same use case twice.
 | `aiup-vaadin-jooq` | `aiup-flyway`, `aiup-jooq`, `aiup-spring-boot`, `aiup-vaadin`                    | UI with Vaadin Flow, Service with Hilla |
 | `aiup-angular-jpa` | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-angular`, `aiup-playwright` | API                                   |
 | `aiup-nestjs-nextjs` | `aiup-drizzle`, `aiup-nestjs`, `aiup-nextjs`, `aiup-playwright`                | API                                   |
+| `aiup-blazor-dotnet` | `aiup-efcore`, `aiup-dotnet`, `aiup-blazor`                                      | Service                               |
 
 Claude Code:
 
@@ -61,10 +61,20 @@ A project coming from `aiup-nestjs-nextjs`:
 /plugin install aiup-playwright
 ```
 
+A project coming from `aiup-blazor-dotnet`:
+
+```text
+/plugin uninstall aiup-blazor-dotnet
+/plugin install aiup-core
+/plugin install aiup-efcore
+/plugin install aiup-dotnet
+/plugin install aiup-blazor
+```
+
 `npx skills`: remove the skills of the combined plugin from the project (`npx skills remove`) and add the layer
 plugins, for example `npx skills add AI-Unified-Process/marketplace/aiup-flyway`. It installs no dependencies: add
-`aiup-core` and, with `aiup-jooq`, `aiup-jpa`, or `aiup-vaadin`, also `aiup-spring-boot`, and with `aiup-drizzle`,
-also `aiup-nestjs` explicitly. See [Agent Plugins and manual setup](installation/other-agents.md).
+`aiup-core` and, with `aiup-jooq`, `aiup-jpa`, or `aiup-vaadin`, also `aiup-spring-boot`, with `aiup-drizzle`,
+also `aiup-nestjs`, and with `aiup-efcore` or `aiup-blazor`, also `aiup-dotnet` explicitly. See [Agent Plugins and manual setup](installation/other-agents.md).
 
 Projects that installed the plugins with Tessl keep the versions Tessl installed: the plugins are no longer published
 to the Tessl registry. Remove the Tessl-installed skills and install the plugins with `npx skills` or
@@ -77,7 +87,8 @@ Claude Code.
 ```
 
 The skill detects the technologies from the build files and the source tree (Flyway, jOOQ or JPA, Spring Boot, and
-Vaadin or Angular in a Java project; Drizzle, NestJS, and Next.js in a TypeScript one),
+Vaadin or Angular in a Java project; Drizzle, NestJS, and Next.js in a TypeScript one; EF Core and Blazor in a .NET
+one),
 asks only where two technologies fit, and writes the stack file: the Layers table with the skill and the test
 skill of each layer, the Integration layer table, the module layout, the API contract when there is one, and
 the build and test commands, in `docs/architecture/stack.md`. Architecture documentation the project already
@@ -90,7 +101,7 @@ second one is precise.
 ## 3. Move the `UseCase` annotation to the test sources
 
 Java projects only. A project coming from `aiup-nestjs-nextjs` has no annotation: its tests carry the id in
-`describe('UC-XXX: …')`, which stays. Skip to the next section.
+`describe('UC-XXX: …')`, which stays. A Blazor project has its `UseCaseAttribute` in the test project already. Skip to the next section.
 
 The combined plugins created the annotation in `src/main/java/<root package>/usecase/UseCase.java`
 (`aiup-vaadin-jooq` before 2.25.7, `aiup-angular-jpa` before 0.12.7). The layer test skills search the **test** sources
@@ -150,6 +161,33 @@ there:
 
 Tests the combined plugin wrote below the new integration layer stay valid. `/use-case-test` runs their layer only to
 reconcile them when the specification changes; it writes no new tests there unless a run names the layer.
+
+## Coming from aiup-blazor-dotnet
+
+The vertical slices stay: one use case is still one folder `Features/UC<id>_<Name>/`, and no file moves to another
+project. What changes is inside the folder. The combined `/implement` wrote rules and EF Core queries into the handler;
+the layer plugins write the queries into a class of their own next to it, `UC<id>_Data.cs`, and the handler keeps the
+rules. The [module layout](../aiup-dotnet/skills/dotnet-service/references/module-layout.md) shows the folder.
+
+| Combined plugin command | Layer plugins                                                                                                   |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------|
+| `/ef-migration`         | `/efcore-schema`, run by `/use-case-implement` as the first layer                                                |
+| `/implement`            | `/use-case-implement UC-XXX`: `/efcore-persistence`, `/dotnet-client`, `/dotnet-service`, `/blazor-ui`            |
+| `/dotnet-test`          | `/dotnet-service-test`, the integration layer, and `/dotnet-client-test` for the adapters of external systems     |
+| `/bunit-test`           | `/blazor-ui-test`, run by `/use-case-test UC-XXX`                                                                 |
+| `/playwright-test`      | `/blazor-e2e-test`, run by `/use-case-test UC-XXX` as the last layer and by `/test-case-implement TC-XXX` alone   |
+| `/coverage-check`       | `/use-case-coverage UC-XXX`, `/test-case-coverage TC-XXX`                                                         |
+
+- **An existing slice is not rewritten at once.** A handler that holds its queries keeps working. The layer skills
+  separate the two when they change the use case, and say so in the report.
+- **External systems** move into the stack file: `/stack` asks which systems the application calls and records them with
+  their contracts under `## External systems`. The clients in `Integrations/<System>/` stay where they are.
+- **The tests keep their names** (`UC<id><Name>HandlerTest`, `UC<id><Name>Test`, `UC<id><Name>IT`, `TC<id><Name>IT`) and are
+  reconciled. New handler tests run against the production database engine in Testcontainers; a project whose tests run
+  on SQLite keeps that. A journey test also gets `[TestCase("TC-XXX", UseCases = […])]` on its class when its
+  test case is implemented again.
+- **A page in `InteractiveWebAssembly` or `InteractiveAuto`** runs in the browser and cannot call a handler.
+  `/blazor-ui` builds pages for Interactive Server and static rendering and reports the other modes.
 
 ## Coming from aiup-core 3.0.0
 

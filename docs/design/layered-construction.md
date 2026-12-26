@@ -145,4 +145,22 @@ layer plugins can. Rules that hold it together:
   `test-setup.md` reference of `nest-service-test`); the E2E server of `aiup-playwright` applies the seeds as its own
   `e2e-server.md` reference describes. There is no `nest-client`: the combined plugin had none, and `/stack` turns a
   confirmed system with Client `–` into a question.
+- **The .NET stack is layered inside the slice.** `aiup-efcore`, `aiup-dotnet`, and `aiup-blazor` replace
+  `aiup-blazor-dotnet`. That plugin first stayed combined, because its Vertical Slice Architecture keeps the handler and
+  the data access of a use case together, and layers in folders of their own would pull them apart. The two do not
+  exclude each other: the slice is a folder, a layer is a file in it. Every layer skill writes its own files into
+  `Features/UC<id>_<Name>/`, and only the queries leave the handler, for `UC<id>_Data.cs` next to it. So a use case is still
+  found, changed, and deleted in one place, and a .NET project gets the stack file, the Handovers, the external systems
+  table, and the shared coverage audit. What differs from the other stacks:
+  - The data access class belongs to one use case, not to an aggregate, and is never shared; the slices share the
+    entities and the `DbContext`.
+  - The data access class opens a `DbContext` per call from `IDbContextFactory`, because a scoped context lives as long as
+    a Blazor circuit. It therefore owns the transaction, as with Drizzle: an atomic write is one method.
+  - A Blazor page runs in the application's process, but bUnit tests that replace the handler are fast and show what the
+    page decides, while a full stack below bUnit would still skip router and authorization. So its Tests run value is
+    *backend mocked*, the integration layer is Service, and a Blazor project always has a service layer.
+  - The handler returns a rejection in its result record instead of throwing, because a rejection is an expected answer
+    the page shows; only `ExternalSystemException` passes through, as in the other stacks.
+  - `aiup-dotnet` holds Service and Client, and the shared module layout and test setup, so `aiup-efcore` and
+    `aiup-blazor` declare it. There is no API layer skill: the combined plugin had none.
 - **Layer skills run standalone too** (`/jooq-persistence UC-001`), reading the same inputs and implementing one layer.

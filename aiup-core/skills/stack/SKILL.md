@@ -154,7 +154,7 @@ report that it is no longer read.
    their Detect column. Where a Detect cell lists several kinds of evidence, the source tree decides (a `@Route`
    class, a `@BrowserCallable` class, an `angular.json`, a `next.config.*`); a dependency alone that two skills both name is no
    evidence for either — ask. The evidence is in: `pom.xml` or `build.gradle(.kts)` dependencies, `package.json`, `angular.json`, `nest-cli.json`,
-   `next.config.*`, `drizzle.config.ts`, and the source tree; in a workspace, the `package.json` of every application. Detect the module layout too — a flat single module, or a Maven/Gradle reactor with modules per
+   `next.config.*`, `drizzle.config.ts`, the `*.csproj` files, and the source tree; in a workspace, the `package.json` of every application. Detect the module layout too — a flat single module, or a Maven/Gradle reactor with modules per
    hexagonal concern (`*-domain`, `*-application`, `*-persistence`, `*-api`, `*-app`), or a TypeScript workspace
    with one application per side (`apps/api`, `apps/web`) — and the root package or the application roots.
    **External systems:** collect the names on the `**Secondary Actors:**` lines of the use cases
@@ -183,7 +183,7 @@ report that it is no longer read.
    not a question either; name the document. The decision rights are not a question: without
    `docs/architecture/decision-rights.md`, `/use-case-implement` uses its defaults, and the report says so (step 7).
 4. **Check the combination** against the rules of the catalog's Layers section. A client-side UI (Angular, Next.js) needs
-   an API layer, and a use case offered through its UI is built and tested in that API layer too. A server-side UI (Vaadin Flow) and a Hilla UI call the service directly and need none; an API layer
+   an API layer, and a use case offered through its UI is built and tested in that API layer too. A server-side UI (Vaadin Flow, Blazor) and a Hilla UI call the service directly and need none; an API layer
    next to them is valid and serves other clients — then say that a use case offered through only one of the two
    names it in its `**Layers:**` line (`/use-case-spec`). A layer skill needs the layer below it unless the catalog
    says otherwise. Report a combination that does not fit and ask. External systems need a Client layer, and a
@@ -269,7 +269,7 @@ deleting the existing ones is the team's call. Changing it to `Use cases and tes
   `/use-case-implement` will build that layer and `/use-case-test` will test it from their own knowledge without a
   layer skill. The E2E row's Skill column is always `–`; without an installed E2E test skill, its Technology names the
   browser test framework and its Test skill is `–` too.
-- Do not mix in the combined stack plugins (`aiup-blazor-dotnet`, and the deprecated `aiup-vaadin-jooq`,
+- Do not mix in the combined stack plugins (the deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq`,
   `aiup-angular-jpa`, `aiup-nestjs-nextjs`): a project that uses one of them runs its `/implement` and needs no stack
   file. A project that wants to move from a deprecated one to layer plugins removes it first; `/stack` then records
   the layers.
