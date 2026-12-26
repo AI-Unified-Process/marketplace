@@ -7,7 +7,7 @@ description: >
   rules of /use-case-test: the test case is the oracle, a test that disagrees with the code stays failing, an
   existing journey test is reconciled rather than duplicated. Use when the user asks to "implement TC-001",
   "automate TC-001", "write the end-to-end test for this test case", "turn the journey into a test", or mentions an
-  automated test for a TC-* document in a project that combines layer plugins (aiup-vaadin, aiup-playwright). With a
+  automated test for a TC-* document in a project with a stack file; without an E2E test skill it writes the test itself. With a
   combined stack plugin (aiup-blazor-dotnet, or the deprecated aiup-vaadin-jooq, aiup-angular-jpa, aiup-nestjs-nextjs), use its
   /playwright-test TC-XXX. Writes test code; the TC-*.md document itself is /test-case.
 ---
