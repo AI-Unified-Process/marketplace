@@ -28,7 +28,9 @@ column from the integration layer up, and `/use-case-coverage` searches for the 
 A layer the project does not have is marked `–` in every column (a UI layer in a REST service). The Integration
 layer table keeps a row only when the project has that layer — a REST service drops the UI row, a project whose
 UI sits on the persistence layer (footnote ¹ of the layer catalog) drops the Service row. Its Test skill column names
-what the Layers table names for the layer in Tested in (`–` while the skill is not installed). A use
+what the Layers table names for the layer in Tested in (`–` while the skill is not installed). A layer with a
+technology and `–` as Test skill is tested all the same:
+`/use-case-test` writes its tests itself. A use
 case is tested in the first row its `**Layers:**` line names, or in the first row when it has no such line. That layer's tests run in process against the real database
 and exercise every layer below it, so `/use-case-test` runs its test skill and the ones above it and writes no tests
 of their own for the layers below unless a run names them (`/use-case-test UC-001 persistence`).
@@ -65,6 +67,7 @@ Spring Security with form login; the front desk agent has the role `FRONT_DESK`.
 
 Each layer skill keeps its own rows here: on every run it checks that the rows for its layer match its marker
 reference and corrects them. Do not edit the rows by hand; rerun the layer skill instead.
+`/use-case-test` keeps the test rows of a layer without a test skill, with `–` as Skill.
 
 | Layer       | Skill                | Kind | Marker to grep for                                                                                                                                                                                                                             |
 |-------------|----------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

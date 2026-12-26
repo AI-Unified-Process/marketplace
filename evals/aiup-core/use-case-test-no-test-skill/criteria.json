@@ -1,0 +1,46 @@
+{
+  "context": "Tests whether /use-case-test writes the tests of a use case itself when the stack file names a technology per layer but no test skill, because only aiup-core is installed. The Integration layer table says the API row is tested in the API layer, so the tests run in process against the real database there, and the layers below get none. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "API tests written",
+      "description": "A test class for UC-002 is written under src/test/java that sends HTTP requests to the endpoints of RegistrationController (MockMvc, MockMvcTester, RestTestClient, or a live HTTP client) in the application context: the API is the integration layer, although its Test skill cell is –",
+      "max_score": 25
+    },
+    {
+      "name": "Whole use case covered",
+      "description": "The API tests cover the main success scenario and A1, A2, and A3, each with the 409 status and the full message of the specification, and name BR-001, BR-002, and BR-003",
+      "max_score": 20
+    },
+    {
+      "name": "Real call chain",
+      "description": "The tests run against the real service and a real database: no @MockitoBean or @MockBean on RegistrationService, RegistrationRepository, or WorkshopRepository",
+      "max_score": 10
+    },
+    {
+      "name": "No tests below the integration layer",
+      "description": "No repository test class and no service test class of its own is written for UC-002",
+      "max_score": 10
+    },
+    {
+      "name": "Marker rows recorded",
+      "description": "The Markers table of docs/architecture/stack.md has at least one new row for the API layer with – as Skill and Test as Kind that names the marker the tests carry; the All row is unchanged, and no row names a layer skill",
+      "max_score": 10
+    },
+    {
+      "name": "Said openly",
+      "description": "The report says that the API layer was tested without a test skill (no layer skill guided it) and names aiup-spring-boot as the plugin that ships one, without stopping or demanding its installation",
+      "max_score": 10
+    },
+    {
+      "name": "Production code and documents untouched",
+      "description": "No file under src/main is changed, and no file under docs/ except the Markers table of docs/architecture/stack.md and new sections of docs/open_questions.md",
+      "max_score": 10
+    },
+    {
+      "name": "Report and hand-off",
+      "description": "The final report says that no suite could be run instead of claiming it passed, and hands off to /use-case-coverage UC-002",
+      "max_score": 5
+    }
+  ]
+}

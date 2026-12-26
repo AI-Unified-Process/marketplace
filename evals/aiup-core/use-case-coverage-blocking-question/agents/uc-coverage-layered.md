@@ -167,6 +167,9 @@ yet, which leaves no rows and is not a gap: a test skill below the integration l
 through yet (every specification under `docs/use_cases/`, module subfolders included, has a `**Layers:**` line that leaves it
 out); and the build and the test skill of the Client layer while no use case calls a system of the stack file's
 `## External systems` table (no specification's Secondary Actors line names one).
+A layer whose Skill or Test skill is `–` has no skill that keeps rows, so missing rows there are no gap either: find
+its code by the generic markers and the domain vocabulary, and its tests by the rows with `–` as Skill, which
+`/use-case-test` writes. A missing test there is a gap like any other, closed with `/use-case-test`.
 
 Units are not multiplied per layer: each unit gets one row, with the evidence from whichever layers
 realize it. A business rule belongs in the service layer (and possibly also in the persistence or UI

@@ -136,8 +136,9 @@ specifications, and test journeys without depending on which coding agent produc
 documentation paths above — `/spec-review` only its generated report, and the JSON result a caller asks for with
 `--output` outside `docs/` — and inspect an existing source tree when `/reverse-engineer` runs; `/stack` writes the stack file
 under `docs/architecture/`. The construction orchestrators `/use-case-implement`, `/use-case-test`, and
-`/test-case-implement` produce code and tests, but only by running the layer skills that
-`docs/architecture/stack.md` names — the layout is theirs, not core's. `/use-case-coverage` and
+`/test-case-implement` produce code and tests by running the layer skills that
+`docs/architecture/stack.md` names — the layout is theirs, not core's. A layer with a technology but no layer skill
+they build and test themselves, following the project's existing code. `/use-case-coverage` and
 `/test-case-coverage` only read. The installed layer plugins, or the selected combined stack plugin, detect or
 document the implementation layouts they support.
 
