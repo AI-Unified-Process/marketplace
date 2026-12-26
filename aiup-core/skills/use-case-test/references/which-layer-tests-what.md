@@ -9,10 +9,13 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 The full rules behind the section of the same name in `/use-case-test`. Layer test skills that
 refer to "Which Layer Tests What" of `/use-case-test` mean these rules.
 
+A layer whose Test skill is `–` although it has a technology is tested by the same rules: where they say that its test
+skill runs, `/use-case-test` writes the tests itself ("Layers Without a Test Skill" there).
+
 ## Per layer
 
 The Integration layer table under the Layers table of `docs/architecture/stack.md` names, per entry layer, the
-layer whose test skill runs in process against the real service and database. `/stack` derives it; look the
+layer whose tests run in process against the real service and database. `/stack` derives it; look the
 layer up, never derive it again. Its tests exercise every layer below it for real, so a use case is tested once,
 there — not once per layer:
 
@@ -66,9 +69,10 @@ layer reaches the real system, a provider's sandbox included:
   every alternative flow the external system causes by switching the fake to it (`declineNext()`), and the
   postconditions, including what was sent (`charges()`). Never a stub server, never a real call. A test skill that
   finds no fake for a mapped system reports it and runs the client test skill's fake first, rather than mocking the
-  adapter ad hoc. In a stack whose Client row has no test skill (Test skill `–`), no client test skill runs first:
-  the integration layer's test skill writes the fake of the port itself, once per system, where its own rules place
-  test doubles, and puts it in place the same way.
+  adapter ad hoc. In a stack whose Client row has no test skill (Test skill `–`), `/use-case-test` tests the
+  adapter and writes the fake itself before the integration layer runs. An integration layer's test skill run directly
+  there, or one that still finds no fake, writes the fake of the port itself, once per system, where its own rules
+  place test doubles, and puts it in place the same way.
 - **A UI above the integration layer that mocks the backend** sees only the service's exceptions and needs nothing
   of its own. The exception is a test of that layer that starts the application context all the same — the
   endpoint contract test `/hilla-ui-test` writes: it puts the same fake in place and drives the flows the system

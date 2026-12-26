@@ -1,0 +1,10 @@
+{
+  "description": "A layer with a technology but no test skill is tested by /use-case-test itself, in the integration layer",
+  "fixtures": {
+    "project": {
+      "type": "directory",
+      "path": "./project",
+      "installPath": "."
+    }
+  }
+}

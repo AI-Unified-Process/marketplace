@@ -12,6 +12,10 @@ stack file, `docs/architecture/stack.md`, names for a layer. A team can therefor
 a layer — a `mybatis-persistence`, a `graphql-api`, a skill that holds the company's Spring conventions — next to the
 layer plugins of this marketplace or instead of one of them. This guide is the contract such a skill fulfils.
 
+A layer skill is optional. A layer whose technology no installed skill covers is recorded with `–` in the Skill and
+Test skill columns; `/use-case-implement` then builds it and `/use-case-test` tests it by the project's existing code
+and conventions. Write a skill when those conventions are not in the code yet, or when the results should be more even.
+
 ## Two ways to bring a skill
 
 | The skill has                  | What happens                                                                                                  |

@@ -36,6 +36,15 @@ layer plugins can. Rules that hold it together:
   skill fulfils is `docs/guides/layer-skill.md`; keep it in step with the layer skill skeleton in `CLAUDE.md`. The Plugins table of
   `references/layer-catalog.md` only names plugins to install; `scripts/check-layer-catalog.sh` keeps it and the
   `layer.md` files in step. A new layer plugin adds a `layer.md` and, when it lives in this marketplace, its row.
+- **A layer without a layer skill is still built and tested.** The method does not depend on the stack plugins; they
+  make the result more even. `/use-case-implement` always built such a layer itself, but `/use-case-test` skipped
+  every row with `–` as Test skill and `/test-case-implement` stopped, so a project without layer plugins got code
+  and no tests, and the coverage audit then reported the missing tests as gaps. Now `/use-case-test` writes them
+  (section "Layers Without a Test Skill"). The stack file needs no new column: the Integration layer table already
+  tells what the tests run against, because a UI tested in another layer is one that mocks the backend. `/stack` asks
+  only when the technology does not answer it. Without a layer skill nobody owned the Markers rows, so
+  `/use-case-test` keeps the test rows of such a layer, with `–` as Skill. A missing plugin the catalog knows is
+  named, not demanded. The migration layer stays without tests, and `–` in every column still means no layer.
 - **A use case names its entry layers.** The optional `**Layers:**` line of a use case (German `**Schichten:**`)
   lists `UI`, `API`, or `Service` alone; without it, every entry layer of the project offers the use case. It is
   what makes a Vaadin Flow UI plus a public REST API expressible: `/use-case-implement` builds only the named entry
@@ -67,8 +76,8 @@ layer plugins can. Rules that hold it together:
   No test reaches the system: `/spring-client-test` tests the adapter against a stub of the contract
   (MockRestServiceServer by default, no new dependency) and writes a fake of the port; the integration layer puts
   the fake in place with `@TestBean` and drives the external flows through it, so the client tests run first, an
-  exception to "the layers below are not run". When the Client row has no test skill, the integration layer's test
-  skill writes the port fake itself. A failing system surfaces as `ExternalSystemException`, which passes through the
+  exception to "the layers below are not run". When the Client row has no test skill, `/use-case-test` writes the
+  adapter tests and the port fake itself; an integration layer's test skill run directly writes the fake. A failing system surfaces as `ExternalSystemException`, which passes through the
   service; `/spring-rest` maps it to 503, and the UI shows the specification's message. E2E follows where the application runs: a test that starts the
   application in its own process (`/vaadin-e2e-test`) puts the port fake in place the same way; one that drives a
   separate process (`/playwright-e2e-test`) cannot, so it uses a stub profile when the project has one, and otherwise

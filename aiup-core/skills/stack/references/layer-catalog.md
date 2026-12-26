@@ -107,8 +107,10 @@ integration layer is the layer that entry layer calls, by the same rule:
 The technologies are examples; a UI's row follows from its layer skill's Tests run column. Because the rule starts
 at the entry point, an API next to a UI that calls the service directly (Vaadin Flow, Hilla) never moves the UI's
 integration layer: the UI does not call it. It is the integration layer only of the use cases offered through it
-alone. A layer built without a layer skill (Skill column `–`) has no `layer.md`: count a server-side technology
-(Spring MVC, NestJS, a JVM UI framework) as *in process, real database*, and ask about any other. E2E is never an entry
+alone. A layer without a test skill (Test skill `–`) has no Tests run to read: count a server-side technology
+(Spring MVC, NestJS, a JVM UI framework) as *in process, real database*, a client-side UI that calls an API as
+*backend mocked*, and ask about any other. The table then also tells `/use-case-test`, which writes the tests of such a
+layer itself, what they run against. E2E is never an entry
 layer and never the integration layer.
 
 **Recorded per entry layer.** The Integration layer table has one row per entry layer of the project, in the order
@@ -127,7 +129,8 @@ A use case is tested in the first row its `**Layers:**` line names; a use case w
 | Service                  | Service   | `spring-service-test` |
 ```
 
-`/use-case-test` runs the test skills from that layer upwards and writes no tests of their own for the layers below;
+`/use-case-test` runs the test skills from that layer upwards, writes the tests of a layer without one itself, and
+writes no tests of their own for the layers below;
 what each layer tests is in `/use-case-test`, "Which Layer Tests What".
 
 ## E2E scope

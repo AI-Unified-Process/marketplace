@@ -79,7 +79,8 @@ Pick one plugin per layer the project has. `/stack` records the combination in t
 the tests from the integration layer up — from the entry layer the use case is offered through, the first layer whose
 tests run in process against the real database, so the layers below need no tests of their own
 (that API still gets its own contract tests when the use case is offered through it) — and `/use-case-coverage UC-001`
-audits the result. A use case offered through only some entry
+audits the result. A layer no plugin covers is built and tested all the same, by the conventions of the existing code.
+A use case offered through only some entry
 points (an administration screen without an API) says so in its `**Layers:**` line, and only those layers are built
 and tested. Optional `**Mockup:**` and `**API:**` lines link the screen designs the UI layer takes its layout from
 and the operations of an API contract agreed with a partner system, which the API layer builds as written.

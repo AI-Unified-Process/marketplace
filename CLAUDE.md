@@ -179,6 +179,9 @@ Rules a change must keep:
   layer starts.
 - The integration layer and the E2E scope rules live once, in `layer-catalog.md`. Only `/stack` derives them; every
   other skill looks them up in the stack file.
+- A layer with a technology but no layer skill is built by `/use-case-implement` and tested by `/use-case-test` itself
+  (section "Layers Without a Test Skill"; `/test-case-implement` for the journey). What such tests run against comes
+  from the Integration layer table, and `/use-case-test` keeps their Markers rows, with `–` as Skill.
 - The Java `@UseCase` copies stay identical (`scripts/check-usecase-annotation.sh`).
 - An external system a use case calls as a secondary actor is the Client layer, below the service: one Client row,
   one skill for every system, and the stack file's `## External systems` table (System, Contract, Location), owned
@@ -190,7 +193,8 @@ Rules a change must keep:
   application in its own process (`/vaadin-e2e-test`) puts the fake in place; one that drives a separate process
   (`/playwright-e2e-test`) uses a stub profile, else leaves the steps out and lists them as not automated (section
   "External systems" of `use-case-test/references/which-layer-tests-what.md`). When the Client row has no test
-  skill, the integration layer's test skill writes the port fake itself.
+  skill, `/use-case-test` writes the adapter tests and the port fake itself; an integration layer's test skill run
+  directly writes the fake.
 - The `**Layers:**` line names `UI`, `API`, or `Service`, never a technology.
 - Names are final: `use-case-<step>`, `test-case-<step>`, `<technology>-<layer>[-test]`.
 

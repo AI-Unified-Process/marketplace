@@ -59,6 +59,8 @@ these sections of it to the journey, reading "use case" as "test case":
 - **Status of the Specification** — the status checked is the test case's own, and that of every use case its Flow
   links: at `Draft` or `Reviewed` ask whether to go ahead or to run `/spec-review` first; write nothing for an
   `Obsolete` test case, and name an `Obsolete` use case in the Flow as a hand-off to `/test-case TC-XXX`.
+- **Layers Without a Test Skill** — when the E2E row names a technology but no test skill, this skill writes the
+  journey test itself.
 - **Decision Rights** — test data and the test's structure are decided alone by default, an expected value the test
   case does not give is asked first, and an existing test is never changed to make it pass; the report lists the
   decisions taken alone under **Decisions**.
@@ -72,9 +74,11 @@ If `/use-case-test` is not installed, say so and stop; aiup-core ships both skil
 2. Read `docs/entity_model.md` (with a `## Modules` table, also the module files `docs/entity_model/*.md` it links) for the test data, and `docs/glossary.md` when it exists.
 3. Read the stack file, `docs/architecture/stack.md`, and the Test skill of its E2E row. When the
    stack file does not exist, stop and hand off to `/stack`. When the E2E row's Test skill is not
-   installed, name the plugin that ships it and stop. When the E2E row is missing or its Test skill is `–` (its
-   Skill column is always `–`), stop and say what
-   to do: a project with a UI adds the E2E layer with `/stack` and the plugin that ships one, chosen by how its
+   installed, name the plugin that ships it and stop. When the E2E row names a technology and
+   its Test skill is `–` (its Skill column is always `–`), go on: step 6 says how. When the E2E row is missing or
+   marked `–` in every column, stop and say what to do: a project with a UI adds the E2E layer with `/stack`, with a
+   browser test framework
+   of its own or with the plugin that ships one, chosen by how its
    test runs the application — in the test's own process, `aiup-vaadin` (`vaadin-e2e-test`) for a Vaadin UI; as a
    separate process the browser drives, `aiup-playwright` (`playwright-e2e-test`) for a TypeScript UI; a project
    without a UI (a REST service) has no browser journey to automate — the test case stays a manual script, and the
@@ -89,7 +93,10 @@ If `/use-case-test` is not installed, say so and stop; aiup-core ships both skil
    the Skill tool, by the name it has in the session's skill list (`aiup-playwright:playwright-e2e-test`). On a
    host that cannot invoke a skill from another skill, locate `*<skill>/SKILL.md` in the skill folders
    `/stack` names in "The layer skills" — hidden, often symlinked and gitignored, so list them directly (the
-   folder may carry a host prefix such as `tessl__`) — and follow it as an instruction document.
+   folder may carry a host prefix such as `tessl__`) — and follow it as an instruction document. When the row's Test
+   skill is `–`, write the journey test yourself with the framework the Technology column names, by "Layers Without a
+   Test Skill" of `/use-case-test`: one test for the whole Flow table, a `// Step <n>: <name>` comment or the
+   framework's own step per row, and an assertion per expected result and Validation item.
 7. Run the E2E test command from `docs/architecture/stack.md`. On a failure, apply "When a Test Fails".
 8. Report and hand off — see [After the Test](#after-the-test).
 
@@ -99,7 +106,8 @@ Do **not** run the coverage audit from this skill, and do not audit the test aga
 
 Finish by:
 
-- Summarising the test written or updated, the command you ran, and whether it passes. List every step left failing
+- Summarising the test written or updated, whether it was written without a test skill, the command you ran, and
+  whether it passes. List every step left failing
   because the application disagrees with the test case, with the expected and the actual value, and every use case
   of the journey that is not implemented yet.
 - Ending with one hand-off line: `Next: /test-case-coverage TC-XXX`. If the test is still unfinished, suggest
@@ -111,7 +119,8 @@ Finish by:
 - Change production code to make a step pass; report the disagreement instead.
 - Write tests for a single use case here; that is `/use-case-test UC-XXX`.
 - Edit anything under `docs/` other than the Markers table of `docs/architecture/stack.md`, which the E2E test
-  skill maintains, and new sections of `docs/open_questions.md` for the gaps of the use cases the journey runs
+  skill maintains (you maintain the E2E rows when there is none), and new sections of `docs/open_questions.md` for the
+  gaps of the use cases the journey runs
   through, recorded as `/use-case-test` defines in "Gaps in the Specification".
 - Weaken, delete, or disable an assertion whose expected value the test case states.
 - Claim the test passes without having run it.

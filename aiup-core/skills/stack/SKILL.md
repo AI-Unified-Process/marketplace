@@ -37,7 +37,9 @@ The stack file connects the stack-agnostic construction skills of `aiup-core` wi
 
 - `/use-case-implement UC-XXX` runs the Skill column bottom-up, for the layers the use case's `**Layers:**` line names.
 - `/use-case-test UC-XXX` runs the Test skill column from the integration layer up — the row of the Integration
-  layer table under the Layers table for the entry layer the use case is offered through.
+  layer table under the Layers table for the entry layer the use case is offered through. It writes the tests of a
+  layer that has a technology but
+  no test skill itself, and takes from that table what they run against.
 - `/use-case-coverage UC-XXX` searches for the markers in the Markers table, which the layer skills maintain.
 
 Use the template [references/stack.md](references/stack.md), and the layer rules and plugin list in
@@ -170,7 +172,9 @@ report that it is no longer read.
    requirements that fixes a technology is not a question: name it as the reason. With an E2E layer and no
    `**E2E scope:**` line yet, ask in the same round whether browser tests cover use cases and test cases, or test
    cases only (the catalog's section "E2E scope"); an `Accepted` ADR that already decides it is not a question
-   either — name it as the reason. With candidates for external systems, ask in the same round which of them our
+   either — name it as the reason. With an entry layer that has a technology but no test skill, ask in the same round
+   what its tests run against, unless the catalog's section "Tests run, and the integration layer" already
+   answers it. With candidates for external systems, ask in the same round which of them our
    system calls, under the name the use cases use, and where each one's contract is; a candidate the user does not
    confirm is a person or a role and gets no row. A confirmed system without a contract gets `–` in the Contract
    column. With an API layer and an API contract section still to write, ask in the same round whether the
@@ -195,7 +199,8 @@ report that it is no longer read.
      Test skill cell is the one the Layers table has for the layer named in Tested in, `–` while the skill is not
      installed — by the section "Tests run, and the integration layer" of the [layer catalog](references/layer-catalog.md):
      start at the entry layer and take it when its test skill runs in process, otherwise the layer it calls. Read
-     Tests run from each `layer.md`; for a team's own skill without one, use the answer to step 3. You are the only
+     Tests run from each `layer.md`; for a team's own skill without one, and for a layer without a test skill, use the
+     catalog's rule or the answer to step 3. You are the only
      skill that derives this table; the others look it up;
    - with a Client layer, the `## External systems` table of the catalog's section "External systems": System,
      Contract, Location, one row per confirmed system, existing rows kept;
@@ -219,7 +224,9 @@ report that it is no longer read.
 6. **Check the skills are installed.** Every skill in the Skill and Test skill columns must be installed by the
    rules of *The layer skills*. Name each missing skill together with the plugin that ships it, from the catalog;
    for a skill the catalog does not list, say that the team's skill is not installed.
-7. **Report** the layers in one short table, the plugins still to install, the decision rights — the project's
+7. **Report** the layers in one short table, the plugins still to install, the layers without a build or test skill,
+   which `/use-case-implement` and `/use-case-test` build and test by the project's own conventions, the decision
+   rights — the project's
    file, the one you wrote, or without one `Decision rights: defaults — /stack writes
    docs/architecture/decision-rights.md on request to change them` — and the choices of the question round that no constraint and no `Accepted` ADR fixed — a technology
    picked between two that fit, the E2E scope — each with `/architecture-decision` to record why, linked to the NFR
@@ -258,9 +265,10 @@ deleting the existing ones is the team's call. Changing it to `Use cases and tes
 - Do not invent a layer skill: a Skill or Test skill column names only a skill that is installed, from a
   `layer.md` or named by the user (see *The team's own skills*). When the user wants a technology that no installed
   or listed layer skill covers,
-  write the technology in the Technology column, leave the Skill column `–`, and say that `/use-case-implement` will
-  build that layer from its own knowledge without a layer skill. The E2E row is the exception: its Skill column is
-  always `–`, and it names a Test skill instead.
+  write the technology in the Technology column, leave the Skill and Test skill columns `–`, and say that
+  `/use-case-implement` will build that layer and `/use-case-test` will test it from their own knowledge without a
+  layer skill. The E2E row's Skill column is always `–`; without an installed E2E test skill, its Technology names the
+  browser test framework and its Test skill is `–` too.
 - Do not mix in the combined stack plugins (`aiup-blazor-dotnet`, and the deprecated `aiup-vaadin-jooq`,
   `aiup-angular-jpa`, `aiup-nestjs-nextjs`): a project that uses one of them runs its `/implement` and needs no stack
   file. A project that wants to move from a deprecated one to layer plugins removes it first; `/stack` then records
