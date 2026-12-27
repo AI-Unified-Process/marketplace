@@ -82,6 +82,8 @@ marketplace/
 │   ├── .mcp.json                 # MicrosoftLearn, context7, Playwright
 │   ├── plugin.json               # Agent Plugins manifest (agent-plugins.org)
 │   ├── mcp.json                  # Agent Plugins MCP config
+│   ├── agents/                   # Sub-agents (Claude Code)
+│   │   └── uc-coverage.md        # Read-only use case coverage auditor (Blazor/.NET markers)
 │   └── skills/                   # All workflow steps as skills (slash commands)
 │       ├── ef-migration/
 │       ├── implement/

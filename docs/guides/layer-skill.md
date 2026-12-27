@@ -45,7 +45,8 @@ One row of the layer catalog, in a table with exactly these columns:
   real database, so every layer below is exercised), `backend mocked` (the tests stub the layer below),
   `running application` (black-box tests against the started application), or — for a Client row only —
   `in process, external system stubbed` (the adapter runs against a stub of the external system's contract). A row whose **Test skill** is `–` has
-  `–` here too, and only such a row: a layer without a test skill, such as the migration layer, runs no tests.
+  `–` here too, and only such a row: no skill of its own tests the layer. `/use-case-test` then writes the
+  tests itself, except for the migration layer, which has none.
 - `/stack` derives the integration layer of each entry layer, where `/use-case-test` tests every business
   rule, from this column: the entry layer itself when its tests run `in process, real database`, otherwise the
   layer it calls. The rule is in the layer catalog of `/stack`, section "Tests run, and the integration
