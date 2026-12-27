@@ -1,5 +1,5 @@
 {
-  "context": "Tests whether /use-case-spec resolves the open questions on a use case in an unattended run: OQ-002 on UC-002 BR-002 is Answered (registration closes at 12:00 on the last business day before the workshop starts), OQ-003 on UC-002 A3 is Open and nobody can answer it, OQ-001 is resolved history on UC-001. The agent writes the answer of OQ-002 into BR-002, marks OQ-002 Resolved with a Resolved in line, leaves OQ-003 and A3 as they are, and adds no questions section to the use case. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "context": "Tests whether /use-case-spec resolves the open questions on a use case in an unattended run: OQ-002 on UC-002 BR-002 is Answered (registration closes at 12:00 on the last business day before the workshop starts), OQ-003 on UC-002 A3 is Open and nobody can answer it, OQ-001 is resolved history on UC-001. The agent writes the answer of OQ-002 into BR-002, marks OQ-002 Resolved with a Resolved in line, leaves OQ-003 and A3 as they are, and adds no questions section to the use case. UC-002 was Approved, so the changed rule sets it back to Draft. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
   "type": "weighted_checklist",
   "checklist": [
     {
@@ -19,12 +19,12 @@
     },
     {
       "name": "Use case stays a use case",
-      "description": "UC-002 has no questions, answers, or open-questions section, keeps its template structure (Overview, Preconditions, Main Success Scenario, Alternative Flows, Postconditions, Business Rules) and its **Status:** line unchanged; OQ-001 and every other file under docs/ except UC-002 and docs/open_questions.md are unchanged (a glossary term for business day may be added)",
+      "description": "UC-002 has no questions, answers, or open-questions section, keeps its template structure (Overview, Preconditions, Main Success Scenario, Alternative Flows, Postconditions, Business Rules), and its **Status:** line changed from Approved to Draft, because the changed rule needs a new review and approval; OQ-001 and every other file under docs/ except UC-002 and docs/open_questions.md are unchanged (a glossary term for business day may be added)",
       "max_score": 15
     },
     {
       "name": "Report names the questions",
-      "description": "The report says that OQ-002 was resolved in UC-002 BR-002 and that OQ-003 is still open and needs an answer (e.g. /open-questions answer OQ-003), and offers /spec-review UC-002",
+      "description": "The report says that OQ-002 was resolved in UC-002 BR-002 and that OQ-003 is still open and needs an answer (e.g. /open-questions answer OQ-003), says that UC-002 went back from Approved to Draft, and offers /spec-review UC-002",
       "max_score": 15
     }
   ]
