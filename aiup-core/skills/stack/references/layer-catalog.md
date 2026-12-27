@@ -21,7 +21,7 @@ Process marketplace. A project combines one plugin per layer with `aiup-core`.
 | UI          | Views, forms, grids, navigation                                              | Service (or API)¹   |
 | E2E         | Browser tests of a use case or a test case journey                           | UI                  |
 
-A server-side UI (Vaadin Flow) and a Hilla UI call the service layer directly. Hilla's `@BrowserCallable` endpoint
+A server-side UI (Vaadin Flow, Blazor Interactive Server) and a Hilla UI call the service layer directly. Hilla's `@BrowserCallable` endpoint
 is part of the Hilla UI skill, not of a separate API layer. A client-side UI (Angular, Next.js) always needs an API
 layer and reaches the service through it. An API layer next to a server-side or Hilla UI is valid: it serves other clients —
 a mobile app, a partner system — and not the UI. A REST service without a UI has no UI and no E2E layer; its API
@@ -100,6 +100,7 @@ integration layer is the layer that entry layer calls, by the same rule:
 |-----------------------------------------------------------------|----------------|---------------------------------------------------------------|
 | A UI in the application's process (Vaadin Flow, for example)    | in process     | UI                                                            |
 | A UI with an endpoint of its own that calls the service (Hilla) | backend mocked | Service — the endpoint (`@BrowserCallable`) calls it directly |
+| A UI in the application's process whose tests replace the service (Blazor) | backend mocked | Service — the page calls it directly              |
 | A client-side UI (Angular, Next.js, for example)                | backend mocked | API — the UI reaches the service through it                   |
 | A REST API                                                      | in process     | API                                                           |
 | The service                                                     | in process     | Service                                                       |
@@ -108,7 +109,7 @@ The technologies are examples; a UI's row follows from its layer skill's Tests r
 at the entry point, an API next to a UI that calls the service directly (Vaadin Flow, Hilla) never moves the UI's
 integration layer: the UI does not call it. It is the integration layer only of the use cases offered through it
 alone. A layer without a test skill (Test skill `–`) has no Tests run to read: count a server-side technology
-(Spring MVC, NestJS, a JVM UI framework) as *in process, real database*, a client-side UI that calls an API as
+(Spring MVC, NestJS, ASP.NET Core, a JVM UI framework) as *in process, real database*, a client-side UI that calls an API as
 *backend mocked*, and ask about any other. The table then also tells `/use-case-test`, which writes the tests of such a
 layer itself, what they run against. E2E is never an entry
 layer and never the integration layer.
@@ -175,12 +176,22 @@ plugin outside this marketplace needs no row here. `scripts/check-layer-catalog.
 | `aiup-nextjs`      | UI          | `nextjs-ui`        | `nextjs-ui-test`           | backend mocked              |
 | `aiup-shadleaf`    | UI          | `shadleaf-ui`      | `shadleaf-ui-test`         | in process, real database   |
 | `aiup-shadleaf`    | E2E         | –                  | `shadleaf-e2e-test`        | running application         |
+| `aiup-efcore`      | Migration   | `efcore-schema`    | –                          | –                           |
+| `aiup-efcore`      | Persistence | `efcore-persistence` | `efcore-persistence-test` | in process, real database  |
+| `aiup-dotnet`      | Client      | `dotnet-client`    | `dotnet-client-test`       | in process, external system stubbed |
+| `aiup-dotnet`      | Service     | `dotnet-service`   | `dotnet-service-test`      | in process, real database   |
+| `aiup-blazor`      | UI          | `blazor-ui`        | `blazor-ui-test`           | backend mocked              |
+| `aiup-blazor`      | E2E         | –                  | `blazor-e2e-test`          | running application         |
 
 `aiup-jooq`, `aiup-jpa`, `aiup-vaadin`, and `aiup-shadleaf` build on Spring Boot and declare `aiup-spring-boot` as a plugin
 dependency, so Claude Code installs it with them: its service layer is what their persistence, UI, and tests connect
 to, and the persistence skills read the module layout reference of `spring-service`. `npx skills` installs one plugin
 folder and no dependencies; install `aiup-spring-boot` next to them there. `aiup-drizzle` declares `aiup-nestjs` the same way: its repositories are
-NestJS providers, and its skills read the module layout and test setup references of that plugin. `aiup-flyway`,
+NestJS providers, and its skills read the module layout and test setup references of that plugin. `aiup-efcore` and
+`aiup-blazor` declare `aiup-dotnet` for the same reason. In a .NET project all layers of a use case write into one slice folder
+(`Features/UC<id>_<Name>/`), each its own files; the module layout reference of `dotnet-service` describes it. This
+marketplace has no API layer skill for .NET: `/use-case-implement` builds that layer by the conventions of the
+existing code. `aiup-flyway`,
 `aiup-angular`, `aiup-nestjs`, `aiup-nextjs`, and `aiup-playwright` need only `aiup-core`, so Angular and Next.js
 can sit on any API layer: their UI skills build on the Handover of whichever API skill the stack file names. `aiup-nestjs` reads no file of another plugin, but its service and test skills are written for Drizzle
 below them — the repository owns the transaction, and the test setup migrates with Drizzle: a NestJS project on
@@ -203,6 +214,7 @@ another persistence technology (Prisma, TypeORM) records its own skills for thos
 | Angular, NestJS, Drizzle        | `aiup-drizzle`, `aiup-nestjs`, `aiup-angular`, `aiup-playwright`                 | API               |
 | Next.js, NestJS, Drizzle        | `aiup-drizzle`, `aiup-nestjs`, `aiup-nextjs`, `aiup-playwright`                  | API               |
 | Next.js, Spring Boot, JPA       | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-nextjs`, `aiup-playwright`  | API               |
+| Blazor, EF Core                 | `aiup-efcore`, `aiup-dotnet`, `aiup-blazor`                                      | Service           |
 
-The combined stack plugins (`aiup-blazor-dotnet`, and the deprecated `aiup-vaadin-jooq`, `aiup-angular-jpa`,
+The combined stack plugins (the deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq`, `aiup-angular-jpa`,
 `aiup-nestjs-nextjs`) do not use this catalog; they ship their own `/implement`.

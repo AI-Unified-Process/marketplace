@@ -6,6 +6,12 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 # aiup-blazor-dotnet
 
+> **Deprecated.** This combined plugin is superseded by the layer plugins `aiup-efcore`, `aiup-dotnet`, and `aiup-blazor`,
+> run by `/stack`, `/use-case-implement`, `/use-case-test`, and `/use-case-coverage` in `aiup-core` (3.28.0 or later).
+> They keep the vertical slices. This plugin keeps working and will be removed with `aiup-core` 4.0.0; do not install it
+> together with the layer plugins in one project. See the
+> [migration guide](../docs/migration.md#coming-from-aiup-blazor-dotnet) for moving an existing project.
+
 `aiup-blazor-dotnet` is the AI Unified Process construction plugin for C#, Blazor, and Entity Framework Core on .NET 10. It turns
 the entity model and use case specifications produced by [`aiup-core`](../aiup-core/) into EF Core migrations,
 Vertical Slice features, and tests using bUnit, xUnit, and Playwright.

@@ -248,7 +248,7 @@ the question):
 | `correlation_id` | – | Run id; names the result branch `aiup/werkstatt-<id>` and the records artifact |
 | `base_branch` | empty | Base branch the change branch forked from (the Studio's configured branch); empty = the repository's default branch. Selects the use cases (merge base), bounds the spec diff, and the Werkstatt refuses to build a change on it - named `use_cases` are built there too, with the pull request against it; a name the repository does not have fails the run |
 | `engine_ref` | `v1` | Ref of this marketplace whose `pipelines/werkstatt/` runs; the same ref as in `uses:` |
-| `stack_plugin` | empty | A combined stack plugin (`aiup-blazor-dotnet`); empty for layer plugins |
+| `stack_plugin` | empty | A deprecated combined stack plugin (`aiup-blazor-dotnet`); empty for layer plugins |
 | `artifact_locations` | empty | Prompt hint for the stations only; the Werkstatt itself (selection, lint, andon cord, status) reads the default paths under `docs/` |
 | `java_version` | `25` | Temurin JDK the stations and the build commands run on; empty keeps the runner image's default |
 | `model` | `claude-opus-5-5` | Model of every station |

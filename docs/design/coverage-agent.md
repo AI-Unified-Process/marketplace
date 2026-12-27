@@ -16,8 +16,8 @@ and completely tested. There are two kinds of it:
   `/test-case-coverage` (a journey), both in `aiup-core`.
 - **`agents/uc-coverage.md` of a combined stack plugin** — a copy per stack with a marker table fixed to that stack
   (`@UseCase`, `UC<id>…Test`, `describe('UC-XXX: …')`, `UC<id>…IT` / `TC<id>…IT`), behind that plugin's
-  `/coverage-check`. `aiup-blazor-dotnet` ships one and keeps it, because it stays combined; the deprecated
-  `aiup-vaadin-jooq` and `aiup-angular-jpa` ship one that goes with those plugins; the deprecated
+  `/coverage-check`. The deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq`, and
+  `aiup-angular-jpa` ship one that goes with those plugins; the deprecated
   `aiup-nestjs-nextjs` has no audit. Without an audit, the Werkstatt moves a finished use case only to
   `Implemented`, and `/acceptance-protocol close` takes only `Tested` ones.
 

@@ -42,7 +42,7 @@ Inception        Elaboration                                   Construction     
 ```
 
 `aiup-core` owns the stack-independent path from vision to specifications. Construction continues either with
-layer plugins — one per technology, combined per project — or with one combined stack plugin (`aiup-blazor-dotnet`; the others are deprecated). With layer plugins, run
+layer plugins — one per technology, combined per project — or with one of the deprecated combined stack plugins. With layer plugins, run
 `/stack` once; then *implement*, *test*, and *coverage* are `/use-case-implement`, `/use-case-test`, and
 `/use-case-coverage`, and *automate the journey* is `/test-case-implement`. A combined stack plugin uses its own
 `/implement`, test skills, and `/coverage-check` where it ships one.
@@ -69,8 +69,8 @@ open question stays `Approved` and keeps only its questions. The same stations a
 ## Choose your plugins
 
 Install `aiup-core` in every project. For construction, combine **layer plugins** — one per technical layer — or add
-exactly one **combined stack plugin**. Do not mix both in one project. Of the combined stack plugins, only
-`aiup-blazor-dotnet` is maintained; the others are deprecated.
+exactly one **combined stack plugin**. Do not mix both in one project. The combined stack plugins are
+deprecated: use them only in a project that already does.
 
 ### Layer plugins
 
@@ -98,6 +98,9 @@ and the operations of an API contract agreed with a partner system, which the AP
 | [`aiup-drizzle`](aiup-drizzle/)         | Migration, Persistence | `/drizzle-schema`, `/drizzle-persistence`, `/drizzle-persistence-test`                     |
 | [`aiup-nestjs`](aiup-nestjs/)           | Service, REST API     | `/nest-service`, `/nest-rest`, `/nest-service-test`, `/nest-rest-test`                       |
 | [`aiup-nextjs`](aiup-nextjs/)           | UI                    | `/nextjs-ui`, `/nextjs-ui-test`                                                              |
+| [`aiup-efcore`](aiup-efcore/)           | Migration, Persistence | `/efcore-schema`, `/efcore-persistence`, `/efcore-persistence-test`                         |
+| [`aiup-dotnet`](aiup-dotnet/)           | Service, Client (.NET) | `/dotnet-service`, `/dotnet-client`, `/dotnet-service-test`, `/dotnet-client-test`          |
+| [`aiup-blazor`](aiup-blazor/)           | UI (Blazor), E2E      | `/blazor-ui`, `/blazor-ui-test`, `/blazor-e2e-test`                                          |
 
 | Project                     | Plugins next to `aiup-core`                                                      |
 |-----------------------------|----------------------------------------------------------------------------------|
@@ -111,6 +114,7 @@ and the operations of an API contract agreed with a partner system, which the AP
 | Angular, NestJS, Drizzle    | `aiup-drizzle`, `aiup-nestjs`, `aiup-angular`, `aiup-playwright`                 |
 | Next.js, NestJS, Drizzle    | `aiup-drizzle`, `aiup-nestjs`, `aiup-nextjs`, `aiup-playwright`                  |
 | Next.js, Spring Boot, JPA   | `aiup-flyway`, `aiup-jpa`, `aiup-spring-boot`, `aiup-nextjs`, `aiup-playwright`  |
+| Blazor, EF Core             | `aiup-efcore`, `aiup-dotnet`, `aiup-blazor`                                      |
 
 ### Combined stack plugins
 
@@ -118,21 +122,20 @@ and the operations of an API contract agreed with a partner system, which the AP
 |---------------------------------------------|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`aiup-vaadin-jooq`](aiup-vaadin-jooq/)     | Vaadin Flow or Hilla with jOOQ (deprecated)   | Flyway, implementation, Browserless or Karibu, Playwright, coverage check                                                                       |
 | [`aiup-angular-jpa`](aiup-angular-jpa/)     | Angular with Spring Boot and JPA (deprecated) | Flyway, implementation, Spring Boot tests, Vitest, Playwright, coverage check                                                                   |
-| [`aiup-blazor-dotnet`](aiup-blazor-dotnet/) | C# and Blazor on .NET 10 with EF Core         | EF migrations, Vertical Slices, bUnit, xUnit, Playwright, coverage check                                                                        |
+| [`aiup-blazor-dotnet`](aiup-blazor-dotnet/) | C# and Blazor with EF Core (deprecated)       | EF migrations, Vertical Slices, bUnit, xUnit, Playwright, coverage check                                                                        |
 | [`aiup-nestjs-nextjs`](aiup-nestjs-nextjs/) | NestJS and Drizzle with Next.js (deprecated)  | Drizzle migrations, implementation, Vitest, Supertest, React Testing Library, Playwright                                                        |
 
 The coverage audit belongs to `aiup-core`: `/use-case-coverage` and `/test-case-coverage` run the read-only
 [`uc-coverage-layered`](aiup-core/agents/uc-coverage-layered.md) sub-agent on demand. It reports which parts of the
 specification have no code or no test behind them, and which code has no specification behind it, and judges
 implementation and tests together, and with `html` saves the report as a page under `docs/coverage/`; `/use-case-test` and `/test-case-implement` end by handing off to it rather than
-running it themselves, so a construction round stays fast. Of the combined stack plugins, `aiup-blazor-dotnet` and the
-deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa` have their own `/coverage-check`; the deprecated
+running it themselves, so a construction round stays fast. Of the combined stack plugins, the
+deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq` and `aiup-angular-jpa` have their own `/coverage-check`; the deprecated
 `aiup-nestjs-nextjs` has no audit.
 
-`aiup-vaadin-jooq`, `aiup-angular-jpa`, and `aiup-nestjs-nextjs` are deprecated in favour of the layer plugins and
-will be removed with `aiup-core` 4.0.0. The [migration guide](docs/migration.md) walks an existing project through the switch.
-`aiup-blazor-dotnet` stays a combined plugin: its Vertical Slice Architecture keeps a use case's handler and data
-access together in one slice, which horizontal layer plugins would split apart.
+`aiup-vaadin-jooq`, `aiup-angular-jpa`, `aiup-blazor-dotnet`, and `aiup-nestjs-nextjs` are deprecated in favour of the
+layer plugins and will be removed with `aiup-core` 4.0.0. The [migration guide](docs/migration.md) walks an existing
+project through the switch.
 
 `aiup-core` itself ships `/requirements`, `/entity-model`, `/use-case-diagram`, `/use-case-spec`, `/business-process`,
 `/test-case`, `/spec-review`, `/next`, `/open-questions`, `/architecture-decision`, `/reverse-engineer`, for the
@@ -281,6 +284,9 @@ marketplace/
 ├── aiup-drizzle/
 ├── aiup-nestjs/
 ├── aiup-nextjs/
+├── aiup-efcore/
+├── aiup-dotnet/
+├── aiup-blazor/
 ├── aiup-flyway/
 ├── aiup-jooq/
 ├── aiup-jpa/

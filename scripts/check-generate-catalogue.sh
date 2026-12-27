@@ -48,6 +48,9 @@ NO_STATUS = {
     "drizzle-schema", "drizzle-persistence", "drizzle-persistence-test",
     "nest-service", "nest-service-test", "nest-rest", "nest-rest-test", "nextjs-ui", "nextjs-ui-test",
     "shadleaf-e2e-test", "shadleaf-ui", "shadleaf-ui-test",
+    "efcore-schema", "efcore-persistence", "efcore-persistence-test",
+    "dotnet-client", "dotnet-client-test", "dotnet-service", "dotnet-service-test",
+    "blazor-ui", "blazor-ui-test", "blazor-e2e-test",
 }
 # The blocks both implementations hold word for word, besides the plugin selection.
 SHARED_BLOCKS = ("specification diff", "blocking questions", "status rank", "status write", "review report")
