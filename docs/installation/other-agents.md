@@ -27,7 +27,7 @@ Use this page when adopting the packages directly or configuring skills and MCP 
 ## Load an Agent Plugins package
 
 Clone the repository and point an Agent Plugins-conformant client at `aiup-core` plus one combined stack plugin or
-the layer plugins of your project (`aiup-vaadin-jooq`, `aiup-angular-jpa`, and `aiup-nestjs-nextjs` are deprecated;
+the layer plugins of your project (the combined stack plugins are deprecated;
 see the [migration guide](../migration.md)):
 
 ```sh
@@ -179,7 +179,7 @@ servers and `type: "local"` with a command array for local servers:
   delegates to the sub-agent where there is one, and otherwise falls back to following
   [`uc-coverage-layered`](../../aiup-core/agents/uc-coverage-layered.md) as an instruction document. Where a host has
   neither, point the assistant at that file directly — the checklist is host-independent. `/coverage-check` in
-  `aiup-blazor-dotnet` and the deprecated `aiup-vaadin-jooq` and `aiup-angular-jpa` does the same with the plugin's `uc-coverage` agent.
+  the deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq` and `aiup-angular-jpa` does the same with the plugin's `uc-coverage` agent.
   `/spec-review` delegates its semantic review to the `spec-reviewer` sub-agent where there is one, and otherwise
   follows `references/review-checklist.md` of its own skill folder, so it works on every host.
 - `/use-case-implement` and `/use-case-test` run the layer skills by name. A host that cannot invoke one skill from another

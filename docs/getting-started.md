@@ -31,6 +31,9 @@ needs `aiup-flyway`, `aiup-jooq`, and `aiup-spring-boot`; add `aiup-vaadin` for 
 | [`aiup-drizzle`](../aiup-drizzle/)         | Migration and persistence: Drizzle ORM        |
 | [`aiup-nestjs`](../aiup-nestjs/)           | Service and REST API: NestJS                  |
 | [`aiup-nextjs`](../aiup-nextjs/)           | UI: Next.js App Router                        |
+| [`aiup-efcore`](../aiup-efcore/)           | Migration and persistence: EF Core            |
+| [`aiup-dotnet`](../aiup-dotnet/)           | Service and client: .NET                      |
+| [`aiup-blazor`](../aiup-blazor/)           | UI: Blazor, with Playwright E2E               |
 
 **Combined stack plugins** — one plugin for a fixed combination. Install exactly one, and no layer plugins next to it.
 
@@ -38,11 +41,11 @@ needs `aiup-flyway`, `aiup-jooq`, and `aiup-spring-boot`; add `aiup-vaadin` for 
 |------------------------------------------------|-------------------------------------------------------------------------------|
 | [`aiup-vaadin-jooq`](../aiup-vaadin-jooq/)     | Vaadin Flow or Hilla with jOOQ (deprecated: use the layer plugins)            |
 | [`aiup-angular-jpa`](../aiup-angular-jpa/)     | Angular with a Spring Boot/JPA backend (deprecated: use the layer plugins)    |
-| [`aiup-blazor-dotnet`](../aiup-blazor-dotnet/) | Blazor and EF Core on .NET 10                                                 |
+| [`aiup-blazor-dotnet`](../aiup-blazor-dotnet/) | Blazor and EF Core on .NET 10 (deprecated: use the layer plugins)             |
 | [`aiup-nestjs-nextjs`](../aiup-nestjs-nextjs/) | NestJS/Drizzle and Next.js App Router (deprecated: use the layer plugins)     |
 
 Install only `aiup-core` when you want to use the analysis workflow with an unsupported implementation stack. A project
-that already uses `aiup-vaadin-jooq`, `aiup-angular-jpa`, or `aiup-nestjs-nextjs` follows the [migration guide](migration.md).
+that already uses a combined stack plugin follows the [migration guide](migration.md).
 
 ## 2. Prepare the product vision
 
@@ -64,8 +67,7 @@ non-goals over a long feature wish list.
 /plugin install aiup-spring-boot
 ```
 
-Install the layer plugins of your stack, or one combined stack plugin instead (`aiup-blazor-dotnet`; the others are
-deprecated). See the full
+Install the layer plugins of your stack. The combined stack plugins are deprecated. See the full
 [Claude Code installation guide](installation/claude-code.md).
 
 ### Any agent from Git
@@ -198,7 +200,7 @@ through it alone; when a use case is offered through it as well, `/use-case-test
 integration layer. Both take a layer to narrow the run, for example `/use-case-implement UC-001 api` or `/use-case-test UC-001
 persistence` for a lower layer.
 
-With a combined stack plugin (`aiup-blazor-dotnet`, or a deprecated one), use its commands instead. For example, the construction workflow normally consists of a
+With a deprecated combined stack plugin, use its commands instead. For example, the construction workflow normally consists of a
 migration, `/implement UC-001`, stack-specific unit or integration tests, and `/playwright-test UC-001`.
 
 For a journey across several use cases, first create a test-case document. Automating it needs an E2E layer:
@@ -208,7 +210,7 @@ the three plugins installed above, has no browser journey to automate, and `/tes
 ```text
 /test-case UC-001 UC-004
 /test-case-implement TC-001      # layer plugins; /playwright-test TC-001 with a combined stack plugin
-/test-case-coverage TC-001       # layer plugins; /coverage-check TC-001 with aiup-blazor-dotnet or the deprecated aiup-vaadin-jooq or aiup-angular-jpa
+/test-case-coverage TC-001       # layer plugins; /coverage-check TC-001 with the deprecated aiup-blazor-dotnet, aiup-vaadin-jooq or aiup-angular-jpa
 ```
 
 When several use cases form one business process — work handed over between roles, waiting for an event or a
@@ -234,7 +236,7 @@ a specified use case.
 which reads the markers of `docs/architecture/stack.md` and reports which parts of the specification still have no code
 or no test behind them. Run it when you want the audit — typically before accepting a use case as done, when it judges
 implementation and tests together in one matrix. Add `html` (`/use-case-coverage UC-001 html`) to also save the
-report as `docs/coverage/UC-001.html`. `aiup-blazor-dotnet` and the deprecated `aiup-vaadin-jooq` and
+report as `docs/coverage/UC-001.html`. The deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq` and
 `aiup-angular-jpa` run the same audit with their own `/coverage-check UC-001`.
 
 In a GitHub project the same construction can run unattended: the [Werkstatt](werkstatt.md) builds the `Approved`

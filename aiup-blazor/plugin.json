@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aiup-blazor",
+  "version": "0.1.0",
+  "description": "AI Unified Process UI and E2E layers with Blazor - Razor pages, bUnit page tests, and Playwright for .NET browser tests",
+  "author": {
+    "name": "Simon Martinelli",
+    "email": "simon@martinelli.ch",
+    "url": "https://unifiedprocess.ai"
+  },
+  "homepage": "https://unifiedprocess.ai",
+  "repository": "https://github.com/AI-Unified-Process/marketplace"
+}

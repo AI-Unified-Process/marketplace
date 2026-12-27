@@ -8,7 +8,7 @@ description: >
   (recorded in docs/open_questions.md), decision rights, UC-XXX BR-YYY markers, no edits to tests or docs. Use when
   the user asks to "implement UC-001", "build this use case", "implement the use case end to end", "implement only the
   API layer of UC-001", or mentions implementing a use case in a project that combines layer plugins. For a project that uses a combined stack plugin
-  (aiup-blazor-dotnet, or the deprecated aiup-vaadin-jooq, aiup-angular-jpa, aiup-nestjs-nextjs), use that plugin's
+  (the deprecated aiup-blazor-dotnet, aiup-vaadin-jooq, aiup-angular-jpa, aiup-nestjs-nextjs), use that plugin's
   /implement instead.
 ---
 
@@ -329,7 +329,7 @@ and `/use-case-test` runs its Test skill — never build anything for it here.
    6. **UI** — with the use case's mockups, when it has a `**Mockup:**` line — see "Mockups"
 9. Run the Build command from `docs/architecture/stack.md` and fix compile errors in the code this run wrote.
 10. **Check the contract the build cannot check.** The build in step 9 already checks names and types between the
-    layers it compiles together (the Java layers, or NestJS on Drizzle), and Hilla generates its TypeScript models
+    layers it compiles together (the Java layers, the .NET layers, or NestJS on Drizzle), and Hilla generates its TypeScript models
     from the endpoints. Check by hand only the rest: the
     hand-written request and response models of a client-side UI (Angular, Next.js) against the API's DTOs, field by
     field, including nullability and date formats, and a Hilla view when the build runs no TypeScript check. Fix a

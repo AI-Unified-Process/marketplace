@@ -107,6 +107,16 @@ case "$PLUGIN/$SKILL" in
   aiup-nestjs/nest-rest-test) ;;
   aiup-nextjs/nextjs-ui) ;;
   aiup-nextjs/nextjs-ui-test) ;;
+  aiup-efcore/efcore-schema) ;;
+  aiup-efcore/efcore-persistence) ;;
+  aiup-efcore/efcore-persistence-test) ;;
+  aiup-dotnet/dotnet-client) ;;
+  aiup-dotnet/dotnet-client-test) ;;
+  aiup-dotnet/dotnet-service) ;;
+  aiup-dotnet/dotnet-service-test) ;;
+  aiup-blazor/blazor-ui) ;;
+  aiup-blazor/blazor-ui-test) ;;
+  aiup-blazor/blazor-e2e-test) ;;
   *)
     echo "ERROR: '$SKILL' of '$PLUGIN' is not in the catalogue of this marketplace" >&2
     exit 1 ;;
@@ -150,7 +160,7 @@ hint=""
 case "$SKILL" in
   implement | implement-hilla | browserless-test | hilla-test | spring-boot-test | vitest-test | dotnet-test | bunit-test | nest-test | react-test | playwright-test \
     | use-case-implement | use-case-test | test-case-implement \
-    | flyway-schema | jooq-persistence | jooq-persistence-test | jpa-persistence | jpa-persistence-test | spring-service | spring-service-test | spring-rest | spring-rest-test | spring-client | spring-client-test | vaadin-flow-ui | vaadin-flow-ui-test | hilla-ui | hilla-ui-test | angular-ui | angular-ui-test | drizzle-schema | drizzle-persistence | drizzle-persistence-test | nest-service | nest-service-test | nest-rest | nest-rest-test | nextjs-ui | nextjs-ui-test | shadleaf-e2e-test | shadleaf-ui | shadleaf-ui-test | vaadin-e2e-test | playwright-e2e-test)
+    | flyway-schema | jooq-persistence | jooq-persistence-test | jpa-persistence | jpa-persistence-test | spring-service | spring-service-test | spring-rest | spring-rest-test | spring-client | spring-client-test | vaadin-flow-ui | vaadin-flow-ui-test | hilla-ui | hilla-ui-test | angular-ui | angular-ui-test | drizzle-schema | drizzle-persistence | drizzle-persistence-test | nest-service | nest-service-test | nest-rest | nest-rest-test | nextjs-ui | nextjs-ui-test | efcore-schema | efcore-persistence | efcore-persistence-test | dotnet-client | dotnet-client-test | dotnet-service | dotnet-service-test | blazor-ui | blazor-ui-test | blazor-e2e-test | shadleaf-e2e-test | shadleaf-ui | shadleaf-ui-test | vaadin-e2e-test | playwright-e2e-test)
     # Only the skills that turn a specification into code or tests care how the
     # specification moved; the document skills rewrite their artifact as a whole.
     # The subject of these skills is the path of the specification. A subject that
@@ -234,6 +244,9 @@ aiup-angular:angular-ui aiup-angular:angular-ui-test
 aiup-drizzle:drizzle-schema aiup-drizzle:drizzle-persistence aiup-drizzle:drizzle-persistence-test
 aiup-nestjs:nest-service aiup-nestjs:nest-service-test aiup-nestjs:nest-rest aiup-nestjs:nest-rest-test
 aiup-nextjs:nextjs-ui aiup-nextjs:nextjs-ui-test
+aiup-efcore:efcore-schema aiup-efcore:efcore-persistence aiup-efcore:efcore-persistence-test
+aiup-dotnet:dotnet-client aiup-dotnet:dotnet-client-test aiup-dotnet:dotnet-service aiup-dotnet:dotnet-service-test
+aiup-blazor:blazor-ui aiup-blazor:blazor-ui-test aiup-blazor:blazor-e2e-test
 aiup-shadleaf:shadleaf-e2e-test aiup-shadleaf:shadleaf-ui aiup-shadleaf:shadleaf-ui-test
 aiup-playwright:playwright-e2e-test"
 view=docs/architecture/stack.md
