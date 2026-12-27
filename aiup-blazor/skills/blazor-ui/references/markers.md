@@ -12,4 +12,4 @@ The rows this skill keeps in the Markers table of the stack file (`docs/architec
 |-------|-------|------|--------------------|
 | UI | blazor-ui | Code | `// UC-XXX BR-YYY:` directly above the form model annotation or condition that enforces the rule; `@* UC-XXX BR-YYY: … *@` in `.razor` markup |
 | UI | blazor-ui | Code | `UC-XXX` in the doc comment of the page's code-behind class |
-| UI | blazor-ui | Name | `UC<id>_Page.razor`, `UC<id>_Page.razor.cs` in `Features/UC<id>_<Name>/` |
+| UI | blazor-ui | Name | `<Action>Page.razor`, `<Action>Page.razor.cs` in `Features/<Feature>/`; in a project that names its slices by use case `UC<id>_Page.razor` |

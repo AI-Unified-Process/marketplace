@@ -8,7 +8,7 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 `aiup-efcore` is the AI Unified Process layer plugin for the **migration** and **persistence** layers of a .NET
 application with [Entity Framework Core](https://learn.microsoft.com/ef/core/): entities, configurations, and generated
-migrations from the entity model, and one data access class per use case, with its test skill.
+migrations from the entity model, and one repository per feature, with its test skill.
 
 It is one layer of a stack, not a stack. Combine it with `aiup-core` (3.16.1 or later) and one plugin per other layer
 of your project. `/stack` records which plugin builds which layer in `docs/architecture/stack.md`; `/use-case-implement`,
@@ -22,24 +22,28 @@ to the AI Unified Process, which `aiup-efcore`, `aiup-dotnet`, and `aiup-blazor`
 | Layer       | Skill                                                                   | Result                                                                                     |
 |-------------|-------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | Migration   | [`/efcore-schema`](skills/efcore-schema/SKILL.md)                       | Entity classes, Fluent API configurations with the constraints of the entity model, one generated migration per change |
-| Persistence | [`/efcore-persistence`](skills/efcore-persistence/SKILL.md)             | `UC010_Data`: every query of the use case, projections into records, the transaction       |
-| Persistence | [`/efcore-persistence-test`](skills/efcore-persistence-test/SKILL.md)   | `UC010<Name>DataTest`: queries with logic of their own, against a real database            |
+| Persistence | [`/efcore-persistence`](skills/efcore-persistence/SKILL.md)             | `OrderRepository`: every query of the feature, projections into records, the transaction       |
+| Persistence | [`/efcore-persistence-test`](skills/efcore-persistence-test/SKILL.md)   | `UC010<Name>RepositoryTest`: queries with logic of their own, against a real database            |
 
 Each skill is normally run by `/use-case-implement UC-XXX` or `/use-case-test UC-XXX`, which pass the **Handover** of the
 layer below to the next. Each can also be run directly, for example `/efcore-schema UC-010` to change only the schema.
 
-## Vertical slices stay
+## Feature folders
 
-All files of one use case live in one folder, `Features/UC<id>_<Name>/`. A layer is a file in that folder, not a folder of
-its own, and each layer skill writes only its own files:
+All files about one part of the domain live in one folder, named after its aggregate, `Features/Orders/`. A layer is a file
+in that folder, not a folder of its own, and each layer skill writes only its own files:
 
-| File                                       | Written by            |
-|--------------------------------------------|-----------------------|
-| `UC010_Data.cs`                            | `/efcore-persistence` |
-| `UC010_Command.cs`, `UC010_Handler.cs`, …  | `/dotnet-service`     |
-| `UC010_Page.razor`, `.razor.cs`            | `/blazor-ui`          |
+| File                                                | Written by            |
+|-----------------------------------------------------|-----------------------|
+| `OrderRepository.cs`                                | `/efcore-persistence` |
+| `CreateOrderCommand.cs`, `CreateOrderHandler.cs`, … | `/dotnet-service`     |
+| `CreateOrderPage.razor`, `.razor.cs`                | `/blazor-ui`          |
 
-Entities, the `DbContext`, and the ports of external systems are shared and live outside the slices. The whole tree is in
+No name carries a use case id, because a handler or a repository can serve several use cases. The doc comments and the
+`// UC-010 BR-003:` markers link the code to the specification; the test classes keep the id. A project that already names
+its slices by use case keeps its names.
+
+Entities, the `DbContext`, and the ports of external systems are shared and live outside the feature folders. The whole tree is in
 the [module layout](../aiup-dotnet/skills/dotnet-service/references/module-layout.md) of `/dotnet-service`.
 
 ## Combinations
@@ -49,7 +53,7 @@ the [module layout](../aiup-dotnet/skills/dotnet-service/references/module-layou
 | Blazor, EF Core | `aiup-efcore`, `aiup-dotnet`, `aiup-blazor` | Service           |
 
 A use case is tested once, in the integration layer: `/dotnet-service-test` writes a test for every business rule and
-every alternative flow, through the real handler, data access class, and database. `/efcore-persistence-test` runs only
+every alternative flow, through the real handler, repository, and database. `/efcore-persistence-test` runs only
 for existing tests, for a query the integration layer cannot reach, or when the persistence layer is named.
 
 ## Installation

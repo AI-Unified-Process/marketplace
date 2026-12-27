@@ -93,7 +93,7 @@ its structure. Name the class `UC<id><Name>HandlerTest`, unless the project has 
   missing registration must fail the test. Nothing of the use case's own call chain is replaced, only the external
   systems and the clock.
 - **Boundaries:** a rule "the quantity is at least 1" gets 1 (allowed) and 0 (rejected), not 5 and -10.
-- **Messages:** compare the whole result (`Assert.Equal(new UC010_Result(null, "…"), result)`) or the full message;
+- **Messages:** compare the whole result (`Assert.Equal(new CreateOrderResult(null, "…"), result)`) or the full message;
   `Assert.Contains` proves less.
 - **An unavailable external system** passes through the handler as an exception: assert its type and message.
 - **Constraint violations** behind a check cannot be staged through the handler, because the check answers first. Report
@@ -113,7 +113,7 @@ other row.
 
 - Change production code to make a test pass — report the disagreement.
 - Weaken an assertion, delete it, or disable the test when the specification states the value.
-- Mock the data access class, a `DbContext`, or a handler of the use case.
+- Mock the repository, a `DbContext`, or a handler of the use case.
 - Use `UseInMemoryDatabase`, or SQLite in place of the production engine unless the project's tests already do.
 - Start a container per test class, or share one database between classes.
 - Reach a real external system or a provider's sandbox.

@@ -12,13 +12,13 @@ Use the content of the code block below; a copy written to disk takes the name `
 ```csharp
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain;
-using Shop.Features.UC010_CreateOrder;
+using Shop.Features.Orders;
 using Shop.Integrations.PaymentProvider;
 using Shop.Tests.Support;
 using Shop.Tests.TestData;
 using Shop.Tests.Traceability;
 
-namespace Shop.Tests.Features.UC010_CreateOrder;
+namespace Shop.Tests.Features.Orders;
 
 public class UC010CreateOrderHandlerTest(UC010CreateOrderHandlerTest.Fixture app)
     : IClassFixture<UC010CreateOrderHandlerTest.Fixture>, IAsyncLifetime
@@ -37,16 +37,16 @@ public class UC010CreateOrderHandlerTest(UC010CreateOrderHandlerTest.Fixture app
     [UseCase("UC-010")]
     public async Task Lists_the_available_products()
     {
-        var products = await app.HandleAsync<UC010_Query, List<UC010_Product>>(new UC010_Query());
+        var products = await app.HandleAsync<ListAvailableProductsQuery, List<AvailableProduct>>(new ListAvailableProductsQuery());
 
-        Assert.Equal([new UC010_Product(UC010TestData.Teapot, "Teapot", 39.50m)], products);
+        Assert.Equal([new AvailableProduct(UC010TestData.Teapot, "Teapot", 39.50m)], products);
     }
 
     [Fact]
     [UseCase("UC-010", BusinessRules = ["BR-003"])]
     public async Task Places_an_order()
     {
-        var result = await PlaceAsync(UC010TestData.Ada, new UC010_Item(UC010TestData.Teapot, 1));
+        var result = await PlaceAsync(UC010TestData.Ada, new CreateOrderItem(UC010TestData.Teapot, 1));
 
         Assert.Null(result.Error);
         await using var db = await app.CreateDbContextAsync();
@@ -67,13 +67,13 @@ public class UC010CreateOrderHandlerTest(UC010CreateOrderHandlerTest.Fixture app
     [UseCase("UC-010", BusinessRules = ["BR-003"])]
     public async Task Rejects_a_quantity_below_one() =>
         await AssertRejectedAsync("The quantity must be at least 1.",
-            await PlaceAsync(UC010TestData.Ada, new UC010_Item(UC010TestData.Teapot, 0)));
+            await PlaceAsync(UC010TestData.Ada, new CreateOrderItem(UC010TestData.Teapot, 0)));
 
     [Fact]
     [UseCase("UC-010", Scenario = "A2: Customer Blocked", BusinessRules = ["BR-002"])]
     public async Task Rejects_a_blocked_customer() =>
         await AssertRejectedAsync("Your account is blocked. Please contact support.",
-            await PlaceAsync(UC010TestData.BlockedBen, new UC010_Item(UC010TestData.Teapot, 1)));
+            await PlaceAsync(UC010TestData.BlockedBen, new CreateOrderItem(UC010TestData.Teapot, 1)));
 
     [Fact]
     [UseCase("UC-010", Scenario = "A3: Payment Declined")]
@@ -82,7 +82,7 @@ public class UC010CreateOrderHandlerTest(UC010CreateOrderHandlerTest.Fixture app
         app.Payments.DeclineNext();
 
         await AssertRejectedAsync("The payment was declined. Please use another card.",
-            await PlaceAsync(UC010TestData.Ada, new UC010_Item(UC010TestData.Teapot, 1)));
+            await PlaceAsync(UC010TestData.Ada, new CreateOrderItem(UC010TestData.Teapot, 1)));
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public class UC010CreateOrderHandlerTest(UC010CreateOrderHandlerTest.Fixture app
         app.Payments.FailNext();
 
         var error = await Assert.ThrowsAsync<PaymentProviderUnavailableException>(() =>
-            PlaceAsync(UC010TestData.Ada, new UC010_Item(UC010TestData.Teapot, 1)));
+            PlaceAsync(UC010TestData.Ada, new CreateOrderItem(UC010TestData.Teapot, 1)));
 
         Assert.Equal("The payment is not available at the moment. Please try again later.", error.Message);
         await AssertNoOrderAsync();
@@ -102,18 +102,18 @@ public class UC010CreateOrderHandlerTest(UC010CreateOrderHandlerTest.Fixture app
     [UseCase("UC-010")]
     public async Task Refuses_a_user_who_is_not_a_customer()
     {
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => app.HandleAsync<UC010_Command, UC010_Result>(
-            new UC010_Command(TestUsers.Clerk(), [new UC010_Item(UC010TestData.Teapot, 1)])));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => app.HandleAsync<CreateOrderCommand, CreateOrderResult>(
+            new CreateOrderCommand(TestUsers.Clerk(), [new CreateOrderItem(UC010TestData.Teapot, 1)])));
 
         await AssertNoOrderAsync();
     }
 
-    private Task<UC010_Result> PlaceAsync(long customerId, params UC010_Item[] items) =>
-        app.HandleAsync<UC010_Command, UC010_Result>(new UC010_Command(TestUsers.Customer(customerId), items));
+    private Task<CreateOrderResult> PlaceAsync(long customerId, params CreateOrderItem[] items) =>
+        app.HandleAsync<CreateOrderCommand, CreateOrderResult>(new CreateOrderCommand(TestUsers.Customer(customerId), items));
 
-    private async Task AssertRejectedAsync(string message, UC010_Result result)
+    private async Task AssertRejectedAsync(string message, CreateOrderResult result)
     {
-        Assert.Equal(new UC010_Result(null, message), result);
+        Assert.Equal(new CreateOrderResult(null, message), result);
         Assert.Empty(app.Payments.Charges);
         await AssertNoOrderAsync();
     }

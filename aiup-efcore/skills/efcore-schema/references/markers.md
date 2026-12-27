@@ -11,4 +11,4 @@ The rows this skill keeps in the Markers table of the stack file (`docs/architec
 | Layer | Skill | Kind | Marker to grep for |
 |-------|-------|------|--------------------|
 | Migration | efcore-schema | Code | `// UC-XXX BR-YYY:` in an `IEntityTypeConfiguration` class, directly above the `HasIndex(…).IsUnique()` or `HasCheckConstraint(…)` that enforces the rule |
-| Migration | efcore-schema | Name | `Domain/<Entity>.cs` with `<Entity>Configuration`; `Migrations/*_UC<id>_<Name>.cs` are generated and carry no marker |
+| Migration | efcore-schema | Name | `Domain/<Entity>.cs` with `<Entity>Configuration`; `Migrations/*_<Change>.cs` are generated and carry no marker |

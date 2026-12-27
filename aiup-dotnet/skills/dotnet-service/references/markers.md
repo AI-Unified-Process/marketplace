@@ -11,5 +11,5 @@ The rows this skill keeps in the Markers table of the stack file (`docs/architec
 | Layer | Skill | Kind | Marker to grep for |
 |-------|-------|------|--------------------|
 | Service | dotnet-service | Code | `// UC-XXX BR-YYY:` directly above the guard clause or validator rule that enforces the rule |
-| Service | dotnet-service | Code | `UC-XXX` in the doc comment of the handler that realizes a step or an alternative flow |
-| Service | dotnet-service | Name | `Features/UC<id>_<Name>/` with `UC<id>_Handler`, `UC<id>_QueryHandler`, `UC<id>_Command` |
+| Service | dotnet-service | Code | `UC-XXX` in the doc comment of the handler that realizes a step or an alternative flow; a shared handler names every use case it serves |
+| Service | dotnet-service | Name | `<Action>Handler`, `<Action>Command`, `<Action>Query` in `Features/<Feature>/`; in a project that names its slices by use case `UC<id>_Handler` |

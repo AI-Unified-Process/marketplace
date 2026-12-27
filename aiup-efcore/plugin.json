@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "aiup-efcore",
-  "version": "0.1.0",
-  "description": "AI Unified Process migration and persistence layers for .NET - Entity Framework Core entities, generated migrations, data access per use case, and its tests",
+  "version": "0.2.0",
+  "description": "AI Unified Process migration and persistence layers for .NET - Entity Framework Core entities, generated migrations, repositories, and its tests",
   "author": {
     "name": "Simon Martinelli",
     "email": "simon@martinelli.ch",

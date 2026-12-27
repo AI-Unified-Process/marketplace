@@ -164,10 +164,16 @@ reconcile them when the specification changes; it writes no new tests there unle
 
 ## Coming from aiup-blazor-dotnet
 
-The vertical slices stay: one use case is still one folder `Features/UC<id>_<Name>/`, and no file moves to another
-project. What changes is inside the folder. The combined `/implement` wrote rules and EF Core queries into the handler;
-the layer plugins write the queries into a class of their own next to it, `UC<id>_Data.cs`, and the handler keeps the
-rules. The [module layout](../aiup-dotnet/skills/dotnet-service/references/module-layout.md) shows the folder.
+No file moves to another project, and existing slices keep their folders and names (`Features/UC010_CreateOrder/`). What
+changes is inside the folder: the combined `/implement` wrote rules and EF Core queries into the handler; the layer
+plugins write the queries into a class of their own next to it (`UC010_Data.cs` in such a slice), and the handler keeps
+the rules.
+
+A new project names its code by the domain instead: `Features/Orders/` with `CreateOrderHandler` and `OrderRepository`, and
+the use case ids only in doc comments and markers. The
+[module layout](../aiup-dotnet/skills/dotnet-service/references/module-layout.md) shows the folder. To move an existing
+project to these names, rename it yourself and record the layout under `## Module layout` in
+`docs/architecture/stack.md`; the skills follow what is recorded there.
 
 | Combined plugin command | Layer plugins                                                                                                   |
 |-------------------------|-----------------------------------------------------------------------------------------------------------------|

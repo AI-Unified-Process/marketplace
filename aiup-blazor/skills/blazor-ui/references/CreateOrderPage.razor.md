@@ -4,12 +4,12 @@ Part of the AI Unified Process — https://unifiedprocess.ai
 Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 -->
 
-# UC010_Page.razor
+# CreateOrderPage.razor
 
 The page of one use case, wrapped in Markdown so that every skill host installs it: the markup and the code-behind.
 `_Imports.razor` of the application holds `@using Microsoft.AspNetCore.Authorization`.
 
-## Features/UC010_CreateOrder/UC010_Page.razor
+## Features/Orders/CreateOrderPage.razor
 
 ```razor
 @page "/orders/new"
@@ -65,7 +65,7 @@ else
 }
 ```
 
-## Features/UC010_CreateOrder/UC010_Page.razor.cs
+## Features/Orders/CreateOrderPage.razor.cs
 
 ```csharp
 using System.ComponentModel.DataAnnotations;
@@ -74,24 +74,24 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Shop.Common;
 using Shop.Integrations;
 
-namespace Shop.Features.UC010_CreateOrder;
+namespace Shop.Features.Orders;
 
 /// <summary>UC-010 Create Order.</summary>
-public sealed partial class UC010_Page : IDisposable
+public sealed partial class CreateOrderPage : IDisposable
 {
-    [Inject] private IUseCaseHandler<UC010_Query, List<UC010_Product>> Products { get; set; } = default!;
-    [Inject] private IUseCaseHandler<UC010_Command, UC010_Result> Orders { get; set; } = default!;
+    [Inject] private IUseCaseHandler<ListAvailableProductsQuery, List<AvailableProduct>> Products { get; set; } = default!;
+    [Inject] private IUseCaseHandler<CreateOrderCommand, CreateOrderResult> Orders { get; set; } = default!;
     [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
 
     private readonly CancellationTokenSource leaving = new();
     private OrderForm form = new();
-    private List<UC010_Product>? products;
+    private List<AvailableProduct>? products;
     private string? error;
     private string? confirmation;
     private bool saving;
 
     protected override async Task OnInitializedAsync() =>
-        products = await Products.HandleAsync(new UC010_Query(), leaving.Token);
+        products = await Products.HandleAsync(new ListAvailableProductsQuery(), leaving.Token);
 
     private async Task PlaceOrderAsync()
     {
@@ -102,7 +102,7 @@ public sealed partial class UC010_Page : IDisposable
         {
             var user = (await AuthState).User;
             var result = await Orders.HandleAsync(
-                new UC010_Command(user, [new UC010_Item(form.ProductId!.Value, form.Quantity)]), leaving.Token);
+                new CreateOrderCommand(user, [new CreateOrderItem(form.ProductId!.Value, form.Quantity)]), leaving.Token);
             error = result.Error;
             if (result.OrderId is not null)
             {

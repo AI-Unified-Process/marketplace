@@ -2,7 +2,7 @@
 name: efcore-persistence
 description: >
   Builds the persistence layer of a use case (UC-XXX) with Entity Framework Core in a .NET application of vertical
-  slices: one data access class per use case, UC<id>_Data, next to the handler in Features/UC<id>_<Name>/, that
+  slices: one repository per feature, OrderRepository, next to the handlers in Features/<Feature>/, that
   opens a DbContext per call from IDbContextFactory, with LINQ projections into records, paging and dynamic
   filters, conditional updates with ExecuteUpdateAsync, optimistic locking when the entity has a version, and
   UC-XXX BR-YYY markers on the query conditions that enforce a business rule. An atomic write is one method, so
@@ -22,8 +22,8 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 
 ## Instructions
 
-Implement the persistence layer of use case $ARGUMENTS with Entity Framework Core: the data access class of the slice
-and the records the handler needs to read and write the data of the use case. Do not create tests;
+Implement the persistence layer of use case $ARGUMENTS with Entity Framework Core: the repository of the feature
+and the records the handlers need to read and write the data of the use case. Do not create tests;
 `/efcore-persistence-test` and the integration layer's test skill follow.
 
 If the MicrosoftLearn MCP server is configured, use it for EF Core lookups; otherwise rely on your own knowledge and
@@ -42,7 +42,7 @@ lives in and leave the value out.
 
 - **Consumes:** the Handover of `efcore-schema` (the entities, columns, and constraints of this run), or the existing
   entity classes and `DbContext`.
-- **Produces:** the data access class of the use case and the records it returns and accepts. The Handover lists the
+- **Produces:** the methods of the use case in the repository of its feature and the records it returns and accepts. The Handover lists the
   method signatures and records the service layer calls.
 - **Never touches:** the entity classes, configurations, and migrations (a missing table or column goes back to
   `/efcore-schema UC-XXX`), the handlers, clients, and pages, tests, and anything under `docs/` other than the Markers
@@ -73,58 +73,67 @@ in the module layout reference of `aiup-dotnet` first (locate it with a glob for
 `**/*dotnet-service/references/module-layout.md`; the skill folder may carry a host prefix such as
 `tessl__dotnet-service`).
 
-In a project of vertical slices, the data access of a use case is the file `UC<id>_Data.cs` in the slice folder
-`Features/UC<id>_<Name>/`, next to the handler. It is a class of its own: the handler holds the rules and no query,
-this class holds the queries and no rule. **Every slice owns its queries.** Do not reuse the data class of another use
-case, and do not collect the queries of several use cases in a shared one: two use cases that read the same table need
-different columns, and a shared query ties them together. The entity classes and the `DbContext` are what the slices
-share.
+In a project of vertical slices, the data access is one repository per feature folder, named after the aggregate the
+feature is about: `Features/Orders/OrderRepository.cs`, next to the handlers. The handlers hold the rules and no query,
+the repository holds the queries and no rule. **The name carries no use case id**, because several use cases share the
+class; its doc comment lists the ids it serves.
 
-A project that already has repositories (`OrderRepository`, a specification pattern) keeps them: add the use case's
-methods there, and say so in the Handover. The rest of this skill then applies to those classes.
+- **A use case adds methods to the existing repository.** Search it first and reuse a method that returns what the use
+  case needs. Never create a second repository for the same aggregate.
+- **Two use cases that need different columns get two methods with their own records.** Do not widen a record another use
+  case reads only to save a query.
+- **Before you change an existing method**, look up its callers: the change must be right for every use case that uses
+  it. When it is not, add a method.
+- The repository also holds the reads its commands need from other aggregates, such as the products an order can
+  contain. When another feature's repository already offers exactly that read, name it in the Handover instead of
+  writing it again. A write to an aggregate always goes through its own repository.
 
-## The Data Access Class
+A project with its own convention keeps it: repositories in a folder of their own, a specification pattern, or a data
+class per use case (`UC010_Data`). Add the use case's methods there, and say so in the Handover. The rest of this skill
+then applies to those classes.
+
+## The Repository
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
 using Shop.Data;
 using Shop.Domain;
 
-namespace Shop.Features.UC010_CreateOrder;
+namespace Shop.Features.Orders;
 
-public sealed record UC010_Product(long Id, string Name, decimal Price);
+public sealed record AvailableProduct(long Id, string Name, decimal Price);
 
-public sealed record UC010_Customer(long Id, bool Blocked);
+public sealed record OrderingCustomer(long Id, bool Blocked);
 
-public sealed record UC010_NewOrder(long CustomerId, string ChargeId, DateTimeOffset PlacedAt, List<UC010_NewItem> Items);
+public sealed record NewOrder(long CustomerId, string ChargeId, DateTimeOffset PlacedAt, List<NewOrderItem> Items);
 
-public sealed record UC010_NewItem(long ProductId, int Quantity, decimal UnitPrice);
+public sealed record NewOrderItem(long ProductId, int Quantity, decimal UnitPrice);
 
-/// <summary>The data access of UC-010 Create Order.</summary>
-public sealed class UC010_Data(IDbContextFactory<AppDbContext> dbFactory)
+/// <summary>The data access of the orders. Serves UC-010.</summary>
+public sealed class OrderRepository(IDbContextFactory<AppDbContext> dbFactory)
 {
-    public async Task<List<UC010_Product>> ListAvailableProductsAsync(CancellationToken cancellationToken)
+    public async Task<List<AvailableProduct>> ListAvailableProductsAsync(CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         return await db.Products
             // UC-010 BR-004: Only available products can be ordered.
             .Where(p => p.Available)
             .OrderBy(p => p.Name).ThenBy(p => p.Id)
-            .Select(p => new UC010_Product(p.Id, p.Name, p.Price))
+            .Select(p => new AvailableProduct(p.Id, p.Name, p.Price))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<UC010_Customer?> FindCustomerAsync(long id, CancellationToken cancellationToken)
+    public async Task<OrderingCustomer?> FindCustomerAsync(long id, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         return await db.Customers
             .Where(c => c.Id == id)
-            .Select(c => new UC010_Customer(c.Id, c.Blocked))
+            .Select(c => new OrderingCustomer(c.Id, c.Blocked))
             .SingleOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>Stores the order with its items in one transaction and returns its id.</summary>
-    public async Task<long> InsertOrderAsync(UC010_NewOrder order, CancellationToken cancellationToken)
+    public async Task<long> InsertOrderAsync(NewOrder order, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var entity = new Order
@@ -159,8 +168,9 @@ public sealed class UC010_Data(IDbContextFactory<AppDbContext> dbFactory)
 - **Limit records to their owner in the query.** When a rule lets the actor see only their own records, the method takes
   the owner's id and the `Where` contains it. The caller cannot forget it.
 - **Pass the `CancellationToken`** to every asynchronous call.
-- Name the class after the use case and name the use case in its doc comment, as above. The handler's registration
-  method registers it (`AddScoped<UC010_Data>()`); add the line when the registration exists already.
+- Name the class after the aggregate, and add the use case's id to its doc comment, as above
+  (`Serves UC-010, UC-014.`). The registration method of the feature registers it (`AddScoped<OrderRepository>()`); add
+  the line when the registration exists already.
 
 ## Transactions
 
@@ -211,7 +221,7 @@ here, by the name of the constraint, so that no provider type reaches the handle
 
 ```csharp
 /// <summary>Stores the customer; null when the email address is taken.</summary>
-public async Task<long?> InsertCustomerAsync(UC001_NewCustomer customer, CancellationToken cancellationToken)
+public async Task<long?> InsertCustomerAsync(NewCustomer customer, CancellationToken cancellationToken)
 {
     await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
     var entity = new Customer { Name = customer.Name, Email = customer.Email };
@@ -262,9 +272,9 @@ other row.
 
 1. Read the inputs — see "Run Directly or from /use-case-implement" — and the Handover of `efcore-schema` when there is
    one.
-2. Locate the code — see "Where the Code Lives". When the use case is already implemented, reconcile the existing data
-   class in place. When its queries sit in the handler, move them into the data class only if this run changes them, and
-   say so.
+2. Locate the code — see "Where the Code Lives". When the use case is already implemented, reconcile its
+   methods in place. When its queries sit in the handler, move them into the repository only if this run changes them,
+   and say so.
 3. A table or column the use case needs that the model lacks goes back to `/efcore-schema UC-XXX`; do not work around
    it.
 4. List the reads and writes the use case needs: every list, detail, and form the steps show, every row a step creates,
@@ -281,15 +291,15 @@ other row.
 
 ```text
 Handover from efcore-persistence (UC-010)
-- UC010_Data — src/Shop/Features/UC010_CreateOrder/UC010_Data.cs
-  - ListAvailableProductsAsync(CancellationToken): Task<List<UC010_Product>>           — steps 1 and 3, BR-004
-  - FindCustomerAsync(long id, CancellationToken): Task<UC010_Customer?>               — null: unknown id
-  - InsertOrderAsync(UC010_NewOrder, CancellationToken): Task<long>                    — order and items, one transaction
-- Records UC010_Product(Id, Name, Price), UC010_Customer(Id, Blocked), UC010_NewOrder(CustomerId, ChargeId, PlacedAt,
-  Items), UC010_NewItem(ProductId, Quantity, UnitPrice)
+- OrderRepository — src/Shop/Features/Orders/OrderRepository.cs
+  - ListAvailableProductsAsync(CancellationToken): Task<List<AvailableProduct>>           — steps 1 and 3, BR-004
+  - FindCustomerAsync(long id, CancellationToken): Task<OrderingCustomer?>               — null: unknown id
+  - InsertOrderAsync(NewOrder, CancellationToken): Task<long>                    — order and items, one transaction
+- Records AvailableProduct(Id, Name, Price), OrderingCustomer(Id, Blocked), NewOrder(CustomerId, ChargeId, PlacedAt,
+  Items), NewOrderItem(ProductId, Quantity, UnitPrice)
 - Violations: none translated; order_item_quantity_ck passes through
 - Markers: UC-010 BR-004 above the availability condition
-- To register: AddScoped<UC010_Data>()   (when the slice has no registration method yet)
+- To register: AddScoped<OrderRepository>()   (when the feature has no registration method yet)
 Nothing to do: <reason>   (when the existing data access already serves the use case)
 ```
 

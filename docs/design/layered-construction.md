@@ -150,12 +150,15 @@ layer plugins can. Rules that hold it together:
   `aiup-blazor-dotnet`. That plugin first stayed combined, because its Vertical Slice Architecture keeps the handler and
   the data access of a use case together, and layers in folders of their own would pull them apart. The two do not
   exclude each other: the slice is a folder, a layer is a file in it. Every layer skill writes its own files into
-  `Features/UC<id>_<Name>/`, and only the queries leave the handler, for `UC<id>_Data.cs` next to it. So a use case is still
-  found, changed, and deleted in one place, and a .NET project gets the stack file, the Handovers, the external systems
+  `Features/<Feature>/`, and only the queries leave the handler, for a repository next to it. So the code of a feature is
+  still found in one place, and a .NET project gets the stack file, the Handovers, the external systems
   table, and the shared coverage audit. What differs from the other stacks:
-  - The data access class belongs to one use case, not to an aggregate, and is never shared; the slices share the
-    entities and the `DbContext`.
-  - The data access class opens a `DbContext` per call from `IDbContextFactory`, because a scoped context lives as long as
+  - **Names follow the domain, not the use case.** Version 0.1.0 took over the names of the combined plugin
+    (`Features/UC010_CreateOrder/UC010_Handler.cs`) and forbade sharing. That is wrong as soon as a handler serves a second
+    use case. Since 0.2.0 the folder is the aggregate (`Orders`), the class the action (`CreateOrderHandler`), and the
+    ids are in doc comments and markers, as in Java, where a service or a repository also serves several use cases.
+    Test classes keep the id. An existing project keeps its names; the Markers rows hold both forms.
+  - The repository opens a `DbContext` per call from `IDbContextFactory`, because a scoped context lives as long as
     a Blazor circuit. It therefore owns the transaction, as with Drizzle: an atomic write is one method.
   - A Blazor page runs in the application's process, but bUnit tests that replace the handler are fast and show what the
     page decides, while a full stack below bUnit would still skip router and authorization. So its Tests run value is
