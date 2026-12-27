@@ -145,7 +145,7 @@ there:
    `/spring-boot-test` classes are named `UC<id><Name>Test`, while new API tests are `UC<id><Name>ApiTest`. On the NestJS stack the
    tests are found by their `describe('UC-XXX: …')` block: existing `*.e2e-spec.ts` and `*.spec.ts` files stay where
    they are, and specs with stubbed repositories count as tests below the integration layer.
-3. **`/use-case-coverage UC-XXX`** audits the result and suggests the next `**Status:**` value. Service and repository tests
+3. **`/use-case-coverage UC-XXX`** audits the result, suggests the next `**Status:**` value, and sets it after your yes. Service and repository tests
    the combined plugin wrote are not gaps; they are reconciled when their layer runs and otherwise left in place.
 
 Tests the combined plugin wrote below the new integration layer stay valid. `/use-case-test` runs their layer only to

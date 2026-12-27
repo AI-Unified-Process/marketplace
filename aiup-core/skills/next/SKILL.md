@@ -106,6 +106,7 @@ Some steps need a person, not a command. Say so plainly:
 |-----------------------------------------|---------------------------------------------------------------------------|
 | `/open-questions answer OQ-XXX`         | the person the question is for (product owner, business analyst, architect) answers it; the skill records it |
 | `/spec-review UC-XXX` on a `Draft` use case | the review runs as a command; when it says ready, the author sets `**Status:** Reviewed` |
+| `/spec-review UC-XXX` on a changed `Approved` use case | a person first judges whether the change is wording only; then they accept it with `spec_lint.py --update-baseline`. Otherwise they set `**Status:** Draft` and commit it before the review, and the product owner approves the new text |
 | `Approval of UC-XXX`                    | the product owner decides; they set `**Status:** Approved`, or send it back to `Draft` with what is missing. No command runs |
 | `/acceptance-protocol`                  | testers run the acceptance; the skill writes the protocol and records their results |
 | `/use-case-coverage UC-XXX <units>` on a changed use case | a person first judges whether the change is wording only; then they accept it with `spec_lint.py --update-baseline` and no audit runs |
@@ -136,6 +137,7 @@ first, so work that has started is finished before new work begins.
 | Construction | a test case is `Approved`, every use case it chains is implemented, and the stack has an E2E layer | `/test-case-implement TC-XXX` |
 | Construction | an `Approved` use case names a secondary actor that `## External systems` does not list and no use case has as primary actor | `/stack` |
 | Construction | a use case is `Approved`                                                  | `/use-case-implement UC-XXX`                        |
+| Construction | a use case at `Approved` changed after its status was set (it is not offered for implementation) | back to `Draft`, `/spec-review UC-XXX`, then a new approval; or the person's acceptance of a wording change |
 | Construction | a use case is `Reviewed`                                                  | `Approval of UC-XXX`: the product owner's decision  |
 | Construction | a use case at `Reviewed` changed after its status was set                 | `/spec-review UC-XXX`, then `Reviewed` anew         |
 | Construction | a use case is `Draft`                                                     | `/spec-review UC-XXX`, then `Reviewed`              |

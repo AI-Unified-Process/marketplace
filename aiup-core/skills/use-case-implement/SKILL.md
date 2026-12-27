@@ -209,7 +209,7 @@ SKILL.md). Both have the same three sections: *The agent decides alone*, *The ag
   **Decisions**. A library, a build plugin, or a package with a version of its own is asked first.
 - **Never** — do not take the decision, also when a request implies it; report what would have to change and who
   changes it: `/use-case-spec` or `/requirements` for a specification, the team for an ADR, the user for the status
-  line (the coverage audit only suggests the next value).
+  line (the coverage audit suggests the next value, and its skill sets it after a yes).
 - A decision no rule names, or one two rules claim (a label is decided alone, a message with business meaning is
   asked first), is asked first.
 

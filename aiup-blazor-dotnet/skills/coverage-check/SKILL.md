@@ -10,8 +10,8 @@ description: >
   UC-001 completely tested", "audit the use case", "show me the coverage
   matrix", "do a traceability check", "what is still missing for UC-001", or
   "can I set the status to Tested". This is specification coverage, not line
-  coverage from a coverage report. It reports only — it writes no code, no
-  tests, and no files. When the user wants the gaps closed rather than listed,
+  coverage from a coverage report. It reports only — it writes no code and no
+  tests, and sets the status only after a yes. When the user wants the gaps closed rather than listed,
   use /implement, /dotnet-test, /bunit-test, or /playwright-test instead.
 ---
 
@@ -112,8 +112,13 @@ with a verdict, say so underneath it and leave the row alone.
 - The agent cannot run builds or tests. Before repeating a `Tested` suggestion for a use case, ask
   whether the suite passes. A test case's `Automated` says the journey is automated, not that it
   passes; pass it on without asking, and never claim the journey was run.
-- Pass the `### Suggested status` on as a suggestion, and name the line that would change. Do not
-  edit the specification's `**Status:**` line as part of this report.
+- Pass the `### Suggested status` on, and name the line that would change. When all of this holds, ask once whether to
+  set it: a full audit of the use case (mode `both`, not work in progress), `Implemented` or `Tested` suggested, a
+  value ahead of the current one, and the current one at `Approved` or later; for `Tested` also a green run of the
+  test suite, as the user confirmed. In a sweep, ask once for all of them. After a yes, change the value of the first `**Status:**` line only, in the language of the
+  specification (`Implementiert`, `Getestet`), and remind the user to commit it. Without a yes, or when no one can
+  answer, leave the line alone. Every other status, and any step back, stays the user's to set. A test case's
+  `Automated` is a suggestion only.
 - Open questions are not yours to close: offer `/open-questions answer OQ-XXX` for an `Open` one
   and the skill that resolves an `Answered` one, and never record a gap of the report as a question.
 
@@ -182,7 +187,8 @@ thirty audits**:
 
 ## DO NOT
 
-- Do not write or edit code, tests, or specifications — including the `**Status:**` line.
+- Do not write or edit code, tests, or specifications. The one exception is the value of a use case's `**Status:**`
+  line, only after the user's yes (see [After the Report](#after-the-report)).
 - Do not restate or paraphrase the agent's audit checklist in this file; `agents/uc-coverage.md`
   owns it.
 - Do not soften, upgrade, or drop a verdict, and do not present a summary in place of the matrix.
