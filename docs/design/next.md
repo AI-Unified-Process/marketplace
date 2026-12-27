@@ -39,7 +39,9 @@ specifications.)
   review report, a coverage report, or a conversation. A ready review is recorded by the author, who sets `Draft` to
   `Reviewed`; a `Reviewed` use case then waits for the product owner's approval, a step for a person that the script
   names without a slash (`Approval of UC-002`), and no longer for `/spec-review`. A `Reviewed` use case changed since
-  its status was committed (`SPEC_CHANGED_AFTER_STATUS`) is reviewed again. A receipt that stores the verdict outside
+  its status was committed (`SPEC_CHANGED_AFTER_STATUS`) is reviewed again, and so is a
+  changed `Approved` one, which is not offered for implementation until the new text is approved. A receipt that
+  stores the verdict outside
   `docs/` was proposed and declined: it would make `/spec-review` write state, and the semantic verdict it stored is
   not deterministic. Open findings stay with `/spec-review`'s own hand-off to the skill that owns the fix.
 - **Changed use cases are one step, a person first (#83).** A use case at `Implemented` or later that changed after

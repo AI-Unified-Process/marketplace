@@ -265,23 +265,26 @@ The `**Status:**` line of a use case says how far it has come. Either language i
 
 | Status      | German        | Meaning                                                                    | How it gets there                                                                                      |
 |-------------|---------------|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| Draft       | Entwurf       | Initial version, still being written.                                      | `/use-case-spec` writes the specification; `/reverse-engineer` always starts here.                     |
+| Draft       | Entwurf       | Initial version, still being written.                                      | `/use-case-spec` writes the specification; `/reverse-engineer` always starts here. `/use-case-spec` sets a `Reviewed` or `Approved` use case back here when it changes the content. |
 | Reviewed    | Geprüft       | Complete and checked by the author, awaiting the product owner's approval. | You set it once `/spec-review UC-XXX` ends with **Ready for Approved**.                                |
 | Approved    | Genehmigt     | Reviewed and approved for implementation.                                  | The product owner sets it, once `/spec-review UC-XXX` ends with **Ready for Approved**.                |
-| Implemented | Implementiert | Implementation complete, pending testing.                                  | You set it when the coverage audit suggests it; the generation workflows set it in their pull request. |
-| Tested      | Getestet      | All tests pass, pending final acceptance.                                  | You set it when the coverage audit suggests it; the generation workflows set it in their pull request. |
+| Implemented | Implementiert | Implementation complete, pending testing.                                  | The coverage audit suggests it and sets it after your yes; the generation workflows set it in their pull request. |
+| Tested      | Getestet      | All tests pass, pending final acceptance.                                  | The coverage audit suggests it and sets it after your yes; the generation workflows set it in their pull request. |
 | Done        | Abgeschlossen | Fully implemented, tested, and accepted.                                   | `/acceptance-protocol close` sets it after you confirm.                                                |
 | Obsolete    | Obsolet       | No longer valid, superseded by another use case.                           | You set it when the use case no longer applies.                                                        |
 
-After a specification is written, no skill changes this line except `/acceptance-protocol close`, which sets `Done`.
-The generation workflows are the other exception: the Werkstatt (see [Werkstatt](werkstatt.md)) and `aiup-generate`
+After a specification is written, three skills change this line: `/use-case-spec` sets a `Reviewed` or `Approved` use
+case back to `Draft` when it changes the content, because nobody has reviewed or approved the new text; the coverage
+audit's skill sets `Implemented` or `Tested` after your yes; and `/acceptance-protocol close` sets `Done` after you
+confirm. The generation workflows change it too: the Werkstatt (see [Werkstatt](werkstatt.md)) and `aiup-generate`
 move a finished use case forward to `Implemented` or `Tested` in the same pull request as its code, forward only and in
 the language of the specification, so the new status arrives only when someone merges the pull request.
 `aiup-generate` does not advance the status when the skill only recorded open questions or a blocking question names
 the use case. The
 implementation and test skills leave the line alone, and the coverage audit (`/use-case-coverage` with layer plugins, `/coverage-check` in
-the deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq` and `aiup-angular-jpa`) only suggests the next value: `Implemented` when the implementation is complete, `Tested` when the tests are complete too
-and the suite passes. It never suggests `Done`, because acceptance is not visible in code, and never `Tested` while a
+the deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq` and `aiup-angular-jpa`) suggests the next value: `Implemented` when the implementation is complete, `Tested` when the tests are complete too
+and the suite passes. `/use-case-coverage` and the `/coverage-check` of
+`aiup-blazor-dotnet` then ask once whether to set the value, and change nothing without a yes. It never suggests `Done`, because acceptance is not visible in code, and never `Tested` while a
 blocking open question holds the use case. The deprecated `aiup-nestjs-nextjs` has no audit, so there you
 decide from the code and the tests.
 
@@ -294,12 +297,15 @@ The status also decides what the skills do with a use case:
 - At `Tested`, it enters `/acceptance-protocol` and the user guide; `/user-guide` covers `Tested` and `Done`.
 - At `Done`, `/release-notes` lists it.
 
-A status holds for the text it was set on. When a use case at `Reviewed`, `Implemented`, or later, or a requirement
+A status holds for the text it was set on. When a use case at `Reviewed` or later, or a requirement
 it links, is changed afterwards, `/spec-review` warns (`SPEC_CHANGED_AFTER_STATUS`, from the Git history) and names
-what changed, element by element. `/next` names the spec review for a `Reviewed` use case; for a later one it lists
+what changed, element by element. `/next` names the spec review for a `Reviewed` or `Approved` use case, and does not offer a
+changed `Approved` one for implementation; for a later one it lists
 every changed use case in one step, with a coverage audit narrowed to the units the change reaches
-(`/use-case-coverage UC-003 BR-002 NFR-004`), or the full audit when it reaches the whole use case. `/use-case-spec`,
-which made the change, suggests the status that fits it. No skill sets the status back:
+(`/use-case-coverage UC-003 BR-002 NFR-004`), or the full audit when it reaches the whole use case. `/use-case-spec`
+sets a `Reviewed` or `Approved` use case back to `Draft` when it changes the content; commit that `Draft`, so that the
+Git history shows the new approval. From `Implemented` on it only suggests a status, and no skill sets it back,
+because the change may be wording only and the audit of the change needs the old commit to compare with:
 when the review or the audit finds gaps, you do; when the review says ready again, you commit `Reviewed` anew; and when
 you judge the change wording only, or the audit confirms the use case, you accept that state with
 `spec_lint.py --update-baseline`.
@@ -447,7 +453,7 @@ reference but does not. The coverage audit treats each linked NFR and constraint
   `docs/open_questions.md`); and a new library or dependency or a deviation from an accepted ADR, which have no
   element of the specification and are asked and reported only.
 - **The agent never** changes a specification, requirement, ADR, or the glossary on its own, changes an existing test
-  to make it pass, or sets a status line.
+  to make it pass, or sets a status line while it implements or tests.
 
 A team tightens or loosens the first two sections in `docs/architecture/decision-rights.md` (`/stack` never asks
 about it: it creates the file from the defaults when you ask for it, and names that in its report); the "never" rules always apply, and a decision no rule names is asked first.
@@ -491,8 +497,8 @@ specification into a list of coverage units — every main success scenario step
 postcondition, and linked NFR and constraint — and maps each one onto the code and the tests that realize it.
 
 It reports gaps (a unit with no code or no test), drift (code or tests the specification no longer describes), and the
-specification's justified next `**Status:**` value. It never edits a file, and neither does the front door that runs
-it, apart from the HTML page you ask for with `html`: you decide which gaps to close and run `/use-case-implement` or
+specification's justified next `**Status:**` value. It never edits a file, and the front door that runs it writes only
+the HTML page you ask for with `html` and, after your yes, the `**Status:**` line of a use case: you decide which gaps to close and run `/use-case-implement` or
 `/use-case-test` for them.
 
 The implementation and testing skills do not run the audit themselves — each run re-reads the specification and the
@@ -510,7 +516,8 @@ With `html`, a bundled script renders the report shown in the chat as a self-con
 open in a browser; the model writes no HTML itself, so the page shows the same verdicts as the chat.
 
 A use case whose coverage matrix is complete in both columns is the point at which `**Status:** Tested` is justified.
-That is what `/use-case-coverage UC-001` is for; the skill reports the justified status but leaves the line to you.
+That is what `/use-case-coverage UC-001` is for; the skill reports the justified status and sets it only after your yes. The
+`/coverage-check` of `aiup-blazor-dotnet` does the same; that of the other deprecated plugins only reports it.
 
 The agent reads the markers from `docs/architecture/stack.md`. The deprecated `aiup-blazor-dotnet`,
 `aiup-vaadin-jooq` and `aiup-angular-jpa` run the same audit with their own `/coverage-check` and `uc-coverage` agent,

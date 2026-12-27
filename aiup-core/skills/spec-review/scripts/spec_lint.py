@@ -72,7 +72,7 @@ paths in the sibling use-case-spec and test-case skill folders, with this
 folder's host prefix (e.g. tessl__use-case-spec next to tessl__spec-review). When a sibling is not installed,
 its checks are skipped and an INFO finding says so.
 
-With Git history, a use case at Reviewed, or at Implemented or later, is
+With Git history, a use case at Reviewed, Approved, or later is
 compared with the commit that set its status: when it or a requirement it
 links says something else now, SPEC_CHANGED_AFTER_STATUS warns. It names
 the change element by element (Step 3, A2 new, BR-001, a requirement link,
@@ -2073,8 +2073,8 @@ def changed_elements(then, now, then_rids, now_rids, rewritten):
 
 
 def check_changed_after_status(project, specs):
-    """A use case at Reviewed still says what was reviewed, and one at
-    Implemented or later what was built.
+    """A use case at Reviewed still says what was reviewed, one at Approved
+    what was approved, and one at Implemented or later what was built.
 
     The commit that gave the use case its current status is when the status
     was set; the use case and the requirements it links are compared with
@@ -2090,8 +2090,8 @@ def check_changed_after_status(project, specs):
     change is reported again.
     """
     built = {uid: spec for uid, spec in specs.items() if status_of(
-        spec.status, UC_STATUS) in ("Reviewed", "Implemented", "Tested",
-                                    "Done")}
+        spec.status, UC_STATUS) in ("Reviewed", "Approved", "Implemented",
+                                    "Tested", "Done")}
     docs = project.docs
     if not built or git_output(docs, "rev-parse", "--git-dir") is None:
         return
@@ -2121,8 +2121,11 @@ def check_changed_after_status(project, specs):
                                         rewritten)
         if not parts:
             continue
-        reviewed = status_of(spec.status, UC_STATUS) == "Reviewed"
-        if reviewed:
+        status = status_of(spec.status, UC_STATUS)
+        unbuilt = status in ("Reviewed", "Approved")
+        if status == "Approved":
+            action = "run the spec review and approve it again"
+        elif unbuilt:
             action = "run the spec review again"
         elif scope is None:
             action = "run the coverage audit again"
@@ -2139,7 +2142,7 @@ def check_changed_after_status(project, specs):
                     + " (state " + hashlib.sha1(
                         state.encode("utf-8")).hexdigest()[:8] + ")",
                     {"commit": commit[:7], "changes": parts,
-                     "scope": None if reviewed else scope})
+                     "scope": None if unbuilt else scope})
 
 
 def lint(docs, validator, bpmn):
@@ -2970,13 +2973,16 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
     # Construction progress: the use case closest to Done first. Layer
     # plugins build nothing without the stack file.
     ids = by_status.get("Implemented", [])
-    approved = by_status.get("Approved", [])
     built = plugin or stack is not None
     details = {f.element: f.details or {} for f in codes.get(
         "SPEC_CHANGED_AFTER_STATUS", [])}
     changed = sorted(details)
-    # A Reviewed use case that changed needs the review again, not the audit.
-    stale = [uid for uid in changed if statuses[uid] == "Reviewed"]
+    # A Reviewed or Approved use case that changed needs the review again,
+    # not the audit; an Approved one is not built before it is approved anew.
+    stale = [uid for uid in changed
+             if statuses[uid] in ("Reviewed", "Approved")]
+    approved = [uid for uid in by_status.get("Approved", [])
+                if uid not in stale]
     changed = [uid for uid in changed if uid not in stale]
     if changed and built:
         # Every changed use case in one step (#83): wording only is a
@@ -3045,6 +3051,8 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
                     "systems does not list; record it if it is a system our "
                     "system calls")
                 break
+    reapprove = [uid for uid in stale if statuses[uid] == "Approved"]
+    rereview = [uid for uid in stale if uid not in reapprove]
     if approved and built:
         add("Construction", implement + " " + approved[0], approved,
             approved[0] + " is Approved")
@@ -3058,10 +3066,18 @@ def next_step(docs, validator, bpmn, anchors, plugin=None, baseline=None):
             "Reviewed and waits for the product owner, who sets it to "
             "Approved once /spec-review " + uid + " has said Ready for "
             "Approved")
-    if stale:
-        add("Construction", "/spec-review " + stale[0], stale, stale[0]
+    if reapprove:
+        uid = reapprove[0]
+        add("Construction", "/spec-review " + uid, reapprove, uid
+            + " changed after it was set to Approved (" + ", ".join(
+                details[uid].get("changes", [])) + "); set it back to Draft "
+            "and commit that, so that the product owner approves the new "
+            "text; wording only is accepted with --update-baseline")
+    if rereview:
+        uid = rereview[0]
+        add("Construction", "/spec-review " + uid, rereview, uid
             + " changed after it was set to Reviewed (" + ", ".join(
-                details[stale[0]].get("changes", [])) + "); once the review "
+                details[uid].get("changes", [])) + "); once the review "
             "says it is ready again, commit the Reviewed status anew")
     drafts = by_status.get("Draft", [])
     if drafts:
@@ -5191,6 +5207,43 @@ endlegend
                     or "Approval of UC-001" in got:
                 failures.append("next: a changed Reviewed use case needs the "
                                 "review again, got " + str(got))
+            # The same for an Approved one: it is not built before the new
+            # text is approved, unless a person accepts the change.
+            with open(uc1, encoding="utf-8") as handle:
+                text = handle.read()
+            with open(uc1, "w", encoding="utf-8") as handle:
+                handle.write(text.replace("**Status:** Reviewed",
+                                          "**Status:** Approved", 1))
+            git_fixture(root, "add", "-A")
+            git_fixture(root, "commit", "-q", "-m", "approved")
+            got = next_commands(root, validator, bpmn, anchors)
+            if "/use-case-implement UC-001" not in got:
+                failures.append("next: an unchanged Approved use case is "
+                                "built, got " + str(got))
+            with open(uc1, "a", encoding="utf-8") as handle:
+                handle.write("\n- Another rule.\n")
+            stale = [f for f in lint(root, validator, bpmn)
+                     if f.code == "SPEC_CHANGED_AFTER_STATUS"]
+            if [(f.severity, f.element) for f in stale] \
+                    != [(WARN, "UC-001")] or "approve it again" \
+                    not in stale[0].message:
+                failures.append("changed: an Approved use case changed since "
+                                "should ask for a new approval, got "
+                                + str(stale))
+            got = next_commands(root, validator, bpmn, anchors)
+            if got[:1] != ["/spec-review UC-001"] \
+                    or "/use-case-implement UC-001" in got:
+                failures.append("next: a changed Approved use case is not "
+                                "built before it is approved again, got "
+                                + str(got))
+            accepted = os.path.join(root, ".spec-lint-baseline.json")
+            write_baseline(accepted, lint(root, validator, bpmn), root)
+            if "/use-case-implement UC-001" not in [
+                    c["command"] for c in next_step(
+                        root, validator, bpmn, anchors,
+                        baseline=accepted)["pending"]]:
+                failures.append("next: an accepted change of an Approved use "
+                                "case does not hold it back")
 
     with tempfile.TemporaryDirectory() as root:
         write_fixture(root, CLEAN)

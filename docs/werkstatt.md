@@ -94,8 +94,9 @@ says about the unchanged code. Both the failure and the retry are recorded in th
 `docs/open_questions.md` (`**Blocking:** Yes`) instead of guessing. The Werkstatt detects the question from the file,
 stops the use case and keeps only the question. A question counts when it is `Open` or `Answered` and its element is
 the use case (`UC-003`, `UC-003 step 2`, `UC-003 A1`, `UC-003 BR-001`) or a requirement the use case links on its
-`**Requirements:**` line, as `/spec-review` reads the file. The domain expert answers it in the change branch; the next run
-builds the use case again. A question the lint rejects, such as `**Blocking:** Yes (decides the result)` or one
+`**Requirements:**` line, as `/spec-review` reads the file. The domain expert answers it in the change branch.
+`/use-case-spec` writes the answer into the use case and sets it back to `Draft`; once it is `Approved` again, the
+next run builds it. A question the lint rejects, such as `**Blocking:** Yes (decides the result)` or one
 without an element, is read as blocking by no parser. So after every station `spec_lint.py --questions` checks the
 file, and an error there blocks the use case too, with the lint's findings in the pull request.
 

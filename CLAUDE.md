@@ -305,12 +305,14 @@ Skills follow the AI Unified Process phases: Inception, Elaboration, Constructio
   (availability, every performance requirement — response time, throughput, concurrent users —, transport
   encryption) belongs to an ADR and a system-level test, and the
   semantic review reports it when a use case links it.
-- `SPEC_CHANGED_AFTER_STATUS` covers `Reviewed` and `Implemented` or later, stays WARN, compares with the commit that
+- `SPEC_CHANGED_AFTER_STATUS` covers `Reviewed` or later, stays WARN, compares with the commit that
   gave the use case its current status (a move of the file sets none, and the deeper relative links of a move into a
   module folder change nothing), finds nothing without Git history, and never changes a status. It names the change
   per element, keyed like the audit units, and at `Implemented` or later the units it reaches, or the whole use case
   (steps renumbered, a field outside the units, an FR linked or rewritten); a person accepts wording only with
   `--update-baseline`, without an audit (#83).
+- `/use-case-spec` sets a use case at `Reviewed` or `Approved` back to `Draft` when it changes the content (not the
+  wording), without asking; from `Implemented` on it only suggests a status. It never sets one forward.
 
 Why: [`docs/design/spec-review.md`](docs/design/spec-review.md).
 
@@ -327,7 +329,8 @@ Why: [`docs/design/spec-review.md`](docs/design/spec-review.md).
 - A status that differs from the last commit is a `Note:` line, not a step and not a lint finding: committing is the
   user's, and the commit is the reference of `SPEC_CHANGED_AFTER_STATUS`.
 - A review's verdict is not stored; the status is the memory. `Draft` → `/spec-review`, `Reviewed` → the product
-  owner's approval (a step without a slash), a `Reviewed` use case changed since → `/spec-review` again (#66).
+  owner's approval (a step without a slash), a `Reviewed` or `Approved` use case changed since → `/spec-review` again (#66), and a changed
+  `Approved` one is not offered for implementation.
 - Combined stack plugins pass `--stack-plugin`; their commands replace the layer plugins' ones in the `CONSTRUCTION`
   table of the script.
 
@@ -549,12 +552,15 @@ Rules a change must keep:
   `/spec-review`).
 - With `html`, `/use-case-coverage` and `/test-case-coverage` render the report as `docs/coverage/<id>.html` with
   `use-case-coverage/scripts/coverage_report.py` (standard library only): the script writes the page from the
-  report as presented, never the agent, and it is the only file a front door writes.
+  report as presented, never the agent. Besides it, a front door writes only the `**Status:**` line below.
 - No `file:line`, no `Covered`.
 - A scoped audit (`/use-case-coverage UC-XXX <units>`, passed as `units: …`) audits only the named units, finds its own
   evidence, and suggests no status; only the layered agent takes units.
 - `/coverage-check`, `/use-case-coverage`, and `/test-case-coverage` stay thin front doors: parse, delegate, present, hand off. They never
   close the gaps they report and never restate the agent's checklist.
+- After a full audit, `/use-case-coverage` and the Blazor `/coverage-check` set `Implemented` or `Tested` on a use case
+  at `Approved` or later, only after the user's yes, `Tested` only with a green suite, and never a step back. The
+  agent, the scoped audit, and the implementation and test skills set no status.
 - Drift: the agent names both fixes and recommends neither; the front door asks which side is right.
 - Construction skills hand off to the audit; they never run the agent themselves.
 - `aiup-blazor-dotnet`, `aiup-vaadin-jooq`, and `aiup-angular-jpa` each have their own agent copy with their own

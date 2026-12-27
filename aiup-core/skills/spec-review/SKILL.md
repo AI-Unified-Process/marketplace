@@ -217,6 +217,10 @@ Which command owns which finding:
 - a use case at `Reviewed` that changed after its status was set (`SPEC_CHANGED_AFTER_STATUS`) → this review is the
   fresh one: when it says ready, the user commits the `Reviewed` status anew, which clears the finding; otherwise the
   user sets the use case back to `Draft`
+- a use case at `Approved` that changed after its status was set (`SPEC_CHANGED_AFTER_STATUS`) → the product owner
+  approved another text. The user sets it back to `Draft` and commits that, and it goes through this review and the
+  approval again; without a commit at `Draft` the finding stays, because the Git history shows no new approval. A
+  change of wording only is accepted with `--update-baseline`
 - a use case at `Implemented` or later that changed after its status was set (`SPEC_CHANGED_AFTER_STATUS`) → the
   finding names what changed. A person judges it first: a change of wording only is accepted with `--update-baseline`,
   without an audit. Otherwise `/use-case-coverage UC-XXX` with the units the finding names (`/use-case-coverage UC-003

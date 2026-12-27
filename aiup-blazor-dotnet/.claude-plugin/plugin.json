@@ -2,7 +2,7 @@
   "name": "aiup-blazor-dotnet",
   "displayName": "AI Unified Process Blazor .NET",
   "description": "Deprecated — use the layer plugins. AI Unified Process for the C# / Blazor .NET 10 stack - migrations, implementation, tests",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "author": {
     "name": "Carl J. Mosca",
     "email": "carljmosca@gmail.com",
