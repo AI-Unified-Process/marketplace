@@ -16,7 +16,8 @@ Every project needs [`aiup-core`](../aiup-core/): requirements, entity model, us
 engineering, and the construction orchestrators for layer plugins. For construction, choose one of two forms.
 
 **Layer plugins** — one plugin per technical layer, combined to fit the project. A REST API with Spring Boot and jOOQ
-needs `aiup-flyway`, `aiup-jooq`, and `aiup-spring-boot`; add `aiup-vaadin` for a Vaadin UI, or `aiup-angular` and
+needs `aiup-flyway`, `aiup-jooq`, and `aiup-spring-boot`; add `aiup-vaadin` for a Vaadin UI, `aiup-shadleaf` for
+server-rendered pages with Spring MVC and Thymeleaf, or `aiup-angular` and
 `aiup-playwright` for an Angular UI; take `aiup-jpa` instead of `aiup-jooq` for JPA.
 
 | Plugin                                     | Layer                                         |
@@ -26,6 +27,7 @@ needs `aiup-flyway`, `aiup-jooq`, and `aiup-spring-boot`; add `aiup-vaadin` for 
 | [`aiup-jpa`](../aiup-jpa/)                 | Persistence: JPA/Hibernate                    |
 | [`aiup-spring-boot`](../aiup-spring-boot/) | Service, REST API, and client: Spring Boot    |
 | [`aiup-vaadin`](../aiup-vaadin/)           | UI: Vaadin Flow or Hilla, with Playwright E2E |
+| [`aiup-shadleaf`](../aiup-shadleaf/)       | UI: Shadleaf, with Playwright E2E             |
 | [`aiup-angular`](../aiup-angular/)         | UI: Angular                                   |
 | [`aiup-playwright`](../aiup-playwright/)   | E2E: Playwright for TypeScript                |
 | [`aiup-drizzle`](../aiup-drizzle/)         | Migration and persistence: Drizzle ORM        |
@@ -204,7 +206,9 @@ With a deprecated combined stack plugin, use its commands instead. For example, 
 migration, `/implement UC-001`, stack-specific unit or integration tests, and `/playwright-test UC-001`.
 
 For a journey across several use cases, first create a test-case document. Automating it needs an E2E layer:
-`aiup-vaadin` (`/vaadin-e2e-test`) or `aiup-playwright` (`/playwright-e2e-test`). A project without a UI, such as
+`aiup-vaadin` (`/vaadin-e2e-test`), `aiup-shadleaf` (`/shadleaf-e2e-test`), `aiup-blazor` (`/blazor-e2e-test`), or
+`aiup-playwright` (`/playwright-e2e-test`). With another browser test framework in the stack file and no test skill for it,
+`/test-case-implement` writes the test itself. A project without a UI, such as
 the three plugins installed above, has no browser journey to automate, and `/test-case-implement` stops and says so:
 
 ```text

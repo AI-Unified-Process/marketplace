@@ -89,10 +89,10 @@ layer plugins can. Rules that hold it together:
   the view call the port was rejected: the view would own retry outcomes and the failure mapping the service owns
   everywhere else.
 - **One integration layer per entry point.** Start at the entry layer a use case is offered through: when its test
-  skill runs in process against the real database (the catalog's Tests run column: `vaadin-flow-ui-test`,
-  `spring-rest-test`, `spring-service-test`, `nest-rest-test`, `nest-service-test`, the persistence tests), that is
-  the integration layer; when it mocks the backend (`hilla-ui-test`, `angular-ui-test`, `nextjs-ui-test`), it is the
-  layer that entry layer calls. So Flow → UI, Hilla → Service, Angular → API, Next.js → API, REST → API,
+  skill runs in process against the real database (the catalog's Tests run column: `vaadin-flow-ui-test`, `shadleaf-ui-test`,
+  `spring-rest-test`, `spring-service-test`, `nest-rest-test`, `nest-service-test`, `dotnet-service-test`, the persistence tests), that is
+  the integration layer; when it mocks the backend (`hilla-ui-test`, `angular-ui-test`, `nextjs-ui-test`, `blazor-ui-test`), it is the
+  layer that entry layer calls. So Flow and Shadleaf → UI, Hilla and Blazor → Service, Angular → API, Next.js → API, REST → API,
   Service → Service; an API next to Flow or Hilla never moves the
   UI's integration layer, because the UI does not call it. The rule lives once, in the section "Tests run, and the integration layer" of
   `layer-catalog.md`. Only `/stack` applies it and records the result as the Integration layer table under
@@ -118,7 +118,8 @@ layer plugins can. Rules that hold it together:
 - **One `@UseCase` shape.** The Java layer test skills each carry the annotation, since no skill can link another's
   file; `scripts/check-usecase-annotation.sh` fails CI when one of them has no copy or the copies differ. A Java
   journey carries `@TestCase(id, useCases)` on the class, `useCases` being the use cases its Flow table links;
-  only `/vaadin-e2e-test` writes it, so its one copy needs no check until a second Java E2E skill exists.
+  `/vaadin-e2e-test` and `/shadleaf-e2e-test` each carry a copy. The two are identical and must stay so; the script does
+  not check them yet.
 - **Markers come from the project.** Each layer skill ships `references/markers.md` and keeps its own rows in the
   Markers table of `docs/architecture/stack.md` in sync; `agents/uc-coverage-layered.md` reads that table instead of a fixed
   marker list, so core needs no knowledge of any stack's markers and no glob into another plugin.

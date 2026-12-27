@@ -44,7 +44,8 @@ The constraints that hold this design together apply to both and must survive ed
   presented to `use-case-coverage/scripts/coverage_report.py`, which writes `docs/coverage/<id>.html`. The agent
   stays read-only, and the script only lays the Markdown out — it escapes every character, drops no row, and adds
   no verdict — so the page and the chat cannot disagree. A page written by the model would be a second, unaudited
-  rendering of the verdicts. It is the only file a front door writes; the combined plugins' `/coverage-check` has
+  rendering of the verdicts. Besides this page, a front door writes only the
+  `**Status:**` line after a yes; the combined plugins' `/coverage-check` has
   no such option.
 - **Drift is the user's call, and reruns are compared.** The agent names both fixes for every drift item
   (specification or code) and recommends neither; the front door asks which side is right before offering a
@@ -63,9 +64,10 @@ The constraints that hold this design together apply to both and must survive ed
 **Construction skills hand off; they never run the agent themselves.** In a layered project `/use-case-implement`
 hands off to `/use-case-test`, and `/use-case-test` and `/test-case-implement` end with one hand-off line to
 `/use-case-coverage UC-XXX` or `/test-case-coverage TC-XXX`, so the audit runs once, after the tests exist. In
-`aiup-vaadin-jooq` and `aiup-angular-jpa`, the two combined plugins with an agent, every implementation and testing
+`aiup-vaadin-jooq` and `aiup-angular-jpa`, two of the three combined plugins with an agent, every implementation and testing
 skill ends with a `## Coverage Check` section the same way: the
-test skills hand off to `/coverage-check UC-XXX`, and `/implement` hands off to its test skill. This is deliberate:
+test skills hand off to `/coverage-check UC-XXX`, and `/implement` hands off to its test skill. The third, `aiup-blazor-dotnet`, hands off
+in the last step of each skill's workflow instead. This is deliberate:
 every audit re-reads the specification and the code base and takes minutes, and running it inside the implementation
 skill, again inside the test skill, and once more at the front door turned a two-minute construction round into
 thirty. One explicit run at the end, in the agent's `both` mode, is the audit that justifies a `**Status:** Tested` —
