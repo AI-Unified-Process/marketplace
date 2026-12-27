@@ -2,7 +2,7 @@
 name: blazor-ui
 description: >
   Implements the UI layer of a use case (UC-XXX) with Blazor: a routable Razor page with code-behind and scoped
-  CSS in Features/UC<id>_<Name>/ that calls the use case's handlers, EditForm with data annotations, loading,
+  CSS in Features/<Feature>/ that calls the use case's handlers, EditForm with data annotations, loading,
   empty, and error states, the messages the specification states, [Authorize] for the primary actor's role, a form
   that waits for the interactive circuit, and the navigation entry. Holds no query and no rule the handler does
   not enforce. Use when the user asks to "build the Blazor page for UC-001", "implement the UI layer with Blazor",
@@ -86,19 +86,19 @@ page tests replace the handler, so rules in the page would never run against the
 
 ## Where the Code Lives
 
-`Features/UC<id>_<Name>/UC<id>_Page.razor`, with `UC<id>_Page.razor.cs` and `UC<id>_Page.razor.css`, next to the
-handler. Run the detection in the module layout reference of `aiup-dotnet` first (locate it with a glob for
+`Features/<Feature>/<Action>Page.razor` (`Features/Orders/CreateOrderPage.razor`), with `.razor.cs` and `.razor.css`, next
+to the handlers. The name carries no use case id; the doc comment of the code-behind class lists the ids the page serves. Run the detection in the module layout reference of `aiup-dotnet` first (locate it with a glob for
 `**/*dotnet-service/references/module-layout.md`; the skill folder may carry a host prefix such as
 `tessl__dotnet-service`); an existing convention of the project comes first. Components several use cases share go
 where the project has them (`Components/`).
 
 ## The Page
 
-[references/UC010_Page.razor.md](references/UC010_Page.razor.md) is a complete page; follow its structure.
+[references/CreateOrderPage.razor.md](references/CreateOrderPage.razor.md) is a complete page; follow its structure.
 
 - **Markup in `.razor`, code in `.razor.cs`.** The code-behind class carries `/// <summary>UC-010 Create
   Order.</summary>`; the coverage audit reads it.
-- **Inject the handler's interface**, never a `DbContext`, a data access class, or a client. The page tests replace the
+- **Inject the handler's interface**, never a `DbContext`, a repository, or a client. The page tests replace the
   handler through it.
 - **Forms** use `EditForm` with a private form model and `DataAnnotationsValidator`. An annotation that repeats a
   business rule carries the marker and the specification's message. Use nullable properties for values the actor must
@@ -116,7 +116,7 @@ where the project has them (`Components/`).
   when the project uses them). Set `@key` on rows the actor can edit.
 - **Cancel with the page**: pass the token of a `CancellationTokenSource` that `Dispose` cancels.
 - **Styling:** the design tokens of `wwwroot/app.css` and the project's component library first; page-specific rules in
-  `UC<id>_Page.razor.css`. A component library the project does not have is a new dependency.
+  `<Action>Page.razor.css`. A component library the project does not have is a new dependency.
 - **Navigation:** add a `NavLink` in the project's menu when the actor starts the use case there, inside an
   `AuthorizeView` for the role. In a fresh `dotnet new blazor` project remove the sample pages `Counter` and `Weather`
   and their menu entries, and name that under **Decisions**.
@@ -164,7 +164,7 @@ other row.
 ## DO NOT
 
 - Put a query, a business decision, or a call to an external system into a page.
-- Inject a `DbContext`, `IDbContextFactory`, a data access class, or an `HttpClient` into a page.
+- Inject a `DbContext`, `IDbContextFactory`, a repository, or an `HttpClient` into a page.
 - Bind an entity class to a form; use a form model.
 - Paraphrase a message the specification words.
 - Rely on `[Authorize]` or `AuthorizeView` alone for a role the handler does not check; report the missing check.
@@ -188,7 +188,7 @@ other row.
 
 ```text
 Handover from blazor-ui (UC-010)
-- UC010_Page at /orders/new, InteractiveServer, [Authorize(Roles = "Customer")] — src/Shop/Features/UC010_CreateOrder/
+- CreateOrderPage at /orders/new, InteractiveServer, [Authorize(Roles = "Customer")] — src/Shop/Features/Orders/
 - Labels: Product (select), Quantity (number); button "Place order"; heading "Create Order"
 - Messages: "Order placed." (step 6, role status); Result.Error and A4 (role alert); "Add at least one item." (BR-001)
   and "The quantity must be at least 1." (BR-003) at the field
@@ -206,7 +206,7 @@ the coverage audit.
 
 - [references/layer.md](references/layer.md) — this skill's row of the layer catalog, which `/stack` reads to
   discover it.
-- [references/UC010_Page.razor.md](references/UC010_Page.razor.md) — a complete page with its code-behind.
+- [references/CreateOrderPage.razor.md](references/CreateOrderPage.razor.md) — a complete page with its code-behind.
 - Render modes: https://learn.microsoft.com/aspnet/core/blazor/components/render-modes
 - Prerendering: https://learn.microsoft.com/aspnet/core/blazor/components/prerender
 - Forms and validation: https://learn.microsoft.com/aspnet/core/blazor/forms/

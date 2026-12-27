@@ -231,13 +231,13 @@ its own marker; the constraint is the last line of defence, not the only one.
 
 ```bash
 dotnet build
-dotnet ef migrations add UC010_CreateOrder      # in a multi-project solution: --project <data> --startup-project <web>
+dotnet ef migrations add AddOrders              # in a multi-project solution: --project <data> --startup-project <web>
 git status --short                              # expect the migration, its designer file, and the changed snapshot
 ```
 
 `dotnet ef` needs the `dotnet-ef` tool (the project's tool manifest `.config/dotnet-tools.json`, or a global install)
-and `Microsoft.EntityFrameworkCore.Design` in the startup project. Name the migration after the use case
-(`UC010_CreateOrder`), or after the change when no use case is given.
+and `Microsoft.EntityFrameworkCore.Design` in the startup project. Name the migration after the change
+(`AddOrders`, `AddEmailToCustomer`), without a use case id.
 
 Then read `Up` and `Down`: they create or change exactly the tables, columns, keys, and indexes you edited. A renamed
 property that EF Core did not recognise appears as `DropColumn` and `AddColumn`, which deletes data. When the migration
@@ -268,7 +268,7 @@ other row.
   entity behind it goes to `/entity-model` first.
 - Seed test data with `HasData`; the test skills write the test data.
 - Write a connection string into code or a committed configuration file.
-- Write data access classes, handlers, pages, or tests.
+- Write repositories, handlers, pages, or tests.
 
 ## Workflow
 
@@ -297,7 +297,7 @@ Handover from efcore-schema (UC-010)
   - OrderItem (order_item): Id long, OrderId long → customer_order, ProductId long → product, Quantity int,
     UnitPrice decimal(10,2)
   - check order_item_quantity_ck (Quantity >= 1) — UC-010 BR-003
-- Migrations/20260301100000_UC010_CreateOrder.cs — generated, snapshot updated
+- Migrations/20260301100000_AddOrders.cs — generated, snapshot updated
 Build: migration still to generate, dotnet ef could not run: <reason>   (only then)
 Nothing to do: <reason>   (when every entity the use case needs already has its complete table)
 ```

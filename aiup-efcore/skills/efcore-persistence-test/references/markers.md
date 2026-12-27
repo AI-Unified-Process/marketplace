@@ -11,4 +11,4 @@ The rows this skill keeps in the Markers table of the stack file (`docs/architec
 | Layer | Skill | Kind | Marker to grep for |
 |-------|-------|------|--------------------|
 | Persistence | efcore-persistence-test | Test | `[UseCase("UC-XXX", Scenario = "…", BusinessRules = ["BR-YYY"])]` on every test method |
-| Persistence | efcore-persistence-test | Name | `UC<id><Name>DataTest` |
+| Persistence | efcore-persistence-test | Name | `UC<id><Name>RepositoryTest` |

@@ -89,7 +89,7 @@
     {
       "name": "aiup-efcore",
       "source": "./aiup-efcore",
-      "description": "AI Unified Process migration and persistence layers for .NET - Entity Framework Core entities, generated migrations, data access per use case, and its tests"
+      "description": "AI Unified Process migration and persistence layers for .NET - Entity Framework Core entities, generated migrations, repositories, and its tests"
     },
     {
       "name": "aiup-dotnet",

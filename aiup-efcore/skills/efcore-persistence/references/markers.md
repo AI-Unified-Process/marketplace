@@ -11,5 +11,5 @@ The rows this skill keeps in the Markers table of the stack file (`docs/architec
 | Layer | Skill | Kind | Marker to grep for |
 |-------|-------|------|--------------------|
 | Persistence | efcore-persistence | Code | `// UC-XXX BR-YYY:` directly above the LINQ condition (`.Where(…)`) that enforces the rule |
-| Persistence | efcore-persistence | Code | `UC-XXX` in the doc comment of the data access class |
-| Persistence | efcore-persistence | Name | `UC<id>_Data` in `Features/UC<id>_<Name>/`; in a project with repositories `<Entity>Repository` |
+| Persistence | efcore-persistence | Code | `UC-XXX` in the doc comment of the repository, which lists every use case it serves |
+| Persistence | efcore-persistence | Name | `<Entity>Repository` in `Features/<Feature>/`; in a project that names its slices by use case `UC<id>_Data` |

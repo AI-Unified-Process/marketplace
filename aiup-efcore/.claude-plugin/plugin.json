@@ -1,8 +1,8 @@
 {
   "name": "aiup-efcore",
   "displayName": "AI Unified Process EF Core",
-  "description": "AI Unified Process migration and persistence layers for .NET - Entity Framework Core entities, generated migrations, data access per use case, and its tests",
-  "version": "0.1.0",
+  "description": "AI Unified Process migration and persistence layers for .NET - Entity Framework Core entities, generated migrations, repositories, and its tests",
+  "version": "0.2.0",
   "author": {
     "name": "Simon Martinelli",
     "email": "simon@martinelli.ch",
@@ -15,7 +15,7 @@
     },
     {
       "name": "aiup-dotnet",
-      "version": ">=0.1.0"
+      "version": ">=0.2.0"
     }
   ]
 }

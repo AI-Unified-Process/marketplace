@@ -1,9 +1,9 @@
 ---
 name: efcore-persistence-test
 description: >
-  Writes the persistence layer tests of a use case (UC-XXX) for Entity Framework Core data access classes with
+  Writes the persistence layer tests of a use case (UC-XXX) for Entity Framework Core repositories with
   xUnit: integration tests against the real database engine in Testcontainers, test data from the use case's test
-  data class, expected values from the specification and the test data, one class UC<id><Name>DataTest with
+  repository, expected values from the specification and the test data, one class UC<id><Name>RepositoryTest with
   [UseCase] on every method. Tests only queries with logic of their own — filters, projections, paging,
   conditional updates, optimistic locking, writes that must roll back — not what the integration layer's tests
   already cover. /use-case-test runs it only to reconcile existing tests, for queries the integration layer cannot
@@ -35,9 +35,9 @@ it lives in and leave the value out.
 
 ## Scope
 
-- **Consumes:** the data access class and records of `efcore-persistence` (its Handover, or the existing code), the
+- **Consumes:** the repository and records of `efcore-persistence` (its Handover, or the existing code), the
   migrations, and the existing tests of this use case.
-- **Produces:** `UC<id><Name>DataTest` and the test data class of the use case.
+- **Produces:** `UC<id><Name>RepositoryTest` and the test data class of the use case.
 - **Never touches:** production code, the migrations, tests of other layers, and anything under `docs/` other than the
   Markers table of `docs/architecture/stack.md` and new sections of `docs/open_questions.md`.
 
@@ -91,12 +91,12 @@ once, in the test setup reference of `aiup-dotnet`: locate it with a glob for
 `**/*dotnet-service-test/references/test-setup.md`; the skill folder may carry a host prefix such as
 `tessl__dotnet-service-test`. Follow it before writing a test; add only what is missing, and say so.
 
-The data class comes from the application's own container, so the test runs the registration and the `DbContext` options
+The repository comes from the application's own container, so the test runs the registration and the `DbContext` options
 of production:
 
 ```csharp
-public class UC010CreateOrderDataTest(UC010CreateOrderDataTest.Fixture app)
-    : IClassFixture<UC010CreateOrderDataTest.Fixture>
+public class UC010CreateOrderRepositoryTest(UC010CreateOrderRepositoryTest.Fixture app)
+    : IClassFixture<UC010CreateOrderRepositoryTest.Fixture>
 {
     public sealed class Fixture : AppFixture, IAsyncLifetime
     {
@@ -113,11 +113,11 @@ public class UC010CreateOrderDataTest(UC010CreateOrderDataTest.Fixture app)
     public async Task Stores_no_order_when_one_item_breaks_a_constraint()
     {
         await using var scope = app.Services.CreateAsyncScope();
-        var data = scope.ServiceProvider.GetRequiredService<UC010_Data>();
+        var orders = scope.ServiceProvider.GetRequiredService<OrderRepository>();
 
-        var error = await Assert.ThrowsAsync<DbUpdateException>(() => data.InsertOrderAsync(
-            new UC010_NewOrder(UC010TestData.Ada, "ch_1", AppFixture.Now,
-                [new UC010_NewItem(UC010TestData.Teapot, 1, 39.50m), new UC010_NewItem(UC010TestData.Teapot, 0, 39.50m)]),
+        var error = await Assert.ThrowsAsync<DbUpdateException>(() => orders.InsertOrderAsync(
+            new NewOrder(UC010TestData.Ada, "ch_1", AppFixture.Now,
+                [new NewOrderItem(UC010TestData.Teapot, 1, 39.50m), new NewOrderItem(UC010TestData.Teapot, 0, 39.50m)]),
             CancellationToken.None));
 
         var violation = Assert.IsType<PostgresException>(error.InnerException);
@@ -148,19 +148,19 @@ other row.
 - Mock `DbContext` or `DbSet`, or use `UseInMemoryDatabase`: it enforces no constraint and runs no SQL.
 - Replace the production database engine with SQLite, unless the project's existing tests already do.
 - Start a container per test class.
-- Arrange data through the data class under test; a write test writes only the row whose write it tests.
+- Arrange data through the repository under test; a write test writes only the row whose write it tests.
 - Write a business rule test when another layer is the integration layer, or test a query without logic of its own.
 
 ## Workflow
 
-1. Read the inputs — see "Run Directly or from /use-case-test" — and the data access class of the use case.
+1. Read the inputs — see "Run Directly or from /use-case-test" — and the repository methods of the use case.
 2. Decide which queries need a test — see "What to Test in This Layer". When none does, report that and stop.
 3. Check the test setup — see "Test Setup".
-4. Search for `[UseCase("UC-XXX"` and `UC<id>*DataTest`. If there is one, reconcile it with the specification.
+4. Search for `[UseCase("UC-XXX"` and `UC<id>*RepositoryTest` (`UC<id>*DataTest` in older slices). If there is one, reconcile it with the specification.
 5. Write or extend `TestData/UC<id>TestData.cs`.
 6. Write the tests, one method per query behaviour, each with `[UseCase("UC-XXX", Scenario = "…")]`.
 7. Update the Markers table — see "Markers".
-8. Run them (`dotnet test --filter "FullyQualifiedName~UC010CreateOrderDataTest"`). They need a running Docker daemon. On
+8. Run them (`dotnet test --filter "FullyQualifiedName~UC010CreateOrderRepositoryTest"`). They need a running Docker daemon. On
    a failure, follow "When a Test Fails" of `/use-case-test`.
 9. Report the tests written, the command you ran, and whether the suite passes; list every test left failing with the
    expected and the actual value.

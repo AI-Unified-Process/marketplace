@@ -484,9 +484,10 @@ process like Flow: `shadleaf-ui-test` runs HtmlUnit on MockMvc with JavaScript o
 browser (htmx swaps, dialogs, Alpine parts) as a demand for an E2E journey, which `shadleaf-e2e-test` writes with
 Playwright for Java against the application in the test's process. Drizzle has no
 ambient transaction, so the repository owns it, and `nest-service-test` runs against the real database because a stub
-would move the integration layer. In a .NET project the layers are files in one slice folder
-(`Features/UC<id>_<Name>/`), never folders of their own: `UC<id>_Data` holds the queries and owns the transaction, the
-handler the rules, and neither is shared between use cases. `blazor-ui-test` (bUnit) replaces the handler, so the
+would move the integration layer. In a .NET project the layers are files in one feature folder
+(`Features/Orders/`), never folders of their own: `OrderRepository` holds the queries and owns the transaction, the
+handler the rules. No production name carries a use case id, because both can serve several use cases; doc comments and
+markers do, and test classes. `blazor-ui-test` (bUnit) replaces the handler, so the
 integration layer is Service and a Blazor project always has a service layer; `blazor-ui` builds pages for Interactive
 Server and static rendering only. There is no .NET API layer skill. A new layer plugin needs a `references/layer.md` in its build skill (or its E2E
 test skill) and a row in the Plugins table of `aiup-core/skills/stack/references/layer-catalog.md`.

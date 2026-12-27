@@ -25,10 +25,11 @@ An existing feature says how this team writes code. Find one implemented use cas
 file is for a project without one, and for what the existing code leaves open. A project organised in layers stays in
 layers: the layer skills then write the same classes into the project's own folders.
 
-## Vertical slices with layers inside
+## Feature folders with the layers inside
 
-A new project keeps **all files of one use case in one folder**, and the layers are the files in it. Each layer skill
-writes its own files and no other:
+A new project keeps **everything about one part of the domain in one folder**, and the layers are the files in it. The
+folder is named after the aggregate its use cases work on, in the plural and in the term of the glossary (`Orders`).
+Each layer skill writes its own files and no other:
 
 ```text
 src/Shop/
@@ -41,30 +42,36 @@ src/Shop/
 │   ├── ExternalSystemException.cs     /dotnet-client
 │   └── PaymentProvider/               /dotnet-client: port, records, exceptions, adapter; one folder per system
 └── Features/
-    └── UC010_CreateOrder/
-        ├── UC010_Data.cs              /efcore-persistence: every query of the use case, and its records
-        ├── UC010_Command.cs           /dotnet-service: request and result records
-        ├── UC010_Handler.cs           /dotnet-service: the rules and the order of the steps
-        ├── UC010_QueryHandler.cs      /dotnet-service: what the page reads
-        ├── UC010_Registration.cs      /dotnet-service: AddUC010CreateOrder()
-        └── UC010_Page.razor(.cs|.css) /blazor-ui: the page
+    └── Orders/
+        ├── OrderRepository.cs                 /efcore-persistence: every query of the feature, and its records
+        ├── CreateOrderCommand.cs              /dotnet-service: request and result records
+        ├── CreateOrderHandler.cs              /dotnet-service: the rules and the order of the steps
+        ├── ListAvailableProductsHandler.cs    /dotnet-service: what the page reads, with its query record
+        ├── OrdersRegistration.cs              /dotnet-service: AddOrders()
+        └── CreateOrderPage.razor(.cs|.css)    /blazor-ui: the page
 tests/Shop.Tests/
 ├── Traceability/                      UseCaseAttribute, TestCaseAttribute
 ├── Support/                           AppFixture, TestUsers, StubHandler
 ├── TestData/UC010TestData.cs          the rows the tests of the use case need
 ├── Integrations/PaymentProvider/      /dotnet-client-test: adapter tests and the fake
-├── Features/UC010_CreateOrder/        handler, page, and data access tests
+├── Features/Orders/                   handler, page, and repository tests
 └── E2E/                               /blazor-e2e-test: UC<id>…IT and TC<id>…IT
 ```
 
-- The folder is `UC<id>_<Name>` with the digits of the id and the PascalCase name of the use case; the types in it start
-  with `UC<id>_`. The namespace follows the folder (`Shop.Features.UC010_CreateOrder`).
-- **Dependencies point one way:** page → handler → data access class and client port → entities. The page knows no
-  query, the handler no `DbContext`, the data access class no rule.
-- **A slice never calls another slice.** What two use cases share is an entity in `Domain/`, a client in
-  `Integrations/`, or a small type in `Common/`. A rule that several use cases enforce becomes a method of the entity or
-  a static function in `Domain/`; a query is written twice rather than shared, because the two will change for
-  different reasons.
+- **No production name carries a use case id**: no folder, namespace, class, or file. A handler or a repository can
+  serve several use cases. The link to the specification is in the doc comment, which lists the ids, and in the
+  `// UC-XXX BR-YYY` markers.
+- **Names say what the code does:** `<Action>Handler` with `<Action>Command` or `<Action>Query`, `<Action>Page`,
+  `<Entity>Repository`, `<Feature>Registration`. The namespace follows the folder (`Shop.Features.Orders`).
+- **Test classes keep the id** (`UC010CreateOrderHandlerTest`), because a test belongs to one use case, also when the
+  handler it calls is shared.
+- **Dependencies point one way:** page → handler → repository and client port → entities. The page knows no query, the
+  handler no `DbContext`, the repository no rule.
+- **A handler never calls another handler.** A page may use the handlers of several features. A rule that several
+  handlers enforce becomes a method of the entity or a static function in `Domain/`; a small shared type goes to
+  `Common/`.
+- **A project that names its slices by use case** (`Features/UC010_CreateOrder/UC010_Handler.cs`) keeps that: new code
+  follows the existing names, and nothing is renamed unasked.
 - A specification split by module (`docs/use_cases/<module>/`) can have the same split under `Features/<Module>/`; keep
   what the project does.
 

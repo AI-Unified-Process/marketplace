@@ -188,8 +188,8 @@ dependency, so Claude Code installs it with them: its service layer is what thei
 to, and the persistence skills read the module layout reference of `spring-service`. `npx skills` installs one plugin
 folder and no dependencies; install `aiup-spring-boot` next to them there. `aiup-drizzle` declares `aiup-nestjs` the same way: its repositories are
 NestJS providers, and its skills read the module layout and test setup references of that plugin. `aiup-efcore` and
-`aiup-blazor` declare `aiup-dotnet` for the same reason. In a .NET project all layers of a use case write into one slice folder
-(`Features/UC<id>_<Name>/`), each its own files; the module layout reference of `dotnet-service` describes it. This
+`aiup-blazor` declare `aiup-dotnet` for the same reason. In a .NET project all layers of a use case write into one feature folder
+(`Features/<Feature>/`), each its own files; the module layout reference of `dotnet-service` describes it. This
 marketplace has no API layer skill for .NET: `/use-case-implement` builds that layer by the conventions of the
 existing code. `aiup-flyway`,
 `aiup-angular`, `aiup-nestjs`, `aiup-nextjs`, and `aiup-playwright` need only `aiup-core`, so Angular and Next.js

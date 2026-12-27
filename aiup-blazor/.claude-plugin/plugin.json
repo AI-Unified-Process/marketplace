@@ -2,7 +2,7 @@
   "name": "aiup-blazor",
   "displayName": "AI Unified Process Blazor",
   "description": "AI Unified Process UI and E2E layers with Blazor - Razor pages, bUnit page tests, and Playwright for .NET browser tests",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Simon Martinelli",
     "email": "simon@martinelli.ch",
@@ -15,7 +15,7 @@
     },
     {
       "name": "aiup-dotnet",
-      "version": ">=0.1.0"
+      "version": ">=0.2.0"
     }
   ]
 }

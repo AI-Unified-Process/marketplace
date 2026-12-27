@@ -32,18 +32,22 @@ can also be run directly, for example `/blazor-ui UC-010` to change only the pag
 `InteractiveWebAssembly` or `InteractiveAuto` runs in the browser and needs an API layer; `/blazor-ui` reports it and
 hands off to `/stack`.
 
-## Vertical slices stay
+## Feature folders
 
-All files of one use case live in one folder, `Features/UC<id>_<Name>/`. A layer is a file in that folder, not a folder of
-its own, and each layer skill writes only its own files:
+All files about one part of the domain live in one folder, named after its aggregate, `Features/Orders/`. A layer is a file
+in that folder, not a folder of its own, and each layer skill writes only its own files:
 
-| File                                       | Written by            |
-|--------------------------------------------|-----------------------|
-| `UC010_Data.cs`                            | `/efcore-persistence` |
-| `UC010_Command.cs`, `UC010_Handler.cs`, …  | `/dotnet-service`     |
-| `UC010_Page.razor`, `.razor.cs`            | `/blazor-ui`          |
+| File                                                | Written by            |
+|-----------------------------------------------------|-----------------------|
+| `OrderRepository.cs`                                | `/efcore-persistence` |
+| `CreateOrderCommand.cs`, `CreateOrderHandler.cs`, … | `/dotnet-service`     |
+| `CreateOrderPage.razor`, `.razor.cs`                | `/blazor-ui`          |
 
-Entities, the `DbContext`, and the ports of external systems are shared and live outside the slices. The whole tree is in
+No name carries a use case id, because a handler or a repository can serve several use cases. The doc comments and the
+`// UC-010 BR-003:` markers link the code to the specification; the test classes keep the id. A project that already names
+its slices by use case keeps its names.
+
+Entities, the `DbContext`, and the ports of external systems are shared and live outside the feature folders. The whole tree is in
 the [module layout](../aiup-dotnet/skills/dotnet-service/references/module-layout.md) of `/dotnet-service`.
 
 ## Combinations
@@ -53,7 +57,7 @@ the [module layout](../aiup-dotnet/skills/dotnet-service/references/module-layou
 | Blazor, EF Core | `aiup-efcore`, `aiup-dotnet`, `aiup-blazor` | Service           |
 
 A use case is tested once, in the integration layer: `/dotnet-service-test` writes a test for every business rule and
-every alternative flow, through the real handler, data access class, and database. The bUnit tests
+every alternative flow, through the real handler, repository, and database. The bUnit tests
 replace the handler and cover what the page itself decides.
 
 ## Installation
