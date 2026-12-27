@@ -60,7 +60,7 @@ these sections of it to the journey, reading "use case" as "test case":
   links: at `Draft` or `Reviewed` ask whether to go ahead or to run `/spec-review` first; write nothing for an
   `Obsolete` test case, and name an `Obsolete` use case in the Flow as a hand-off to `/test-case TC-XXX`.
 - **Layers Without a Test Skill** — when the E2E row names a technology but no test skill, this skill writes the
-  journey test itself.
+  journey test itself. An E2E row marked `–` in every column is no such layer: step 3 stops there.
 - **Decision Rights** — test data and the test's structure are decided alone by default, an expected value the test
   case does not give is asked first, and an existing test is never changed to make it pass; the report lists the
   decisions taken alone under **Decisions**.
@@ -76,7 +76,9 @@ If `/use-case-test` is not installed, say so and stop; aiup-core ships both skil
    stack file does not exist, stop and hand off to `/stack`. When the E2E row's Test skill is not
    installed, name the plugin that ships it and stop. When the E2E row names a technology and
    its Test skill is `–` (its Skill column is always `–`), go on: step 6 says how. When the E2E row is missing or
-   marked `–` in every column, stop and say what to do: a project with a UI adds the E2E layer with `/stack`, with a
+   marked `–` in every column, stop: write no file, also when the user asked to automate the test case, and never put
+   a journey test in another layer in its place, for example one that calls the REST API. Say what to do: a project
+   with a UI adds the E2E layer with `/stack`, with a
    browser test framework
    of its own or with the plugin that ships one, chosen by how its
    test runs the application — in the test's own process, `aiup-vaadin` (`vaadin-e2e-test`) for a Vaadin UI; as a
@@ -118,6 +120,7 @@ Finish by:
 
 - Change production code to make a step pass; report the disagreement instead.
 - Write tests for a single use case here; that is `/use-case-test UC-XXX`.
+- Write a substitute for the journey test in the API or service layer when the project has no E2E layer.
 - Edit anything under `docs/` other than the Markers table of `docs/architecture/stack.md`, which the E2E test
   skill maintains (you maintain the E2E rows when there is none), and new sections of `docs/open_questions.md` for the
   gaps of the use cases the journey runs
