@@ -42,6 +42,7 @@ is a convention that validators and `/spec-review` do not check.
 **Layers:** UI                                      (optional)
 **Mockup:** [List view](../mockups/uc-001-list.png)  (optional)
 **API:** [createBooking](../api/booking.yaml#createBooking)  (optional)
+**Risk:** High (<what a mistake would cause>)       (optional)
 
 ## Preconditions
 
@@ -106,6 +107,7 @@ and empty files are English) and preserved on save.
 | Layers               | `**Layers:**`                 | `**Schichten:**` (reads `**Layers:**` too) |
 | Mockup               | `**Mockup:**`                 | `**Mockup:**` (same)    |
 | API                  | `**API:**`                    | `**API:**` (same)       |
+| Risk                 | `**Risk:** High (…)`          | `**Risiko:** Hoch (…)` (reads `**Risk:**` and `High` too) |
 | Preconditions        | `## Preconditions`            | `## Vorbedingungen`     |
 | Main scenario        | `## Main Success Scenario`    | `## Hauptablauf`        |
 | Alternative flows    | `## Alternative Flows`        | `## Alternativabläufe`  |
@@ -137,7 +139,7 @@ Status values (either language is readable in any document):
    valid ids). The canonical title uses the `# Use Case:` prefix.
 2. **Overview** — the `## Overview` section must exist and carry the
    five mandatory fields: ID, Name, Primary Actor, Goal, Status.
-   Secondary Actors, Trigger, Requirements, Layers, Mockup and API are optional. Primary
+   Secondary Actors, Trigger, Requirements, Layers, Mockup, API and Risk are optional. Primary
    Actor holds one role or a comma-separated list of roles; the label
    stays singular (`**Primary Actor:**`, `**Primärer Akteur:**`) in
    both cases.
@@ -243,6 +245,17 @@ The `/use-case-spec` skill additionally requires:
   nothing, a link names no operation, or the line still holds the
   template placeholder; `/spec-review` warns (`API_UNRESOLVED`) when a
   relative link points to no file or the file has no such operation.
+
+- A `**Risk:**` / `**Risiko:**` line is optional, and a use case without
+  one is never reported. When present its value is `High` / `Hoch`,
+  followed by the reason in parentheses on the same line: what a mistake
+  would cause, e.g. `**Risk:** High (a wrong amount is paid out)`. There
+  is no other level, because a `Low` would invite skipping checks. A
+  person decides the risk. The validator warns (`RISK_INVALID`) on any
+  other value and on the template placeholder, and (`RISK_NO_REASON`) on
+  a missing reason. The line tells a reviewer where to look; it changes
+  nothing that is built or tested, so a change of it is no change of the
+  specification.
 
 - All five template sections and both postcondition subsections exist.
 - The use case id matches `[SB]?UC-[A-Za-z0-9_-]+` and the filename

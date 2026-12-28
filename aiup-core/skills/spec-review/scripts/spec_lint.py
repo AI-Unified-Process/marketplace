@@ -253,6 +253,9 @@ PRIMARY_ACTOR_FIELDS = ("**Primary Actor:**", "**Primary Actors:**",
 SECONDARY_ACTOR_FIELDS = ("**Secondary Actors:**", "**Secondary Actor:**",
                           "**Sekundäre Akteure:**", "**Sekundärer Akteur:**")
 MOCKUP_FIELDS = ("**Mockup:**",)
+RISK_FIELDS = ("**Risk:**", "**Risiko:**")
+OVERVIEW_HEADINGS = ("## Overview", "## Übersicht")
+HIGH_RISK = re.compile(r"(?:High|Hoch)\b", re.IGNORECASE)
 API_FIELDS = ("**API:**",)
 # A Markdown link target; a target with a scheme (https:, mailto:) is no file
 MARKDOWN_TARGET = re.compile(r"\]\(\s*<?([^)\s>]+)>?[^)]*\)")
@@ -517,11 +520,12 @@ class Spec:
         self.rules = {}          # rule id -> {"line", "name", "text"}
         self.rule_order = []
         self.status_line = 1
+        self.risk = ""           # "High (reason)" as written, else empty
         self.mockups = []        # (line, link target)
         self.apis = []           # (line, link target)
         self.steps = set()       # step numbers of the main success scenario
         self.flows = set()       # alternative flow ids (A1, A2, ...)
-        in_rules = in_main = in_flows = False
+        in_rules = in_main = in_flows = in_overview = False
         current = None
         for number, line in prose_lines(self.lines):
             if line.startswith(TITLE_PREFIX) and self.title is None:
@@ -548,6 +552,9 @@ class Spec:
                     name = re.sub(r"\([^)]*\)", " ", name).strip(" *_`")
                     if normalize(name) not in NO_ACTOR:
                         self.actors.append((number, name, kind))
+            value = field_value(line, RISK_FIELDS) if in_overview else None
+            if value and not self.risk and HIGH_RISK.match(value):
+                self.risk = value
             value = field_value(line, MOCKUP_FIELDS)
             if value is not None:
                 self.mockups += [(number, target) for target
@@ -561,6 +568,7 @@ class Spec:
                 self.requirements += [(number, rid)
                                       for rid in REQ_ID.findall(value)]
             if line.startswith("## "):
+                in_overview = line.strip() in OVERVIEW_HEADINGS
                 in_rules = line.strip() in RULES_HEADINGS
                 in_main = line.strip() in MAIN_HEADINGS
                 in_flows = line.strip() in FLOWS_HEADINGS
@@ -1910,11 +1918,18 @@ LINK_DEPTH = re.compile(r"\]\(\s*<?(?:\.\.?/)+")
 
 
 def specification_text(lines, compared=True):
-    """The lines of a use case that say what it does: all but its status.
-    Compared, relative links lose their depth; the digest of a baseline
-    entry takes the lines as they are."""
-    text = [line.rstrip() for line in lines
-            if line.strip() and field_value(line, (STATUS_FIELD,)) is None]
+    """The lines of a use case that say what it does: all but its status and
+    the Overview's risk, which tells the reviewer where to look and changes
+    nothing that is built or tested. Compared, relative links lose their
+    depth; the digest of a baseline entry takes the lines as they are."""
+    text, in_overview = [], False
+    for line in lines:
+        if line.startswith("## "):
+            in_overview = line.strip() in OVERVIEW_HEADINGS
+        if line.strip() and field_value(line, (STATUS_FIELD,)) is None \
+                and not (in_overview
+                         and field_value(line, RISK_FIELDS) is not None):
+            text.append(line.rstrip())
     return [LINK_DEPTH.sub("](", line) for line in text] if compared else text
 
 
@@ -2245,6 +2260,7 @@ def trace(docs):
                 "path": doc_path(project, spec.path) if spec else "",
                 "name": (spec.title or spec.name or "") if spec else "",
                 "status": spec.status if spec else "",
+                "risk": spec.risk if spec else "",
                 "business_rules": list(spec.rule_order) if spec else [],
                 "test_cases": tcs_by_uc.get(uid, [])}
 
@@ -2409,15 +2425,18 @@ def render_trace(matrix):
                 derived, status) + ")"
         return status or "—"
 
+    # The column exists only when a use case of the matrix has a risk line.
+    risk = any(r["risk"] for r in matrix["requirements"])
     lines = ["## Requirements → Use Cases → Business Rules → Test Cases", ""]
     lines += markdown_table(
-        ["Requirement", "Req. Status", "Use Case", "UC Status",
-         "Business Rules", "Test Cases"],
+        ["Requirement", "Req. Status", "Use Case", "UC Status"]
+        + ["Risk"] * risk + ["Business Rules", "Test Cases"],
         [[r["requirement"] or "—", requirement_status(r),
           (r["use_case"] + " " + r["name"]).strip() if r["use_case"]
           else "—",
-          r["status"] or "—", cell(r["business_rules"]),
-          cell(r["test_cases"])] for r in matrix["requirements"]])
+          r["status"] or "—"] + [r["risk"] or "—"] * risk
+         + [cell(r["business_rules"]), cell(r["test_cases"])]
+         for r in matrix["requirements"]])
     if matrix["test_cases"]:
         lines += ["", "## Test Cases → Process → Use Cases", ""]
         lines += markdown_table(
@@ -3404,17 +3423,26 @@ def render_report(matrix, findings, suppressed, docs):
                 progress_like(derived, status))
         return cell
 
+    def risk_cell(value):
+        if not value:
+            return '<span class="muted">—</span>'
+        level = HIGH_RISK.match(value).group(0)
+        return '<span class="badge s-err">%s</span>%s' % (
+            esc(level), esc(value[len(level):]))
+
+    risk = any(r["risk"] for r in matrix["requirements"])
     out.append("<h2>Traceability</h2>")
     out.append('<p><input type="search" id="filter" placeholder="Filter by '
                'id, name, or status"></p>')
     out.append(table(
-        ["Requirement", "Req. Status", "Use Case", "UC Status",
-         "Business Rules", "Test Cases"],
+        ["Requirement", "Req. Status", "Use Case", "UC Status"]
+        + ["Risk"] * risk + ["Business Rules", "Test Cases"],
         [[requirement_cell(r), requirement_status(r),
           link(r["path"], (r["use_case"] + " " + r["name"]).strip())
           if r["use_case"] else '<span class="muted">—</span>',
-          badge(r["status"]), ids(r["business_rules"]),
-          ids(r["test_cases"])] for r in matrix["requirements"]],
+          badge(r["status"])] + [risk_cell(r["risk"])] * risk
+         + [ids(r["business_rules"]), ids(r["test_cases"])]
+         for r in matrix["requirements"]],
         ' id="trace"'))
 
     if matrix["test_cases"]:
@@ -4452,6 +4480,30 @@ def self_test():
         if cov["active"] != 1 or cov["stages"][2]["stopped"] != ["FR-002"]:
             failures.append("coverage: --only UC-002 wrong, got " + str(cov))
 
+    # The risk of a use case: a column only when one has the line.
+    with tempfile.TemporaryDirectory() as root:
+        write_fixture(root, CLEAN)
+        matrix = trace(root)
+        if "| Risk" in render_trace(matrix) or "<th>Risk</th>" in \
+                render_report(matrix, [], 0, root):
+            failures.append("risk: a column without a risk line")
+        rel = "use_cases/UC-001-create-guest.md"
+        write_fixture(root, dict(CLEAN, **{rel: CLEAN[rel].replace(
+            "**Requirements:**", "**Risk:** High (<b>wrong</b> guest)  \n"
+            "**Requirements:**")}))
+        matrix = trace(root)
+        if {r["use_case"]: r["risk"] for r in matrix["requirements"]
+                if r["use_case"]} != {"UC-001": "High (<b>wrong</b> guest)",
+                                      "UC-002": ""} \
+                or "| High (<b>wrong</b> guest) |" \
+                not in render_trace(matrix) \
+                or "| Risk" in render_trace(filter_trace(matrix, "UC-002")):
+            failures.append("risk: wrong in the matrix, got "
+                            + render_trace(matrix))
+        if '<span class="badge s-err">High</span> (&lt;b&gt;wrong' \
+                not in render_report(matrix, [], 0, root):
+            failures.append("risk: missing or not escaped in the report")
+
     with tempfile.TemporaryDirectory() as root:
         values = dict(CLEAN)
         values["mockups/uc-001-form.png"] = ""
@@ -5311,6 +5363,18 @@ endlegend
             changed = "SPEC_CHANGED_AFTER_STATUS"
             if codes_of(changed):
                 failures.append("changed: a committed status is the baseline")
+            edit(uc1, "**Requirements:**",
+                 "**Risk:** High (wrong guest)  \n**Requirements:**")
+            if codes_of(changed):
+                failures.append("changed: a risk line changes nothing that "
+                                "is built or tested")
+            edit(uc1, "**Risk:** High (wrong guest)  \n", "")
+            edit(uc1, "## Preconditions", "## Preconditions\n\n"
+                 "**Risk:** High (a note)")
+            if not codes_of(changed):
+                failures.append("changed: only the Overview's risk line is "
+                                "left out")
+            edit(uc1, "\n\n**Risk:** High (a note)", "")
             row = ("| FR-001 | Create Guest  | As a clerk, I want to record "
                    "guests so that I can reserve rooms.    | High     |")
             edit(catalog, row, row.replace("| High ", "| Low  "))

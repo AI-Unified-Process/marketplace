@@ -38,6 +38,9 @@
 #  13. a specification diff too large to show: the stations are told the specification changed, without the diff;
 #      a broken environment a station reports reaches the report; the metrics hold the tokens by billing class;
 #      EFFORT reaches every session as --effort and the metrics.
+#  14. a use case with a high risk comes first in the report, with the reason and a checklist of its rules, linked at
+#      the commit it ended with; a stuck one has the reason but no checklist; the others look as before, and only the
+#      audit of a high-risk one is asked for paths.
 # Where setsid exists (Linux), 2 also checks that a process that outlives the stopped stations is killed before it
 # writes into the working tree.
 #
@@ -102,6 +105,7 @@ case "$prompt" in
     out=$(printf '%s' "$prompt" | grep -oE '\.werkstatt/UC-[0-9]+/coverage\.json' | head -1)
     printf '%s\n----\n' "$prompt" >> "${FAKE_LOG:-/dev/null}"
     echo '| Element | Code | Test |' > "${out%.json}.md"
+    printf '| BR-001 | UC%s.java:1 | src/test/UC%sTest.java:1 |\n' "$n" "$n" >> "${out%.json}.md"
     case " ${FAKE_GAPS:-} " in
       *" $uc "*) if printf '%s' "$prompt" | grep -q "previous audit's matrix"; then gaps=0; else gaps=1; fi ;;
       *) gaps=0 ;;
@@ -114,7 +118,7 @@ case "$prompt" in
     echo "audit scribble" > README.md   # the audit is read-only: the harness must undo this
     spec=$(printf '%s' "$prompt" | grep -oE 'docs/use_cases/[^ )]+\.md' | head -1)
     case " ${FAKE_UNREAD:-} " in *" $uc "*) spec=README.md ;; esac
-    [ "$stream" = 1 ] && printf '{"type":"assistant","parent_tool_use_id":"t1","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"%s/%s"}}]}}\n' "$PWD" "$spec"
+    [ "$stream" = 1 ] && printf '{"type":"assistant","parent_tool_use_id":"t1","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"%s"}}]}}\n' "$PWD/$spec" "UC$n.java" "UC${n}Test.java"
     ;;
   *use-case-test*)
     mkdir -p src/test src/main
@@ -455,6 +459,31 @@ done
 expect_eq "8 one row in the report" "$(grep -c '^| UC-001 |' "$R/.werkstatt/report.md")" 1
 expect_grep "8 report row" "| UC-001 | \*\*ready\*\* | Approved -> Tested |" "$R/.werkstatt/report.md"
 expect_eq "8 working tree clean" "$(cd "$R" && git status --porcelain)" ""
+
+# ---------------------------------------------------------------- 14. a high risk
+R="$WORK/fourteen"; fixture "$R"
+(
+  cd "$R" || exit 1
+  for n in 002 003; do
+    printf '# Use Case: Case %s\n\n## Overview\n\n**Use Case ID:** UC-%s\n**Status:** Approved\n**Risk:** High (a wrong amount %s)\n\n## Business Rules\n\n### BR-001: Rounding\n\nRound.\n' \
+      "$n" "$n" "$n" > "docs/use_cases/UC-$n-case.md"
+  done
+  git add -A && git commit -qm "high risk"
+)
+change "$R" "$WORK/fourteen.log" FAKE_FAIL=UC-003 FAKE_PROMPTS="$WORK/fourteen.prompts" \
+  GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=o/r
+REPORT="$R/.werkstatt/report.md"
+expect_eq "14 the order of the report" "$(sed -n 's/^### //p' "$REPORT" | paste -sd' ' -)" "UC-002 UC-003 UC-001"
+expect_eq "14 the order of the rows" "$(sed -n 's/^| \(UC-[0-9]*\) .*/\1/p' "$REPORT" | paste -sd' ' -)" "UC-002 UC-003 UC-001"
+expect_grep "14 the reason" "^\*\*Risk:\*\* High (a wrong amount 002)$" "$REPORT"
+expect_grep "14 the reason of a stuck one" "^\*\*Risk:\*\* High (a wrong amount 003)$" "$REPORT"
+expect_eq "14 a checklist for the ready one only" "$(grep -c '^- \[ \]' "$REPORT")" 1
+sha=$(jq -r .commit "$R/.werkstatt/UC-002/summary.json")
+expect_grep "14 the code linked" "  - Code: \[UC002.java:1\](https://github.com/o/r/blob/$sha/src/main/UC002.java#L1)" "$REPORT"
+expect_grep "14 the test linked" "  - Test: \[src/test/UC002Test.java:1\](https://github.com/o/r/blob/$sha/src/test/UC002Test.java#L1)" "$REPORT"
+expect_grep "14 the audit is asked for paths" "path from the repository root" "$WORK/fourteen.prompts/audit-UC-002.log"
+grep -q "path from the repository root" "$WORK/fourteen.prompts/audit-UC-001.log" && fail "14 paths asked without a risk"
+[ ! -d "$ENGINE/pipelines/werkstatt/__pycache__" ] || fail "14 the report wrote into the engine"
 
 # ---------------------------------------------------------------- 13. a diff too large to show; a broken environment
 R="$WORK/thirteen"; fixture "$R"

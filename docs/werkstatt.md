@@ -121,6 +121,11 @@ palette stays, otherwise in the standard colour with a new legend row. Module di
 (`docs/use_cases/*/use_cases.puml`) count as well; every other line of the diagram stays.
 
 Use cases run in id order, also when `use_cases` names them in another order, and an id named twice is built once.
+A use case with a `**Risk:** High (reason)` line comes first in the pull request, whatever its outcome. When it is
+`ready`, the reason is followed by a checklist of its business rules, each with the code and the test the coverage audit
+found, linked where the file is found for sure. Without an audit the rules are listed with "not known". A person ticks
+the boxes; the gates are the same for every use case.
+
 The run stops at the first one that is not `ready`, because later use cases of the same change may build on it. The stations stop 10 minutes before `timeout_minutes`, so the pull request is still
 opened: a use case still running then ends `stuck`, the ones before it keep their result, and when the time runs
 out between two use cases the run's outcome is `pending`. The stations of a use case run in a session of their own,

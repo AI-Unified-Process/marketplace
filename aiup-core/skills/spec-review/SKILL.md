@@ -281,7 +281,8 @@ python3 scripts/spec_lint.py --docs docs --trace --only FR-014  # one FR-, UC-, 
 ```
 
 It prints two tables: requirement (with its status, followed by the status its use cases make it when the two differ) →
-use case (with its status) → business rules → test cases, and test case → process → use cases. When
+use case (with its status) → business rules → test cases, and test case → process → use cases. A **Risk** column shows
+the use cases with a `**Risk:** High` line and the reason; it is there only when one has the line. When
 `docs/open_questions.md` holds `Open` or `Answered` questions, an **Open Questions** table lists them, blocking first;
 `--only UC-XXX` keeps the questions on that use case and on the requirements it links. When the project has ADRs, an
 **Architecture Decisions → Requirements** table lists each with its status, the requirements it links, and the ADR

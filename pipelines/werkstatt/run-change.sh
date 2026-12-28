@@ -162,9 +162,23 @@ done
 [ "$built" -gt 0 ] || [ "$outcome" != ready ] || outcome=none
 
 python3 - "$@" <<'EOF' > .werkstatt/report.md
-import json, os, sys
+import glob, json, os, subprocess, sys
+sys.dont_write_bytecode = True   # the engine stays as it is
+sys.path.insert(0, os.path.join(os.environ["ENGINE"], "pipelines", "werkstatt"))
+import werkstatt
 rows, details, total = [], [], 0.0
-for uc in sys.argv[1:]:
+
+def risk_of(uc):
+    """The specification's path and its risk line. A specification that cannot be read costs the line, not the report."""
+    found = sorted(glob.glob(os.path.join("docs", "use_cases", "**", f"{uc}-*.md"), recursive=True))
+    try:
+        return found[0], werkstatt.risk_line(found[0])
+    except Exception:
+        return "", ""
+
+risks = {uc: risk_of(uc) for uc in sys.argv[1:]}
+# The use cases where a mistake is expensive come first; the others keep their order.
+for uc in sorted(sys.argv[1:], key=lambda uc: not risks[uc][1]):
     path = f".werkstatt/{uc}/summary.json"
     try:
         s = json.load(open(path))
@@ -173,6 +187,16 @@ for uc in sys.argv[1:]:
     total += float(s.get("cost_usd") or 0)
     rows.append(f"| {uc} | **{s['outcome']}** | {s.get('status') or '–'} | {s.get('fix_rounds', 0)} | {float(s.get('cost_usd') or 0):.2f} |")
     part = [f"### {uc}", "", s.get("reason", "")]
+    spec_path, risk = risks[uc]
+    if risk:
+        part += ["", risk]
+        if s["outcome"] == "ready":
+            # Lines are those of the commit this use case ended with; a later use case may have moved them since.
+            server, repository = os.environ.get("GITHUB_SERVER_URL"), os.environ.get("GITHUB_REPOSITORY")
+            base = f"{server}/{repository}/blob/{s['commit']}" if server and repository and s.get("commit") else ""
+            files = subprocess.run(["git", "ls-tree", "-r", "-z", "--name-only", s.get("commit") or "HEAD"],
+                                   capture_output=True, text=True, encoding="utf-8").stdout.split("\0")
+            part += ["", werkstatt.risk_checklist(spec_path, f".werkstatt/{uc}/coverage.md", files, base)]
     if s.get("spec"):
         part += ["", f"Specification: `{s['spec']}`"]
     if s.get("requirements"):

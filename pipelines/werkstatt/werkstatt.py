@@ -39,6 +39,10 @@ Standard library only. The shell scripts call one subcommand at a time:
       validate_use_case.py of /use-case-spec; no such row is Missing or Partial; and the session's stream-json log
       shows a Read of the specification and of every file the matrix cites. Prints one line per finding; exit 1
       when there is one.
+  werkstatt.py risk <file> [--validator <path>]
+      The **Risk:** line of a specification for the report, or nothing when it has none or is not High.
+      run-change.sh also calls risk_checklist(): the business rules of a High use case as a checklist for the
+      reviewer, each with the code and the test the audit's matrix cites, linked where the file is found for sure.
   werkstatt.py self-test
       Runs every subcommand against fixtures; CI runs it, together with self-test.sh for the stations.
 """
@@ -460,16 +464,21 @@ FLOW_ID = re.compile(r"(A\d+)\s*:")
 RULE_ID = re.compile(r"(BR-[A-Za-z0-9_-]+)\s*:")
 UNIT_CELL = re.compile(r"(?:step|schritt)\s+(\d+)$", re.IGNORECASE)
 OPEN_VERDICT = re.compile(r"missing|partial|fehlt|teilweise", re.IGNORECASE)
+CITED_LINES = re.compile(r"([\w.\-/\\]+\.[A-Za-z0-9]+):(\d+)(?:[-–](\d+))?")
 CITED_FILE = re.compile(r"([\w.\-/\\]+\.[A-Za-z0-9]+):\d+")
 
 
-def spec_units(path, validator):
-    """The coverage units every audit must list: Step n, A<n>, and BR-XXX, read as /use-case-spec reads them."""
+def load_validator(validator):
     import importlib.util
     module_spec = importlib.util.spec_from_file_location("validate_use_case", validator)
     module = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(module)
-    doc = module.parse_document(read(path))
+    return module
+
+
+def spec_units(path, validator):
+    """The coverage units every audit must list: Step n, A<n>, and BR-XXX, read as /use-case-spec reads them."""
+    doc = load_validator(validator).parse_document(read(path))
     units = [f"Step {n}" for n in doc.main_scenario_numbers]
     units += [m.group(1) for m in (FLOW_ID.match(f.get("heading", "")) for f in doc.flows) if m]
     units += [m.group(1) for m in (RULE_ID.match(r.get("heading", "")) for r in doc.rules) if m]
@@ -491,6 +500,67 @@ def matrix_rows(path):
             unit = f"Step {step.group(1)}"
         rows.setdefault(unit, cells)
     return rows
+
+
+def risk_line(path, validator=VALIDATOR):
+    """'**Risk:** High (reason)' of a specification, or '' when it names no high risk."""
+    module = load_validator(validator)
+    reason = module.risk_reason(module.parse_document(read(path)).overview.get("risk", ""))
+    if reason is None:
+        return ""
+    return f"**Risk:** High ({reason})" if reason else "**Risk:** High (the specification gives no reason)"
+
+
+def risk(args):
+    line = risk_line(args.file, args.validator)
+    if line:
+        print(line)
+
+
+def link_citations(cell, files, base):
+    """A matrix cell with every 'file:line' linked below base (.../blob/<commit>). A bare file name is linked when
+    exactly one file has it; what cannot be found for sure stays text."""
+    from urllib.parse import quote
+
+    def link(match):
+        cited = match.group(1).replace("\\", "/").removeprefix("./")
+        found = [cited] if cited in files else [f for f in files if f.endswith("/" + cited.lstrip("/"))]
+        if not base or len(found) != 1:
+            return match.group(0)
+        lines = "#L" + match.group(2) + (f"-L{match.group(3)}" if match.group(3) else "")
+        return f"[{match.group(0)}]({base}/{quote(found[0])}{lines})"
+
+    # Code spans and links of the agent would swallow or break the link.
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell.replace("`", ""))
+    return CITED_LINES.sub(link, text)
+
+
+def risk_checklist(spec_path, matrix, files, base, validator=VALIDATOR):
+    """The business rules of a use case as Markdown checkboxes, never ticked: a person does that in the review."""
+    doc = load_validator(validator).parse_document(read(spec_path))
+    rows = matrix_rows(matrix) if os.path.isfile(matrix) else {}
+    header = [cell.lower() for cell in next(iter(rows.values()), [])]
+    code = next((i for i, cell in enumerate(header) if i and re.match(r"implement|code", cell)), None)
+    test = next((i for i, cell in enumerate(header) if i and re.match(r"tests?$", cell)), None)
+
+    def evidence(cells, column):
+        if column is None or column >= len(cells) or cells[column] in ("", "-", "–", "—"):
+            return "not known"
+        return link_citations(cells[column], files, base)
+
+    lines = []
+    for rule in doc.rules:
+        heading = rule.get("heading", "").strip()
+        match = RULE_ID.match(heading)
+        cells = rows.get(match.group(1), []) if match else []
+        lines.append(f"- [ ] {heading}")
+        lines.append(f"  - Code: {evidence(cells, code)}")
+        lines.append(f"  - Test: {evidence(cells, test)}")
+        if cells and OPEN_VERDICT.search(cells[-1]):
+            lines.append(f"  - The audit calls it: {cells[-1]}")
+    if not lines:
+        return "The specification has no business rules: review the steps and flows against the reason above."
+    return "Review these business rules first, against the reason above:\n\n" + "\n".join(lines)
 
 
 def opened_files(path):
@@ -1018,6 +1088,41 @@ def self_test():
                "The audit left no tool log (" + os.path.join(root, "none.jsonl")
                + "), so its reading cannot be checked.\nEXIT: 1")
 
+    # risk and risk_checklist: the line in both languages, the rules with links where the file is found for sure
+    with tempfile.TemporaryDirectory() as root:
+        spec_file = os.path.join(root, "UC-001-pay.md")
+        matrix = os.path.join(root, "coverage.md")
+        text = ("# Use Case: Pay\n\n## Overview\n\n**Use Case ID:** UC-001  \n**Status:** Approved  \n"
+                "**Risk:** High (a wrong amount)  \n\n## Business Rules\n\n### BR-001: Rounding\n\nRound to 0.05.\n\n"
+                "### BR-002: Limit\n\nAt most 100.\n\n### BR-003: Currency\n\nCHF only.\n")
+        write(spec_file, text)
+        expect("risk", risk_line(spec_file), "**Risk:** High (a wrong amount)")
+        write(spec_file, text.replace(" (a wrong amount)", ""))
+        expect("risk without a reason", risk_line(spec_file), "**Risk:** High (the specification gives no reason)")
+        write(spec_file, "# Use Case: Zahlen\n\n## Übersicht\n\n**Use-Case-ID:** UC-001  \n**Ziel:** Zahlen  \n"
+              "**Risiko:** Hoch (falscher Betrag)  \n")
+        expect("risk de", risk_line(spec_file), "**Risk:** High (falscher Betrag)")
+        write(spec_file, text.replace("High", "Low"))
+        expect("risk unknown value", risk_line(spec_file), "")
+        write(spec_file, text)
+        write(matrix, "| Unit | Description | Implementation | Test | Verdict |\n|---|---|---|---|---|\n"
+              "| BR-001 | Round | `src/a/Pay.java:12-14`, Money.java:3 | [PayTest.java:5](x) | Covered |\n"
+              "| BR-002 | Limit | app/Double.java:8 | — | Test missing |\n")
+        files = ["src/a/Pay.java", "src/b/Money.java", "a/Money.java", "src/test/PayTest.java", "x/app/Double.java"]
+        intro = "Review these business rules first, against the reason above:\n\n"
+        expect("risk checklist", risk_checklist(spec_file, matrix, files, "https://h/o/r/blob/abc"), intro
+               + "- [ ] BR-001: Rounding\n"
+               "  - Code: [src/a/Pay.java:12-14](https://h/o/r/blob/abc/src/a/Pay.java#L12-L14), Money.java:3\n"
+               "  - Test: [PayTest.java:5](https://h/o/r/blob/abc/src/test/PayTest.java#L5)\n"
+               "- [ ] BR-002: Limit\n"
+               "  - Code: [app/Double.java:8](https://h/o/r/blob/abc/x/app/Double.java#L8)\n  - Test: not known\n"
+               "  - The audit calls it: Test missing\n"
+               "- [ ] BR-003: Currency\n  - Code: not known\n  - Test: not known")
+        expect("risk checklist without a matrix or a repository",
+               risk_checklist(spec_file, os.path.join(root, "none.md"), files, ""), intro + "".join(
+                   f"- [ ] {rule}\n  - Code: not known\n  - Test: not known\n"
+                   for rule in ("BR-001: Rounding", "BR-002: Limit", "BR-003: Currency")).rstrip("\n"))
+
     for failure in failures:
         print("FAIL " + failure)
     if failures:
@@ -1068,6 +1173,10 @@ def main():
     p.add_argument("--log", required=True)
     p.add_argument("--validator", default=VALIDATOR)
     p.set_defaults(func=verify_audit)
+    p = sub.add_parser("risk")
+    p.add_argument("file")
+    p.add_argument("--validator", default=VALIDATOR)
+    p.set_defaults(func=risk)
     args = parser.parse_args()
     args.func(args)
 

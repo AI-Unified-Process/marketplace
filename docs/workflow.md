@@ -233,6 +233,10 @@ team in the optional `**API:**` line (`[createBooking](../api/booking.yaml#creat
 or an AsyncAPI channel). In a contract-first project the API layer skills build and test the operation as the
 contract says; the specification keeps the flows, rules, and messages, and a disagreement between the two becomes an
 open question. `/spec-review` warns when a link does not resolve, never when the line is missing.
+A use case in which a mistake is expensive may say so in the optional `**Risk:**` line, with the reason:
+`**Risk:** High (a wrong amount is paid out)`. A person decides it, and `High` is the only value. It changes nothing
+that is built or tested. It tells the reviewer where to look: the pull request of the [Werkstatt](werkstatt.md) shows
+the use case first, with a checklist of its business rules, and the trace matrix of `/spec-review` shows the risk.
 
 Inside a test that carries its use case id, a rule is named by its bare id (`businessRules = {"BR-003"}`,
 `it('BR-003: …')`), because the use case qualifies it.

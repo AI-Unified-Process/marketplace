@@ -12,7 +12,8 @@ by an anchor comment that records two hashes:
     <!-- UC-002 spec=3f9a1c2e5b7d text=b81d07aa9c4e -->
 
 - spec: the use case specification the section was written from, without its
-  **Status:** line, so a use case moving from Tested to Done is no change.
+  **Status:** line, so a use case moving from Tested to Done is no change, and
+  without the **Risk:** line of its Overview, which says nothing to a user.
 - text: the section as the skill wrote it — the heading and everything after
   the anchor up to the next heading of the same or a higher level — with
   trailing whitespace and leading and trailing blank lines removed.
@@ -51,6 +52,7 @@ ANCHOR = re.compile(
     r"(?:\s+spec=([0-9a-f]+))?(?:\s+text=([0-9a-f]+))?\s*-->\s*$")
 HEADING = re.compile(r"^(#{1,6})\s")
 STATUS_FIELD = "**Status:**"
+RISK_FIELDS = ("**Risk:**", "**Risiko:**")
 HASH_LENGTH = 12
 
 
@@ -68,8 +70,13 @@ def normalize(lines):
 
 
 def spec_hash(text):
-    lines = [line for line in text.splitlines()
-             if not line.strip().startswith(STATUS_FIELD)]
+    lines, in_overview = [], False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_overview = line.strip() in ("## Overview", "## Übersicht")
+        if not line.strip().startswith(STATUS_FIELD) \
+                and not (in_overview and line.strip().startswith(RISK_FIELDS)):
+            lines.append(line)
     return digest(normalize(lines))
 
 
@@ -168,7 +175,7 @@ def self_test():
         if actual != wanted:
             failures.append(f"{name}: expected {wanted!r}, got {actual!r}")
 
-    spec = ("# Use Case: Register\n\n**Status:** Tested  \n\n"
+    spec = ("# Use Case: Register\n\n## Overview\n\n**Status:** Tested  \n\n"
             "## Main Success Scenario\n\n1. The participant registers.\n")
     guide = ("# Participant\n\n## Register for a workshop\n<!-- UC-002 -->\n\n"
              "1. Register.\n\n### Detail\n\nStill part of the section.\n\n"
@@ -194,6 +201,9 @@ def self_test():
 
         spec_file.write_text(spec.replace("Tested", "Done"), encoding="utf-8")
         expect("status is no change", states(), ["unchanged"])
+        spec_file.write_text(spec.replace("Tested  \n", "Tested  \n**Risk:** High (a wrong amount)  \n"),
+                             encoding="utf-8")
+        expect("risk is no change", states(), ["unchanged"])
 
         chapter.write_text(read(chapter).replace("A team section.", "Edited team section."), encoding="utf-8")
         expect("team edit is no section edit", states(), ["unchanged"])

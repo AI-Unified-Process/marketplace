@@ -337,9 +337,9 @@ finish() {
       commit "status $status${reqs:+; $reqs}" ;;
   esac
   jq -n --arg uc "$UC" --arg spec "$SPEC" --arg outcome "$outcome" --arg reason "$reason" --arg status "$status" \
-        --arg reqs "$reqs" \
+        --arg reqs "$reqs" --arg commit "$(git rev-parse HEAD)" \
         --argjson rounds "$ROUNDS" --argjson cost "$TOTAL_COST" --argjson sec "$(( $(date +%s) - START_TIME ))" \
-        '{uc:$uc, spec:$spec, outcome:$outcome, reason:$reason, status:$status, requirements:$reqs,
+        '{uc:$uc, spec:$spec, outcome:$outcome, reason:$reason, status:$status, requirements:$reqs, commit:$commit,
           fix_rounds:$rounds, cost_usd:$cost, seconds:$sec}' > "$F/summary.json"
   cat "$F/summary.json"
   exit 0
@@ -425,10 +425,14 @@ $(tail -n 150 "$BUILD_LOG")
 
 # audit <extra prompt>: the read-only coverage audit; writes coverage.json, coverage.md, and coverage-r<round>.md.
 audit() {
+  local paths=""
+  # The pull request links the business rules of a high-risk use case to their code and tests (run-change.sh).
+  [ -z "$(python3 "$HELPER" risk "$SPEC")" ] || paths="In the matrix, cite every file with its path from the repository root (src/main/java/.../Order.java:42)."
   rm -f "$F/coverage.json" "$F/coverage.md"
   station audit "Use $AUDIT_AGENT to audit the use case $UC ($SPEC) against its specification: every main
 success scenario step, alternative flow, business rule, precondition and postcondition against the code and tests.
 Report every gap you find in one pass, not only the first ones: each gap left for a later audit costs another round.
+$paths
 $1
 Write the coverage matrix as Markdown to $F/coverage.md and the result to $F/coverage.json:
 {\"complete\": true|false, \"code_gaps\": [\"...\"], \"test_gaps\": [\"...\"]}.
