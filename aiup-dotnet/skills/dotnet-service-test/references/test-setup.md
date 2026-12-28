@@ -176,7 +176,7 @@ public static class TestUsers
 ## Test data
 
 A test data convention of the project comes first. Without one, each use case has one class in `TestData/`, which the
-handler, data access, and E2E tests share. It creates the rows the preconditions and the rejections need, and nothing
+handler, data access, page, and E2E tests share. It creates the rows the preconditions and the rejections need, and nothing
 else:
 
 ```csharp

@@ -22,7 +22,7 @@ to the AI Unified Process, which `aiup-efcore`, `aiup-dotnet`, and `aiup-blazor`
 | Layer | Skill                                                 | Result                                                                                       |
 |-------|-------------------------------------------------------|----------------------------------------------------------------------------------------------|
 | UI    | [`/blazor-ui`](skills/blazor-ui/SKILL.md)             | A page with code-behind, `EditForm` validation, `[Authorize]`, and the specified messages     |
-| UI    | [`/blazor-ui-test`](skills/blazor-ui-test/SKILL.md)   | `UC010<Name>Test`: what the actor sees and enters, with bUnit and a replaced handler          |
+| UI    | [`/blazor-ui-test`](skills/blazor-ui-test/SKILL.md)   | `UC010<Name>Test`: what the actor sees and enters, with bUnit and a replaced handler; `UC010<Name>FullStackTest`: the main scenario down to the database |
 | E2E   | [`/blazor-e2e-test`](skills/blazor-e2e-test/SKILL.md) | `UC010<Name>IT` for a use case, `TC001<Name>IT` for a journey, against the running application |
 
 Each skill is normally run by `/use-case-implement UC-XXX`, `/use-case-test UC-XXX`, or `/test-case-implement TC-XXX`. Each
@@ -58,7 +58,8 @@ the [module layout](../aiup-dotnet/skills/dotnet-service/references/module-layou
 
 A use case is tested once, in the integration layer: `/dotnet-service-test` writes a test for every business rule and
 every alternative flow, through the real handler, repository, and database. The bUnit tests
-replace the handler and cover what the page itself decides.
+replace the handler and cover what the page itself decides; one more per use case runs the main scenario from the page
+to the database.
 
 ## Installation
 

@@ -159,10 +159,16 @@ layer plugins can. Rules that hold it together:
     ids are in doc comments and markers, as in Java, where a service or a repository also serves several use cases.
     Test classes keep the id. An existing project keeps its names; the Markers rows hold both forms.
   - The repository opens a `DbContext` per call from `IDbContextFactory`, because a scoped context lives as long as
-    a Blazor circuit. It therefore owns the transaction, as with Drizzle: an atomic write is one method.
+    a Blazor circuit. It therefore owns the transaction, as with Drizzle: an atomic write is one method. A
+    write across two aggregates is one method too: the other repository takes the open context as a parameter. The handler
+    never sees a transaction, unlike with Drizzle, where the service opens one through a repository.
   - A Blazor page runs in the application's process, but bUnit tests that replace the handler are fast and show what the
     page decides, while a full stack below bUnit would still skip router and authorization. So its Tests run value is
-    *backend mocked*, the integration layer is Service, and a Blazor project always has a service layer.
+    *backend mocked*, the integration layer is Service, and a Blazor project always has a service layer. Stubs hide a
+    wrong wiring, though, and with an E2E scope of test cases only nothing else would find it. So `blazor-ui-test` writes
+    one bUnit test per use case on the full stack: the main scenario, no rule, no flow, the rest stays where it is.
+  - EF Core applies no migration by itself, unlike Flyway in Spring Boot, and the test fixture hides that. So
+    `efcore-schema` checks who applies them, migrates in Development only, and leaves production to the team.
   - The handler returns a rejection in its result record instead of throwing, because a rejection is an expected answer
     the page shows; only `ExternalSystemException` passes through, as in the other stacks.
   - `aiup-dotnet` holds Service and Client, and the shared module layout and test setup, so `aiup-efcore` and

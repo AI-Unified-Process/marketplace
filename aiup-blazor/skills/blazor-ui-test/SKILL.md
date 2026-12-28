@@ -4,7 +4,8 @@ description: >
   Writes the UI layer tests of a use case (UC-XXX) for Blazor pages with bUnit and xUnit: renders the page without
   a browser, replaces the handlers with a recording stub, and asserts what the actor sees: loading, empty, and
   error states, form input and validation messages, the command the page sends, and the message of every outcome
-  and alternative flow. Each class is UC<id><Name>Test, each method carries [UseCase("UC-XXX", Scenario,
+  and alternative flow. One more test runs the main scenario on the full stack, down to the real database. Each
+  class is UC<id><Name>Test, each method carries [UseCase("UC-XXX", Scenario,
   BusinessRules)]. Use when the user asks to "write bUnit tests", "test the Blazor page of UC-001", "test a Razor
   component", "test the UI layer", or mentions BunitContext or component tests in a .NET project that combines
   layer plugins. Normally run by /use-case-test after the handler tests; it can be run directly. The business
@@ -24,8 +25,9 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 Write the UI layer tests of use case $ARGUMENTS for the Blazor page with bUnit. They cover what the page decides: what it
 shows for the handler's answer, how it reacts to the actor's input, which command it sends, and how it shows a
 rejection. The business rules themselves are tested by the integration layer, the handler tests against the real
-database; here a rule is tested only where the page checks it too, or where its rejection must reach the actor. Do not
-change production code.
+database; here a rule is tested only where the page checks it too, or where its rejection must reach the actor. One test per use
+case runs the main scenario on the full stack, because a stub cannot show that page, handler, and database fit
+together. Do not change production code.
 
 If the context7 MCP server is configured, use it for bUnit lookups; otherwise rely on your own knowledge and the
 documentation links below.
@@ -41,7 +43,7 @@ and leave the value out.
 ## Scope
 
 - **Consumes** the page and its Handover (`/blazor-ui`), and the handlers' request and result records.
-- **Produces** `UC<id><Name>Test` in the test project, and `Support/StubHandler.cs` when it is missing.
+- **Produces** `UC<id><Name>Test` and `UC<id><Name>FullStackTest` in the test project, and `Support/StubHandler.cs` when it is missing.
 - **Never touches** production code, tests of other layers, or anything under `docs/` other than the Markers table of
   `docs/architecture/stack.md` and new sections of `docs/open_questions.md`.
 
@@ -68,8 +70,8 @@ report. A NuGet package the test project does not have yet is a new dependency: 
 
 The test project, its packages, and the `[UseCase]` attribute are defined in the test setup reference of
 `aiup-dotnet`: locate it with a glob for `**/*dotnet-service-test/references/test-setup.md`; the skill folder may
-carry a host prefix such as `tessl__dotnet-service-test`. A page test needs neither the application fixture nor the
-database.
+carry a host prefix such as `tessl__dotnet-service-test`. A page test with stubs needs neither the application fixture
+nor the database; the full stack test needs both.
 
 The examples are for bUnit 2 (`BunitContext`, `Render<T>()`). bUnit 1 has `TestContext`, `RenderComponent<T>()`, and
 `this.AddTestAuthorization()`; follow the version the project references.
@@ -107,6 +109,8 @@ fixed order:
 3. **last** `SetRendererInfo(new RendererInfo("Server", isInteractive: true))`, for a page that reads `RendererInfo`. It
    builds the service provider, so every `Services.Add…` after it throws.
 
+The full stack test has its own setup; see "One Test on the Full Stack".
+
 ## What to Test
 
 | What the actor sees                                   | Test                                                                                 |
@@ -128,9 +132,30 @@ fixed order:
 - `JSInterop.SetupVoid("…")` prepares a JavaScript call the page makes. What the script does is only visible in a
   browser.
 
+## One Test on the Full Stack
+
+Each use case with a page gets **exactly one** test that replaces no handler: the main success scenario from the form to
+the rows in the database. It finds what the stubs hide: a handler nobody registered, a command the page fills
+differently from what the handler expects, a claim the two read under different names.
+[references/UC010CreateOrderFullStackTest.cs.md](references/UC010CreateOrderFullStackTest.cs.md) is a complete class.
+
+- **A class of its own**, `UC<id><Name>FullStackTest`, with the `AppFixture` of the test setup as class fixture, so that
+  the tests with stubs stay fast and need no Docker. Create the fixture as that reference describes when it is missing.
+  The external systems stay fakes, as everywhere.
+- **The services come from the application**: `Services.AddFallbackServiceProvider(circuit.ServiceProvider)`, with a scope
+  of `app.Services` that lives as long as the test, as a circuit does. Never pass `app.Services` itself: scoped services
+  do not resolve from the root. Register no handler by hand, or the test no longer proves the registration.
+- **The user has the claims the application issues**, set with `AddAuthorization()`, and the ids of the test data.
+- **Assert both ends**: the confirmation on the page, and the rows through a fresh `DbContext`. For a use case that only
+  reads, assert the rows of the test data on the page.
+- **Give the waits more than bUnit's one second**; the first query of a run is slow.
+- **No rule, flow, or rejection here.** Those are the handler tests' and the stub tests' work, and a second copy of them
+  is only slower.
+- Docker is required. Without it, write the test and say that it did not run.
+
 ## Not Reachable Here
 
-bUnit renders the page alone, without router, circuit, or browser. Report what stays out, with the step or rule, and
+bUnit renders the page without router, circuit, or browser, also on the full stack. Report what stays out, with the step or rule, and
 leave it to `/blazor-e2e-test`:
 
 - `[Authorize]` on the page: the router enforces it, bUnit does not. Never write a test that claims to prove it. The
@@ -149,7 +174,7 @@ other row.
 
 ## DO NOT
 
-- Render the page with the real handler and a database; that is the integration layer's test.
+- Render the page with the real handler and a database, except in the one full stack test.
 - Re-test a business rule the page does not check.
 - Compare the whole markup of a page (`MarkupMatches` on the root); compare what the actor sees.
 - Read private fields of the component.
@@ -161,8 +186,9 @@ other row.
 1. Read the inputs — see "Run Directly or from /use-case-test" — and the Handover of `/blazor-ui` or the page.
 2. Check the setup — see "Test Setup".
 3. Search for `[UseCase("UC-XXX"` and `UC<id>*Test`; reconcile instead of adding a second class.
-4. Write one test per row of "What to Test" that applies, each with `[UseCase(…)]`.
-5. Run `dotnet test --filter "FullyQualifiedName~UC010CreateOrderTest"`. On a failure, apply "When a Test Fails" of
+4. Write one test per row of "What to Test" that applies, and the one test of "One Test on the Full Stack", each with
+   `[UseCase(…)]`.
+5. Run `dotnet test --filter "FullyQualifiedName~UC010CreateOrderTest|FullyQualifiedName~UC010CreateOrderFullStackTest"`. On a failure, apply "When a Test Fails" of
    `/use-case-test`.
 6. Update the Markers table — see "Markers".
 7. Report the tests written, the command and its result, every test left failing with the expected and the actual
@@ -172,7 +198,9 @@ other row.
 
 ## Resources
 
-- [references/UC010CreateOrderTest.cs.md](references/UC010CreateOrderTest.cs.md) — a complete class.
+- [references/UC010CreateOrderTest.cs.md](references/UC010CreateOrderTest.cs.md) — a complete class with stubs.
+- [references/UC010CreateOrderFullStackTest.cs.md](references/UC010CreateOrderFullStackTest.cs.md) — the full stack test.
 - [references/markers.md](references/markers.md) — the rows this skill keeps in the stack file.
 - bUnit: https://bunit.dev/docs/getting-started/
+- Services in bUnit, with the fallback provider: https://bunit.dev/docs/providing-input/inject-services-into-components
 - Testing Razor components: https://learn.microsoft.com/aspnet/core/blazor/test

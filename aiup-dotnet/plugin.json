@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "aiup-dotnet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AI Unified Process service and client layers for .NET - use case handlers in vertical slices, external system clients, and their tests",
   "author": {
     "name": "Simon Martinelli",

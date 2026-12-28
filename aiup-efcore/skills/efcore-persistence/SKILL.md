@@ -86,7 +86,8 @@ class; its doc comment lists the ids it serves.
   it. When it is not, add a method.
 - The repository also holds the reads its commands need from other aggregates, such as the products an order can
   contain. When another feature's repository already offers exactly that read, name it in the Handover instead of
-  writing it again. A write to an aggregate always goes through its own repository.
+  writing it again. A write to an aggregate always goes through its own repository, also when it belongs to a larger
+  transaction (see "Transactions").
 
 A project with its own convention keeps it: repositories in a folder of their own, a specification pattern, or a data
 class per use case (`UC010_Data`). Add the use case's methods there, and say so in the Handover. The rest of this skill
@@ -184,8 +185,50 @@ handler are two transactions.
   transaction in it: `await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);` and
   `await tx.CommitAsync(cancellationToken);` at the end. With a retrying execution strategy (`EnableRetryOnFailure`),
   wrap both in `db.Database.CreateExecutionStrategy().ExecuteAsync(…)`.
+- **A write across two aggregates is still one method**, in the repository of the aggregate the use case is about. The
+  other repository keeps its statement and takes the open context as a parameter; see below.
 - A call to an external system never runs inside the transaction; the handler decides where it happens.
 - A project with its own unit of work, or a pipeline behaviour that opens a transaction per command, keeps it.
+
+An order that also reduces the stock changes two aggregates. The statement on the products stays in `ProductRepository`:
+
+```csharp
+/// <summary>Takes the quantity from the stock in the caller's transaction; false when too little is left.</summary>
+internal async Task<bool> ReduceStockAsync(
+    AppDbContext db, long productId, int quantity, CancellationToken cancellationToken)
+{
+    var changed = await db.Products
+        // UC-015 BR-002: An order never takes more than the stock.
+        .Where(p => p.Id == productId && p.Stock >= quantity)
+        .ExecuteUpdateAsync(set => set.SetProperty(p => p.Stock, p => p.Stock - quantity), cancellationToken);
+    return changed == 1;
+}
+```
+
+`OrderRepository` gets the `ProductRepository` injected and owns the transaction:
+
+```csharp
+/// <summary>Stores the order and reduces the stock, or does neither and returns null.</summary>
+public async Task<long?> InsertOrderFromStockAsync(NewOrder order, CancellationToken cancellationToken)
+{
+    await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+    await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);
+    foreach (var item in order.Items.OrderBy(i => i.ProductId)) // always the same order, so two orders cannot deadlock
+        if (!await products.ReduceStockAsync(db, item.ProductId, item.Quantity, cancellationToken))
+            return null; // leaving without a commit rolls everything back
+
+    var entity = ToEntity(order);
+    db.Orders.Add(entity);
+    await db.SaveChangesAsync(cancellationToken);
+    await tx.CommitAsync(cancellationToken);
+    return entity.Id;
+}
+```
+
+- A method that takes a context opens none, does not commit, and is `internal`: only another repository calls it, never
+  a handler. When repositories live in a project of their own, `internal` still fits, because they share that project.
+- Repositories depend on each other in one direction only. When both would need the other, the transaction belongs to the
+  aggregate the use case is about, and the other one stays without a dependency.
 
 ## Conditional Updates and Optimistic Locking
 
@@ -262,7 +305,9 @@ other row.
 - Edit an entity class, a configuration, or a migration.
 - Put a business decision into this class beyond the query condition that enforces a rule, or write a handler or a page.
 - Return `IQueryable`, an entity for display, or a `DbContext`.
-- Inject a scoped `DbContext`, keep a context in a field, or share one between methods.
+- Inject a scoped `DbContext`, keep a context in a field, or share one between methods, except by passing it to another
+  repository inside one transaction.
+- Offer two public methods for writes that must succeed or fail together.
 - Build SQL by string concatenation. Prefer LINQ; where SQL is needed, use `FromSql($"…")`, which turns the
   interpolated values into parameters, never `FromSqlRaw` with user input.
 - Wrap EF Core in a generic repository (`IRepository<T>`) the project does not have.
@@ -281,7 +326,7 @@ other row.
    changes, or deletes, every check a business rule or an alternative flow needs, and which writes must succeed or fail
    together.
 5. Write the records and the methods, with paging and filters where a list needs them, the version check where the
-   entity has one, and one method per atomic write.
+   entity has one, and one method per atomic write, also across two aggregates.
 6. Mark the conditions that enforce a business rule — see "Business Rule Markers".
 7. Run the Build command of `docs/architecture/stack.md` and fix the errors in the code you wrote.
 8. Update the Markers table — see "Markers".
@@ -297,6 +342,7 @@ Handover from efcore-persistence (UC-010)
   - InsertOrderAsync(NewOrder, CancellationToken): Task<long>                    — order and items, one transaction
 - Records AvailableProduct(Id, Name, Price), OrderingCustomer(Id, Blocked), NewOrder(CustomerId, ChargeId, PlacedAt,
   Items), NewOrderItem(ProductId, Quantity, UnitPrice)
+- Across aggregates: none   (else the method, the aggregates it writes in one transaction, and what null or false means)
 - Violations: none translated; order_item_quantity_ck passes through
 - Markers: UC-010 BR-004 above the availability condition
 - To register: AddScoped<OrderRepository>()   (when the feature has no registration method yet)

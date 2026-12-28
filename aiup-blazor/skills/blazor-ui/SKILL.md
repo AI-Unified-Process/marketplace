@@ -101,7 +101,8 @@ where the project has them (`Components/`).
 - **Inject the handler's interface**, never a `DbContext`, a repository, or a client. The page tests replace the
   handler through it.
 - **Forms** use `EditForm` with a private form model and `DataAnnotationsValidator`. An annotation that repeats a
-  business rule carries the marker and the specification's message. Use nullable properties for values the actor must
+  business rule carries the marker and the specification's message. The input limits of the service Handover are
+  repeated as annotations with the same message, without a marker. Use nullable properties for values the actor must
   choose, so that `[Required]` works on a number.
 - **Every page has three states** besides its content: loading, empty, and error. Every field has a `<label for>`, every
   icon button an `aria-label`, an error `role="alert"`, a success message `role="status"`. The tests find elements by
