@@ -16,5 +16,6 @@ layer. Keep this row and the Plugins table of the layer catalog in `aiup-core` i
 |--------|-------|-------|------------|-----------|-------------------------------|
 | `aiup-blazor` | UI | `blazor-ui` | `blazor-ui-test` | backend mocked | `.razor` files with `@page`; `AddRazorComponents()` in `Program.cs` |
 
-The page calls the handlers in the application's process, but its bUnit tests replace them. So the integration layer of a
+The page calls the handlers in the application's process, but its bUnit tests replace them, except for one test
+of the main scenario per use case. That one covers no rule and no alternative flow, so the integration layer of a
 use case offered through a Blazor UI is the Service layer, as with Hilla, and a Blazor project always has a service layer.

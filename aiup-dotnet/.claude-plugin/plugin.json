@@ -2,7 +2,7 @@
   "name": "aiup-dotnet",
   "displayName": "AI Unified Process .NET",
   "description": "AI Unified Process service and client layers for .NET - use case handlers in vertical slices, external system clients, and their tests",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Simon Martinelli",
     "email": "simon@martinelli.ch",

@@ -82,17 +82,20 @@ its structure. Name the class `UC<id><Name>HandlerTest`, unless the project has 
 |---------------------------------------------------|----------------------------------------------------------------------------------------|
 | Main success scenario                             | one test per handler, asserting the result and the stored rows                          |
 | Business rule                                     | an allowed and a rejected case, at the boundary the rule names                          |
+| Input limit of the entity model                   | one rejected value per limit (empty, one character too long, wrong format): the message, nothing stored |
 | Alternative flow the handler decides              | the full message in the result, and that nothing was stored or sent                     |
 | Alternative flow an external system causes        | the fake switched to that flow; the message, and that nothing was stored                |
 | Role of the primary actor                         | a signed-in user without the role is refused, and nothing is stored                     |
 | "Only own records"                                | another user's record as the target: refused, and unchanged                             |
+| Writes that belong together                       | the later write is rejected (too little stock): the earlier one is not stored either     |
 | Postcondition                                     | the rows, read through a fresh `DbContext`                                              |
 | Linked NFR or constraint with an observable limit | the limit itself, with its id in `Requirements`                                         |
 
 - **The handler comes from the application's container** (`app.HandleAsync<TRequest, TResult>(…)`), never from `new`: a
   missing registration must fail the test. Nothing of the use case's own call chain is replaced, only the external
   systems and the clock.
-- **Boundaries:** a rule "the quantity is at least 1" gets 1 (allowed) and 0 (rejected), not 5 and -10.
+- **Boundaries:** a rule "the quantity is at least 1" gets 1 (allowed) and 0 (rejected), not 5 and -10. A length of 100 gets a text of
+  101 characters (`new string('x', 101)`).
 - **Messages:** compare the whole result (`Assert.Equal(new CreateOrderResult(null, "…"), result)`) or the full message;
   `Assert.Contains` proves less.
 - **An unavailable external system** passes through the handler as an exception: assert its type and message.

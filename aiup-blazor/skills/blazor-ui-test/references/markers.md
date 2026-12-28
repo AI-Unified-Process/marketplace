@@ -11,4 +11,4 @@ The rows this skill keeps in the Markers table of the stack file (`docs/architec
 | Layer | Skill | Kind | Marker to grep for |
 |-------|-------|------|--------------------|
 | UI | blazor-ui-test | Test | `[UseCase("UC-XXX", Scenario = "…", BusinessRules = ["BR-YYY"])]` on every test method |
-| UI | blazor-ui-test | Name | `UC<id><Name>Test`, a class that extends `BunitContext` |
+| UI | blazor-ui-test | Name | `UC<id><Name>Test` and `UC<id><Name>FullStackTest`, classes that extend `BunitContext` |

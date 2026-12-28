@@ -215,6 +215,33 @@ Put the marker `// UC-XXX BR-YYY: <rule in one line>` directly above the guard c
 A project that validates with FluentValidation keeps it: the validator holds the rules about the input, with the marker
 above the `RuleFor`, and the handler runs it. Without it, write guard clauses; the package is a new dependency.
 
+## Input Validation
+
+The entity model limits a value by itself: required, a length, a range, a format. The handler checks these limits too,
+for the same reason as the rules: the form's annotations hold only for the page, and a value that is too long would
+otherwise end as a database error. Check them after the role and before the first business rule, unless the scenario
+states another order:
+
+```csharp
+// Customer.Name: required, at most 100 characters
+if (string.IsNullOrWhiteSpace(command.Name))
+    return RegisterCustomerResult.Rejected("Enter a name.");
+if (command.Name.Length > 100)
+    return RegisterCustomerResult.Rejected("The name can have at most 100 characters.");
+
+// Customer.Email: a valid email address (the check the form's [EmailAddress] makes)
+if (!new EmailAddressAttribute().IsValid(command.Email))
+    return RegisterCustomerResult.Rejected("Enter a valid email address.");
+```
+
+- **Every value the actor enters is checked** against the Length/Precision and Validation Rules columns of the entity
+  model, and against the linked NFRs and constraints. A value without a stated limit gets none: never invent one.
+- **The comment names the attribute**, not a rule id. When a business rule states the limit, there is one check with
+  the `UC-XXX BR-YYY` marker, as for the quantity above, and no second one.
+- **The message is the specification's.** When it states none, take the wording the project already uses for such a
+  message. Without one it is a gap: ask once for all fields, not once per field.
+- A check that needs the database or several values (a unique email address, a date range) is a business rule.
+
 ## Rejections
 
 A rejection the specification describes is an expected outcome, not an error: the handler **returns** it in the result
@@ -223,6 +250,7 @@ record with the message the alternative flow states, word for word. The page sho
 | Outcome                                                       | How the handler reports it                                                  |
 |---------------------------------------------------------------|-----------------------------------------------------------------------------|
 | A rule or flow of the specification rejects the command        | the result record with the message                                           |
+| A value breaks a limit of the entity model                     | the result record with the message, see "Input Validation"                   |
 | The external system rejects (`BusinessRuleException`)          | caught, and returned as a result with the exception's message                |
 | The external system is unavailable (`ExternalSystemException`) | passes through; the entry layer shows its message                            |
 | The user lacks the role, or acts on another user's record      | `UnauthorizedAccessException`, or the project's equivalent                   |
@@ -243,6 +271,13 @@ The primary actor's role is checked in the handler, not only on the page. A page
   a route parameter, a form field, or a command property the page fills from one.
 - A rule that limits the actor to their own records is enforced by the query's owner filter; pass the owner's id.
 - A role the specification names that maps to no role of the application is a gap: ask.
+
+## Writes That Belong Together
+
+Each call of a repository method is a transaction of its own. When the scenario changes several things that must
+succeed or fail together (store the order and reduce the stock), the handler calls **one** method that does it all, also
+when two aggregates are involved. When the repository offers only separate methods, do not call them one after the
+other: name the missing method for `/efcore-persistence UC-XXX`.
 
 ## Calling an External System
 
@@ -267,7 +302,8 @@ other row.
 
 ## DO NOT
 
-- Put a business rule only in the page or only in the database.
+- Put a business rule, or a limit of the entity model, only in the page or only in the database.
+- Call two writing repository methods for changes that must succeed or fail together.
 - Import `Microsoft.EntityFrameworkCore`, inject a `DbContext`, or write a query in a handler.
 - Import a Blazor or HTTP type (`NavigationManager`, `HttpContext`) into a handler.
 - Call another handler from a handler. What two handlers share is a method of the entity or a repository.
@@ -286,13 +322,13 @@ other row.
    classes.
 3. Search for `UC-XXX` references, and in the feature folder for a handler that already does the action; reconcile
    instead of duplicating.
-4. Write the request and result records, the command handler with a guard and marker per rule and a result per
-   rejection, the query handler, and the registration. A method the repository lacks goes back to
+4. Write the request and result records, the command handler with a check per limit of the entity model, a guard and
+   marker per rule, and a result per rejection, the query handler, and the registration. A method the repository lacks goes back to
    `/efcore-persistence UC-XXX`.
 5. Register the feature in `Program.cs`, and `TimeProvider.System` when the first handler needs it.
 6. Run the Build command of `docs/architecture/stack.md` and fix the errors in the code you wrote.
-7. Check that every business rule the handler enforces has its marker, and that every alternative flow it decides has a
-   result.
+7. Check that every business rule the handler enforces has its marker, that every alternative flow it decides has a
+   result, and that every value the actor enters is checked against its limits.
 8. Update the Markers table — see "Markers".
 9. Report the files created or changed, the **Decisions**, the **Open questions**, and end with the Handover.
 
@@ -306,6 +342,7 @@ Handover from dotnet-service (UC-010)
   CreateOrderResult(long? OrderId, string? Error)
 - Messages in Result.Error: A1/BR-001 "Add at least one item."; BR-003 "The quantity must be at least 1."; A2/BR-002
   "Your account is blocked. Please contact support."; A3 "The payment was declined. Please use another card."
+- Input limits: none beyond BR-003   (else each value with its limit and message, so that the form repeats them)
 - Passes through: PaymentProviderUnavailableException (ExternalSystemException), A4 "The payment is not available at
   the moment. Please try again later."; UnauthorizedAccessException without the role
 - Role: Customer; the handler reads the claim customer_id

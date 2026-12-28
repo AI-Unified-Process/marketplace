@@ -232,6 +232,7 @@ its own marker; the constraint is the last line of defence, not the only one.
 ```bash
 dotnet build
 dotnet ef migrations add AddOrders              # in a multi-project solution: --project <data> --startup-project <web>
+dotnet ef migrations has-pending-model-changes  # expect: no changes since the last migration
 git status --short                              # expect the migration, its designer file, and the changed snapshot
 ```
 
@@ -252,6 +253,33 @@ When `dotnet ef` cannot run (tool not installed, no network), still edit the cla
 `Build:` in the Handover that the migration is still to generate. Never run `dotnet ef database update` against a
 shared database as part of writing a migration.
 
+## Applying the Migrations
+
+A migration that nobody applies is worth nothing: the tests are green, because their fixture migrates its own database,
+and the application fails on the first query. EF Core applies no migration by itself. Search the solution, the
+pipeline, and the deployment files for what does it: `MigrateAsync(` or `Migrate(` outside the test project,
+`dotnet ef database update`, `dotnet ef migrations bundle`, `dotnet ef migrations script`.
+
+- **Something applies them:** keep it, and add no second way.
+- **This run creates the `DbContext`:** also add the block below after `builder.Build()` in `Program.cs`, so that a
+  developer's database follows the migrations, and name it under **Decisions**.
+- **An existing application applies them nowhere:** change nothing, and report `Apply: missing` in the Handover with the
+  block below as the proposal.
+
+```csharp
+// Program.cs
+if (app.Environment.IsDevelopment())
+{
+    await using var db = await app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContextAsync();
+    await db.Database.MigrateAsync();
+}
+```
+
+**How production is migrated is the team's decision, never yours.** While nothing does it, say so in the Handover.
+Microsoft recommends a reviewed SQL script (`dotnet ef migrations script --idempotent`) or a migration bundle
+(`dotnet ef migrations bundle`) as a step of the deployment. Migrating at startup needs an application user that may
+change the schema, and leaves no moment to review the SQL.
+
 ## Markers
 
 Make sure the Markers table of `docs/architecture/stack.md` has the rows of
@@ -262,6 +290,7 @@ other row.
 
 - Hand-write a migration or edit the model snapshot.
 - Edit, rename, or remove a migration that may already have run.
+- Call `MigrateAsync()` at startup outside Development, unless the project already does or the user decided it.
 - Use `EnsureCreated()` in the application; it creates a database the migrations cannot update.
 - Drop a table or a column without explicit confirmation from the user.
 - Skip a foreign key or a constraint the entity model defines, or invent one it does not define. A table with no
@@ -281,7 +310,8 @@ other row.
    Handover.
 4. Edit the entity classes and configurations, in place for an existing entity.
 5. Mark the constraints that enforce a business rule — see "Business Rule Markers".
-6. Generate the migration and read it — see "Generating and Verifying".
+6. Generate the migration and read it — see "Generating and Verifying". Check that something applies it — see "Applying
+   the Migrations".
 7. Validate: every entity the use case needs has a column for every attribute, a foreign key for every relationship,
    and a constraint for every validation rule. Then run the Build command of `docs/architecture/stack.md`.
 8. Update the Markers table — see "Markers".
@@ -298,6 +328,7 @@ Handover from efcore-schema (UC-010)
     UnitPrice decimal(10,2)
   - check order_item_quantity_ck (Quantity >= 1) — UC-010 BR-003
 - Migrations/20260301100000_AddOrders.cs — generated, snapshot updated
+Apply: Development at startup (Program.cs); production: nothing yet, the team decides between script and bundle
 Build: migration still to generate, dotnet ef could not run: <reason>   (only then)
 Nothing to do: <reason>   (when every entity the use case needs already has its complete table)
 ```
@@ -311,5 +342,6 @@ coverage audit.
 - [references/layer.md](references/layer.md) — this skill's row of the layer catalog, which `/stack` reads to
   discover it.
 - EF Core migrations: https://learn.microsoft.com/ef/core/managing-schemas/migrations/
+- Applying migrations: https://learn.microsoft.com/ef/core/managing-schemas/migrations/applying
 - EF Core model configuration: https://learn.microsoft.com/ef/core/modeling/
 - `DbContext` in Blazor: https://learn.microsoft.com/aspnet/core/blazor/blazor-ef-core

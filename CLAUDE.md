@@ -499,7 +499,10 @@ ambient transaction, so the repository owns it, and `nest-service-test` runs aga
 would move the integration layer. In a .NET project the layers are files in one feature folder
 (`Features/Orders/`), never folders of their own: `OrderRepository` holds the queries and owns the transaction, the
 handler the rules. No production name carries a use case id, because both can serve several use cases; doc comments and
-markers do, and test classes. `blazor-ui-test` (bUnit) replaces the handler, so the
+markers do, and test classes. The handler also checks the limits of the entity model (length, format). A write across
+two aggregates is one repository method that passes its open context to the other repository. `efcore-schema` checks who
+applies the migrations, adds startup migration in Development only, and leaves production to the team. `blazor-ui-test`
+(bUnit) replaces the handler, except in one full stack test of the main scenario per use case, so the
 integration layer is Service and a Blazor project always has a service layer; `blazor-ui` builds pages for Interactive
 Server and static rendering only. There is no .NET API layer skill. A new layer plugin needs a `references/layer.md` in its build skill (or its E2E
 test skill) and a row in the Plugins table of `aiup-core/skills/stack/references/layer-catalog.md`.
