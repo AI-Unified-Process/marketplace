@@ -448,6 +448,18 @@ Why: [`docs/design/mockups.md`](docs/design/mockups.md).
 
 Why: [`docs/design/api-contracts.md`](docs/design/api-contracts.md).
 
+#### Risk
+
+- A use case may carry an optional `**Risk:** High (reason)` line (German `**Risiko:** Hoch (Grund)`). `High` is the
+  only value, the reason is required, and a person decides: `/use-case-spec` may suggest it, never write it unasked.
+- It guides the review only: the Werkstatt's pull request shows the use case first, with a checklist of its business
+  rules that no agent ticks, and `--trace` and the HTML report show a Risk column when a use case has the line. No
+  gate, test, or E2E scope depends on it.
+- A change of the line is no change of the specification (`SPEC_CHANGED_AFTER_STATUS`, the user guide anchors).
+- A missing line is never reported; `RISK_INVALID` and `RISK_NO_REASON` stay WARN.
+
+Why: [`docs/design/risk.md`](docs/design/risk.md).
+
 ### Layer plugins (Java, TypeScript, .NET)
 
 | Plugin             | Layer             | Skills                                                                                  |

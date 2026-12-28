@@ -123,7 +123,8 @@ A subfunction the diagram draws as an `<<include>>` from several use cases is in
 A use case without a `**Mockup:**` line is not incomplete: the line is optional, and the mockup is layout input for
 the UI layer skills, never part of the specification this checklist reviews. The same holds for a use case without
 an `**API:**` line: the agreed API contract is input for the API layer skills, and field names, paths, and status
-codes belong in the contract, not in the steps.
+codes belong in the contract, not in the steps. A use case without a `**Risk:**` line is complete too: a person decides
+the risk, so never report a missing one or judge the one given.
 
 Severity: `warning`.
 

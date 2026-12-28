@@ -63,6 +63,13 @@ variants are in `format-spec.md` next to this file; this file says what goes int
   flows and business rules stay in the specification, and field-level detail stays in the contract — never copy
   paths, field names, or status codes into the steps. Keep an existing line when you update a use case; add one
   only when the user names the contract, and never ask for one.
+- **Risk** (German: `**Risiko:** Hoch (…)`), directly after it, only when a person decided that a mistake in this use
+  case is expensive: `**Risk:** High (a wrong amount is paid out)`. `High` is the only value, and the reason in
+  parentheses, on the same line, is required: it tells the reviewer what to look for. It is not the priority of a
+  requirement, which says how important a feature is. Keep an existing line when you update a use case. When the
+  sources show that a wrong result would cost money, harm a person, or break the law, you may suggest the line in the
+  report, with a reason; write it only after the user said yes, never as an assumption. A use case without the line
+  is complete.
 
 ## Failure postconditions
 

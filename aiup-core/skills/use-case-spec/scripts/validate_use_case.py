@@ -67,6 +67,7 @@ LANGUAGES = {
         "layers_aliases": ["**Layers:**"],
         "mockup_aliases": ["**Mockup:**"],
         "api_aliases": ["**API:**"],
+        "risk_aliases": ["**Risk:**"],
     },
     "de": {
         "headings": {
@@ -100,6 +101,7 @@ LANGUAGES = {
         # "Entwurf" is a status value, so the mockup line keeps its label
         "mockup_aliases": ["**Mockup:**"],
         "api_aliases": ["**API:**"],
+        "risk_aliases": ["**Risiko:**", "**Risk:**"],
     },
 }
 
@@ -127,6 +129,11 @@ UC_ID_GRAMMAR = re.compile(r"[SB]?UC-[A-Za-z0-9_-]+")
 # The entry layers a use case is offered through (optional **Layers:** line);
 # the same tokens in every language. Migration and persistence are implied.
 LAYER_VALUES = ["UI", "API", "Service"]
+
+# The risk of a use case (optional **Risk:** line): one value, in either
+# language, and the reason in parentheses.
+RISK_VALUE = re.compile(r"(?:High|Hoch)\b(.*)", re.IGNORECASE)
+RISK_REASON = re.compile(r"\s*\(\s*(.*\S)\s*\)\s*\.?")
 
 # The mockups of a use case (optional **Mockup:** line): Markdown links to a
 # Figma file, an image, or a Markdown sketch; bare URLs are tolerated.
@@ -348,6 +355,12 @@ def parse_overview(doc, lines, index):
                          if line.startswith(a))
             overview["api"] = line[len(alias):].strip()
             overview["api_line"] = index + 1
+            index += 1
+        elif any(line.startswith(a) for a in lang["risk_aliases"]):
+            alias = next(a for a in lang["risk_aliases"]
+                         if line.startswith(a))
+            overview["risk"] = line[len(alias):].strip()
+            overview["risk_line"] = index + 1
             index += 1
         elif any(line.startswith(a) for a in lang["uc_trigger_aliases"]):
             alias = next(a for a in lang["uc_trigger_aliases"]
@@ -617,6 +630,16 @@ def parse_document(text):
     return doc
 
 
+def risk_reason(value):
+    """The reason of a **Risk:** line value: '' when High has none, None
+    when the value is not High."""
+    match = RISK_VALUE.fullmatch(value.strip())
+    if not match:
+        return None
+    reason = RISK_REASON.fullmatch(match.group(1))
+    return reason.group(1) if reason else ""
+
+
 def mockup_targets(value):
     """The link targets of a **Mockup:** line value, in order."""
     targets = MOCKUP_LINK.findall(value)
@@ -757,6 +780,24 @@ def check_contract(doc, path):
                             "operation; add the operationId or the AsyncAPI "
                             "channel as fragment, e.g. booking.yaml"
                             "#createBooking")
+
+    # The risk line is optional; when present it is High with a reason.
+    risk = doc.overview.get("risk")
+    if risk is not None:
+        risk_line = doc.overview.get("risk_line", 0)
+        reason = risk_reason(risk)
+        if risk.startswith("[") and risk.endswith("]"):
+            doc.add(risk_line, WARN, "RISK_INVALID",
+                    "the risk line still holds the template placeholder; "
+                    "write High with a reason or omit the line")
+        elif reason is None:
+            doc.add(risk_line, WARN, "RISK_INVALID",
+                    "unknown risk '" + risk + "'; the only value is High "
+                    "(Hoch), and a use case without a high risk has no line")
+        elif not reason:
+            doc.add(risk_line, WARN, "RISK_NO_REASON",
+                    "the risk line gives no reason; add it in parentheses on "
+                    "the same line, e.g. High (a wrong amount is paid out)")
 
     if not doc.main_scenario and not doc.main_scenario_placeholder \
             and "main_scenario" in doc.sections_seen:
@@ -1155,6 +1196,36 @@ def self_test():
             "[buchungAnlegen](../api/buchung.yaml#buchungAnlegen)":
         failures.append("valid-de: **API:** label not accepted")
     expect("valid-de-api", doc.problems, [], forbidden_severity=WARN)
+
+    for line, reason, codes in (
+            ("**Risk:** High (a wrong amount (CHF) is paid out)",
+             "a wrong amount (CHF) is paid out", []),
+            ("**Risk:** High", "", ["RISK_NO_REASON"]),
+            ("**Risk:** High ( )", "", ["RISK_NO_REASON"]),
+            ("**Risk:** High: a wrong amount", "", ["RISK_NO_REASON"]),
+            ("**Risk:** Medium (a wrong amount)", None, ["RISK_INVALID"]),
+            ("**Risk:** Highest (a wrong amount)", None, ["RISK_INVALID"]),
+            ("**Risk:**", None, ["RISK_INVALID"]),
+            ("**Risk:** [High (what a mistake would cause); omit this line]",
+             None, ["RISK_INVALID"])):
+        doc = parse_document(VALID_EN.replace(
+            "**Layers:** UI", "**Layers:** UI  \n" + line))
+        check_contract(doc, "UC-001-create-reservation.md")
+        found = sorted(p.code for p in doc.problems)
+        got = risk_reason(doc.overview.get("risk", ""))
+        if found != codes or got != reason:
+            failures.append("risk " + line + ": expected " + str(codes)
+                            + " " + str(reason) + ", got " + str(found)
+                            + " " + str(got))
+
+    for label in ("**Risiko:** Hoch", "**Risk:** High"):
+        doc = parse_document(VALID_DE_TOLERANT.replace(
+            "**Schichten:** UI", "**Schichten:** UI  \n" + label
+            + " (falscher Betrag)"))
+        check_contract(doc, "UC-013a-mitteilung-erfassen.md")
+        if risk_reason(doc.overview.get("risk", "")) != "falscher Betrag":
+            failures.append("valid-de: " + label + " not accepted")
+        expect("valid-de-risk", doc.problems, [], forbidden_severity=WARN)
 
     doc = parse_document("\ufeff" + VALID_EN)
     check_contract(doc, "UC-001-create-reservation.md")

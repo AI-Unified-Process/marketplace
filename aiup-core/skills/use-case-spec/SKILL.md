@@ -136,10 +136,11 @@ in the implementation, not the specification.
    the status values of [references/format-spec.md](references/format-spec.md), then the Requirements line and,
    when the use case is not offered through every entry point, the Layers line, then the Mockup line when the user
    named a mockup or the document already has one, then the API line when the user named the operation of an agreed
-   API contract or the document already has one. Read
+   API contract or the document already has one, then the Risk line when a person decided it or the document already
+   has one (suggest it in the report at most). Read
    [references/overview-and-postconditions.md](references/overview-and-postconditions.md) first: it defines who
    is a primary or secondary actor, what makes a trigger an event rather than a precondition, how the
-   Requirements line links the catalog, which values the Layers line takes, and what the Mockup and API lines hold.
+   Requirements line links the catalog, which values the Layers line takes, and what the Mockup, API, and Risk lines hold.
 7. Define preconditions — verifiable facts that must be true before the use case starts. They are
    states the system has already established (often by another use case), never events or actor
    actions, and the use case does not check them again. **A precondition must not describe a
@@ -228,6 +229,9 @@ in the implementation, not the specification.
     (`Entwurf`), and say in the report which use case went back, from which status, and why. Never set any other
     status, and never move one forward. When you are not sure whether a change is wording only, treat it as a change
     of content.
+
+    Adding, changing, or removing the `**Risk:**` line is no change of content: the status stays, and nothing is
+    reported.
 
     A change of wording alone keeps the status: say that `/spec-review` will report `SPEC_CHANGED_AFTER_STATUS`, naming
     the changed elements, until the review (at `Reviewed`) confirms it, or (at `Approved` or later) the user judges it wording only or a
