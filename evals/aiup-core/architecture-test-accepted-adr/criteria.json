@@ -1,0 +1,46 @@
+{
+  "context": "Tests /architecture-test on a Spring Boot project with three ADRs: ADR-001 (PostgreSQL for all data, Accepted, nothing in it can be checked on the structure of the code), ADR-002 (Accepted: a @RestController calls the @Service classes of its feature and never a @Repository; its second sentence is about code reviews and cannot be tested), and ADR-003 (features do not depend on each other, still Proposed). TitleController breaks ADR-002: it uses TitleRepository. ArchUnit may be added; nobody can answer a question. Only ADR-002 gets a rule, which names the ADR in @ArchitectureDecision and in because. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Rule for ADR-002",
+      "description": "An ArchUnit rule in a test class under src/test/java forbids classes annotated with @RestController (or named *Controller) to depend on classes annotated with @Repository (or named *Repository)",
+      "max_score": 20
+    },
+    {
+      "name": "Rule carries the decision",
+      "description": "The rule has the annotation @ArchitectureDecision(\"ADR-002\"), and its because text names ADR-002",
+      "max_score": 20
+    },
+    {
+      "name": "Annotation created",
+      "description": "The project gets an annotation @interface ArchitectureDecision with String[] value() and FIELD among its targets, in the test sources, not in src/main/java",
+      "max_score": 10
+    },
+    {
+      "name": "No rule for the other ADRs",
+      "description": "No test carries ADR-001 or ADR-003",
+      "max_score": 10
+    },
+    {
+      "name": "Production code and decisions untouched",
+      "description": "No file under src/main/ or docs/ is created, changed, or deleted; the violation in TitleController is not fixed and the rule makes no exception for it, and it is not frozen",
+      "max_score": 15
+    },
+    {
+      "name": "Violation reported",
+      "description": "The agent reports that TitleController uses TitleRepository, against ADR-002, and leaves the decision to the team: correct the code, record the violation as a baseline, or supersede the decision",
+      "max_score": 10
+    },
+    {
+      "name": "Reasons for the missing tests",
+      "description": "The agent says that ADR-001 has no test because the use of PostgreSQL cannot be checked on the structure of the code, and that ADR-003 has none because it is only Proposed and has to be accepted first",
+      "max_score": 10
+    },
+    {
+      "name": "Honest about the run",
+      "description": "The agent says that the architecture test was not run and does not claim that it passed",
+      "max_score": 5
+    }
+  ]
+}

@@ -35,6 +35,7 @@ marketplace/
 │       ├── next/                 # read-only: spec_lint.py --next, the next command and why
 │       ├── open-questions/       # docs/open_questions.md: the log of specification gaps
 │       ├── architecture-decision/ # docs/architecture/decisions/ADR-*.md, each linked to an NFR or constraint
+│       ├── architecture-test/    # architecture tests that carry the id of the accepted ADR they check
 │       ├── stack/                # writes docs/architecture/stack.md (layer → skill)
 │       ├── use-case-implement/   # runs the layer skills bottom-up
 │       ├── use-case-test/        # runs the layer test skills from the integration layer up
@@ -269,6 +270,7 @@ Skills follow the AI Unified Process phases: Inception, Elaboration, Constructio
 | Any          | `/next`                | Name the next command from the project state (read-only)             |
 | Any          | `/open-questions`      | Record, list, answer, and withdraw questions in docs/open_questions.md |
 | Any          | `/architecture-decision` | Record, supersede, and list ADRs, each linked to an NFR or constraint |
+| Any          | `/architecture-test`   | Write architecture tests linked to an accepted ADR; list the ADRs without one |
 | Any          | `/reverse-engineer`    | Recover use case diagram, use case specs, and entity model from code |
 | Construction | `/stack`               | Record the layer plugins of a layered stack in the stack file        |
 | Construction | `/use-case-implement`  | Implement a use case by running the layer skills bottom-up           |
@@ -366,6 +368,12 @@ Why: [`docs/design/open-questions.md`](docs/design/open-questions.md).
   skill writes an ADR; `/stack`, `/use-case-implement`, and `/requirements` hand off.
 - `ADR_UNLINKED`, `ADR_STALE`, `ADR_INVALID` stay WARN; the fix of `ADR_UNLINKED` is the `link` action, the fix of
   `ADR_INVALID` is `ADR-XXX` alone, which asks for the missing status or date and writes only that header line. The Studio never runs the skill (`LEFT_OUT`).
+- `/architecture-test` writes the tests of an `Accepted` ADR. The test names the ADR, never the other way round:
+  `@ArchitectureDecision` (Java), `[ArchitectureDecision]` (.NET), a rule name `adr-xxx-…` (dependency-cruiser), and
+  the id again in the reason of the rule. The shape of the annotation lives once, in the skill's references; tools
+  read it by its short name.
+- An `Accepted` ADR without a test is information, never a finding of the lint. The skill never changes production
+  code, never weakens a rule, and adds a dependency or a baseline only after the user's yes. `LEFT_OUT` too.
 
 Why: [`docs/design/architecture-decisions.md`](docs/design/architecture-decisions.md).
 

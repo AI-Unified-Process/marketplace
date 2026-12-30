@@ -27,6 +27,7 @@ reviewable files under `docs/`.
 | Any          | [`/next`](skills/next/SKILL.md)                               | Read-only: the project state and the next command with its reason            |
 | Any          | [`/open-questions`](skills/open-questions/SKILL.md)           | `docs/open_questions.md`: the questions the specification does not answer yet |
 | Any          | [`/architecture-decision`](skills/architecture-decision/SKILL.md) | Architecture decision records (`ADR-XXX`), each linked to the NFRs and constraints it serves |
+| Any          | [`/architecture-test`](skills/architecture-test/SKILL.md) | Architecture tests that carry the id of the `ADR-XXX` they check (ArchUnit, ArchUnitNET, dependency-cruiser), and the list of ADRs without one |
 | Any          | [`/reverse-engineer`](skills/reverse-engineer/SKILL.md)       | Entity and use case documentation recovered from existing code               |
 | Construction | [`/stack`](skills/stack/SKILL.md)                             | `docs/architecture/stack.md`: the layer skill for each technical layer       |
 | Construction | [`/use-case-implement`](skills/use-case-implement/SKILL.md)   | A use case implemented by running the layer skills bottom-up, within the decision rights |

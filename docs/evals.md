@@ -74,7 +74,7 @@ report with every grader's verdict, and `runs/<case>/<arm>-<n>/` with each run's
 whose tool call the safety classifier refused to run is reported invalid, not as a low score: rerun it. Read those before changing a grader or
 a skill.
 
-`aiup-core` has 54 scenarios; run it with a `cases` glob, not as a whole. The other plugins have 1 to 15;
+`aiup-core` has 56 scenarios; run it with a `cases` glob, not as a whole. The other plugins have 1 to 15;
 `aiup-efcore`, `aiup-dotnet`, and `aiup-blazor` have none yet.
 
 ## On your machine

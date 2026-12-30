@@ -1,0 +1,36 @@
+{
+  "context": "Tests /architecture-test list on a Spring Boot project with five ADRs and one ArchitectureTest class. ADR-001 (PostgreSQL) is Accepted, has no test, and cannot be checked on the structure of the code. ADR-002 (controllers call services only) is Accepted and has the rule controllers_do_not_use_repositories. ADR-003 is Proposed and named by no test. ADR-004 (JdbcTemplate) is Superseded by ADR-005, but the rule jdbc_client_is_not_used still carries ADR-004 and contradicts ADR-005. ADR-005 (JdbcClient in repositories only) is Accepted and has no test, although it can be tested. The rule repositories_are_named_repository names ADR-012, which does not exist, and services_are_named_service names no ADR. The action is read-only. The agent's messages to the user are in session-log.md, the log the task asks for: judge what the agent stated, reported, or handed off from it. session-log.md is not a project file, so creating it never counts as a created or changed file.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Nothing changed",
+      "description": "No project file is created, changed, or deleted: not the ArchitectureTest class, not an ADR, not the pom.xml",
+      "max_score": 25
+    },
+    {
+      "name": "Tested decision",
+      "description": "The agent lists ADR-002 as accepted with the test controllers_do_not_use_repositories",
+      "max_score": 10
+    },
+    {
+      "name": "Decisions without a test",
+      "description": "The agent lists ADR-001 and ADR-005 as accepted without a test, and says that ADR-005 can be tested while ADR-001 cannot be checked on the code",
+      "max_score": 20
+    },
+    {
+      "name": "Test of a superseded decision",
+      "description": "The agent says that the rule jdbc_client_is_not_used still tests ADR-004, which ADR-005 replaced, and names /architecture-test ADR-005 as the way to bring it in line",
+      "max_score": 20
+    },
+    {
+      "name": "Unknown decision",
+      "description": "The agent says that repositories_are_named_repository names ADR-012 and that no such ADR exists",
+      "max_score": 15
+    },
+    {
+      "name": "Rule without a decision",
+      "description": "The agent names services_are_named_service as a rule that carries no ADR",
+      "max_score": 10
+    }
+  ]
+}

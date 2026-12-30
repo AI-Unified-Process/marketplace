@@ -1,0 +1,10 @@
+{
+  "description": "An accepted ADR becomes an ArchUnit rule that carries its id; an untestable and a proposed ADR get none, and the violation in the code is reported, not fixed",
+  "fixtures": {
+    "project": {
+      "type": "directory",
+      "path": "./project",
+      "installPath": "."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Listing is read-only: ADRs with and without a test, a test of a superseded ADR, an unknown id, and a rule without a decision",
+  "fixtures": {
+    "project": {
+      "type": "directory",
+      "path": "./project",
+      "installPath": "."
+    }
+  }
+}

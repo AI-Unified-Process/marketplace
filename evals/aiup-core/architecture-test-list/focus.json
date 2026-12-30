@@ -1,0 +1,7 @@
+{
+  "Tested decision": "session-log.md",
+  "Decisions without a test": "session-log.md",
+  "Test of a superseded decision": "session-log.md",
+  "Unknown decision": "session-log.md",
+  "Rule without a decision": "session-log.md"
+}
