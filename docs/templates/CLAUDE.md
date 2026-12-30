@@ -23,7 +23,8 @@ This project follows the AI Unified Process. Before making product, domain, or a
 6. Review and preserve the conventions already established in the codebase.
 7. Record a gap or contradiction in a specification with `/open-questions` instead of assuming an answer.
 8. Follow the accepted architecture decision records; record a new architecture decision with
-   `/architecture-decision`, linked to the non-functional requirement or constraint it serves.
+   `/architecture-decision`, linked to the non-functional requirement or constraint it serves. An architecture test
+   names the ADR it checks (`/architecture-test`); never weaken one to make the build green.
 
 ## Verification
 

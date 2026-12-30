@@ -138,7 +138,7 @@ layer plugins and will be removed with `aiup-core` 4.0.0. The [migration guide](
 project through the switch.
 
 `aiup-core` itself ships `/requirements`, `/entity-model`, `/use-case-diagram`, `/use-case-spec`, `/business-process`,
-`/test-case`, `/spec-review`, `/next`, `/open-questions`, `/architecture-decision`, `/reverse-engineer`, for the
+`/test-case`, `/spec-review`, `/next`, `/open-questions`, `/architecture-decision`, `/architecture-test`, `/reverse-engineer`, for the
 Transition phase `/user-guide`, `/acceptance-protocol`, and `/release-notes`, and, for layer plugins, `/stack`,
 `/use-case-implement`, `/use-case-test`, `/use-case-coverage`, `/test-case-implement`, and `/test-case-coverage`.
 

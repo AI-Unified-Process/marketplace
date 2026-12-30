@@ -177,6 +177,7 @@ cases and a use case never lists its test cases; the reverse direction is comput
 | BPMN activity | Use case                           | The use case id in the activity name, or the same name as the use case title  |
 | Code          | Use case, rule                     | The implementation marker below                                               |
 | Test          | Use case or test case, flow, rules | The test markers below                                                        |
+| Architecture test | ADR                            | The architecture test marker below                                            |
 | Open question | One element of the specification   | The `**Element:**` line; `**Resolved in:**` names where the answer went       |
 
 ### Markers in code
@@ -244,6 +245,20 @@ In the layer plugins a test also names the `NFR-*` and `C-*` ids of the use case
 limit it asserts (`requirements = {"NFR-002"}`, `it('NFR-002: …')`); these ids are unique in the catalog and need no
 qualifier. An `FR-*` id is never named there, because the use case realizes its FRs as a whole.
 
+**Architecture tests.** An architecture test checks a decision, not a use case, so it carries the id of the accepted
+ADR it checks. The ADR never lists its tests. The id also stands in the reason of the rule (`because`, `Because`,
+`comment`), so a failed build names the decision:
+
+| Stack      | Tool               | Marker                                                                               |
+|------------|--------------------|--------------------------------------------------------------------------------------|
+| Java       | ArchUnit           | `@ArchitectureDecision("ADR-003")` on the rule; several: `{"ADR-003", "ADR-007"}`     |
+| .NET       | ArchUnitNET        | `[ArchitectureDecision("ADR-003")]` on the test method; several: `("ADR-003", "ADR-007")` |
+| TypeScript | dependency-cruiser | the rule name `adr-003-<rule>`                                                       |
+
+[`/architecture-test`](../aiup-core/skills/architecture-test/SKILL.md) writes them and owns the shape of the annotation
+and the attribute. A team guideline that a test can check is an ADR like any other, linked to the NFR or constraint it
+serves; there is no second kind of id for guidelines.
+
 ### Reading the chain
 
 - **Specifications:** `spec_lint.py --trace` (skill `/spec-review`) prints the matrix requirement → use case → business
@@ -260,6 +275,9 @@ qualifier. An `FR-*` id is never named there, because the use case realizes its 
   include or extend a changed use case, which processes, test cases, and ADRs follow, each with the trace that
   explains it, and where the trace has gaps. The skill adds what touches the change without an id link and the
   hand-offs, from `/use-case-spec` to `/use-case-coverage`.
+- **Decisions:** `/architecture-test list` shows for every accepted ADR the architecture tests that carry its id, and
+  the tests that point to a superseded or missing ADR. An accepted ADR without a test is information, not a finding:
+  many decisions cannot be checked on the structure of the code.
 - **Code and tests:** `/use-case-coverage UC-XXX` in `aiup-core` maps every step, flow, rule, and linked NFR and
   constraint of a use case onto the code and the tests that realize it, using the markers of
   `docs/architecture/stack.md` first. `/coverage-check UC-XXX` does the same in the deprecated `aiup-blazor-dotnet`,
@@ -574,6 +592,7 @@ for those people; none of them changes a specification, except that closing an a
 | [`/next`](../aiup-core/skills/next/SKILL.md)                               | The project state and the next command with its reason (read-only)      |
 | [`/open-questions`](../aiup-core/skills/open-questions/SKILL.md)           | `docs/open_questions.md`: record, list, answer, and withdraw questions  |
 | [`/architecture-decision`](../aiup-core/skills/architecture-decision/SKILL.md) | ADRs linked to the NFRs and constraints they serve                  |
+| [`/architecture-test`](../aiup-core/skills/architecture-test/SKILL.md)     | Architecture tests linked to the accepted ADRs they check               |
 | [`/reverse-engineer`](../aiup-core/skills/reverse-engineer/SKILL.md)       | AI Unified Process baseline recovered from an existing codebase         |
 | [`/stack`](../aiup-core/skills/stack/SKILL.md)                             | `docs/architecture/stack.md`: the layer skills of a layered stack       |
 | [`/use-case-implement`](../aiup-core/skills/use-case-implement/SKILL.md)   | A use case implemented across all layers of a layered stack             |

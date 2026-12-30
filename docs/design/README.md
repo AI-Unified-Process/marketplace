@@ -15,7 +15,7 @@ in the repository's `CLAUDE.md`, and a change to a rule is made there and here t
 | [Spec review](spec-review.md)                         | The lint, the semantic review sub-agent, and why the review converges          |
 | [Next step](next.md)                                  | Why `/next` is a mode of the spec lint and how it orders the steps             |
 | [Open questions](open-questions.md)                   | The log of specification gaps, who writes what, and blocking questions         |
-| [Architecture decisions](architecture-decisions.md)   | ADRs linked to NFRs and constraints, statuses, and lint                        |
+| [Architecture decisions](architecture-decisions.md)   | ADRs linked to NFRs and constraints, statuses, lint, and architecture tests    |
 | [Decision rights](decision-rights.md)                 | What the agent decides alone, asks about first, or never does                  |
 | [Mockups](mockups.md)                                 | The optional mockup line and why the specification wins over it                |
 | [API contracts](api-contracts.md)                     | The optional API line and why the agreed contract binds the API layer          |

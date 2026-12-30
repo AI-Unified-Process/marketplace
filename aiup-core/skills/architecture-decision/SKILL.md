@@ -116,7 +116,9 @@ which requirement the decision serves, it is not the decision.
    unclear, ask.
 7. **Show the draft** with the requirements, the ADRs it supersedes, and the ADRs it overlaps, and write it after the
    user confirms. When it supersedes, update the old ADR in the same step (see "Superseding").
-8. **Report** the id, the file, the linked requirements, and the ADRs changed.
+8. **Report** the id, the file, the linked requirements, and the ADRs changed. When the ADR is `Accepted` and its
+   Decision says something about the structure of the code (which part may depend on which, which library is used
+   where), name `/architecture-test ADR-XXX` as the next step; it also brings the tests of a superseded ADR in line.
 
 ## Superseding
 
@@ -147,7 +149,8 @@ written before the requirement existed. It works on an ADR of any status, `Accep
 
 - **accept** — only a `Proposed` ADR. Check steps 3 to 5 again, since the requirements and the other ADRs may have
   changed since it was written; an ADR without an `NFR-` or `C-` is accepted only after the link is added.
-- **deprecate** — only an `Accepted` ADR. Ask for the reason when the arguments hold none and add it as the last
+- **deprecate** — only an `Accepted` ADR. When an architecture test names it, say that the test has lost its reason
+  (`/architecture-test list`). Ask for the reason when the arguments hold none and add it as the last
   bullet of the Consequences, prefixed `Deprecated:`.
 - **reject** — only a `Proposed` ADR. Ask for the reason likewise, prefixed `Rejected:`.
 

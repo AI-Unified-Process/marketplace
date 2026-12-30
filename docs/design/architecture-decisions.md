@@ -43,3 +43,29 @@ ADR skills in skill directories or in `~/.claude/skills`. Its description trigge
   without a date. `--trace` and `--report` list the ADRs with their requirements. Part B checks contradicting accepted
   ADRs and broken constraints.
 - The Studio never runs it (`LEFT_OUT`): a decision needs a person.
+
+## Architecture tests
+
+`/architecture-test` turns an accepted ADR into tests of the structure of the code.
+
+- **The test names the ADR**, as a test names its use case. The ADR lists no tests: a reference is written once, in
+  the downstream artifact, and an accepted ADR is not rewritten.
+- **An annotation of our own, `@ArchitectureDecision`**, and a .NET attribute of the same name. ArchUnit's `@ArchTag`
+  would need no code, and an id in the class name neither, but an IDE can navigate from an annotation with a known
+  short name to the document and back, as it does for `@UseCase`. Its target includes `FIELD`, because an ArchUnit
+  rule is usually a field. dependency-cruiser has no annotations, so the rule name carries the id. The shape lives
+  once, in the references of the skill, because only this skill creates it; a change is a contract change for the
+  tools that read it.
+- **The id stands in the reason too.** The marker does not reach the failure message; `because` does.
+- **Guidelines are ADRs.** A guideline a test can check is a decision with a reason. A second document type would need
+  its own ids, statuses, and lint.
+- **A core skill, not one per layer plugin.** A decision is about how layers relate, so it belongs to none of them.
+- **The check is in the skill, not in `spec_lint.py`.** The lint reads `docs/` only. An accepted ADR without a test is
+  information and never a warning, because "we use PostgreSQL" has no rule, and a warning would invite rules that
+  test nothing.
+- **Existing violations need a person.** A failing new rule means that the code or the decision is wrong. The skill
+  never picks one, and records a baseline only when told to: a baseline hides violations. ArchUnit finds a frozen rule
+  by its text, reason included, so a reworded frozen rule silently records all violations of that moment (tried with
+  1.5.1); the reference says so.
+- **No new Werkstatt gate.** The Java and .NET rules run with the unit tests. A station never runs this skill, and the
+  Studio neither (`LEFT_OUT`).

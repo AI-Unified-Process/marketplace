@@ -22,12 +22,13 @@ WORKFLOW = ".github/workflows/aiup-generate.yml"
 SCRIPT = "pipelines/aiup-generate.sh"
 # Skills the Studio never runs: read-only audits other than spec-review and /next (a run that changes nothing has no result to
 # propose), the question log (recording and answering need a person; spec_lint.py --report gives the overview), the
-# architecture decisions (a decision needs a person), the Transition skills (acceptance needs people, release notes a
+# architecture decisions and their tests (a decision, a new test library, and existing violations need a person), the Transition skills (acceptance needs people, release notes a
 # Git baseline, and the user guide follows them as a release step, not a specification change), and the legacy
 # Karibu test skill, superseded by browserless-test.
 LEFT_OUT = {
     "aiup-core/next", "aiup-core/use-case-coverage", "aiup-core/test-case-coverage",
     "aiup-core/open-questions", "aiup-core/architecture-decision",
+    "aiup-core/architecture-test",
     "aiup-core/user-guide", "aiup-core/acceptance-protocol", "aiup-core/release-notes",
     "aiup-vaadin-jooq/coverage-check", "aiup-angular-jpa/coverage-check", "aiup-blazor-dotnet/coverage-check",
     "aiup-vaadin-jooq/karibu-test",

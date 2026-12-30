@@ -188,7 +188,9 @@ then work use case by use case:
 `docs/architecture/stack.md`. It sits next to whatever architecture documentation the team writes (arc42, C4, 4+1,
 or none), which `/stack` reads but never changes. Record why a technology was chosen with
 `/architecture-decision`: each decision record in `docs/architecture/decisions/` links the non-functional
-requirements and constraints it serves, and `/stack` and `/use-case-implement` follow the accepted ones. A use
+requirements and constraints it serves, and `/stack` and `/use-case-implement` follow the accepted ones.
+`/architecture-test ADR-001` turns an accepted decision into architecture tests, so the build fails when the code no
+longer follows it. A use
 case offered through only some entry points names them in its `**Layers:**` line (`UI`, `API`, or `Service`), and the next two commands build and
 test only those layers. A use case may also link its mockups on a `**Mockup:**` line, which the UI layer takes the
 layout from, and, when a partner system calls it, the operations of the agreed API contract on an `**API:**` line,
