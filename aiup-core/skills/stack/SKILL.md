@@ -66,10 +66,14 @@ tests run against, how to detect the technology). Find the installed ones in thr
   `--hidden --no-ignore --follow`, `find` without `-L`). List the folders directly instead. The skill folder may
   carry a host prefix such as `tessl__jooq-persistence`. Ignore `layer.md` files under `node_modules/`, `evals/`,
   and test fixtures; they are not installed skills.
-- **In the user's own skill folder.** Personal skills live outside the project, in Claude Code in
-  `~/.claude/skills/*/`; look there for `references/layer.md` as well.
-- **In the Claude Code plugin cache.** Marketplace plugins live outside the project, in
-  `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`, and the cache keeps old versions and plugins that
+- **In the user's own skill folders.** Personal skills live outside the project, in `~/.claude/skills/*/` (Claude
+  Code), `~/.agents/skills/*/` (Codex, Copilot), or `~/.copilot/skills/*/`; look there for `references/layer.md` as well.
+- **In the plugin folder of the host.** Marketplace plugins live outside the project. Look only into the folder of
+  the host this session runs in; the next section says where it is.
+
+### Plugin folders
+
+- **Claude Code:** `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`. The cache keeps old versions and plugins that
   were uninstalled. Read `~/.claude/plugins/installed_plugins.json` and, for each entry installed for this project —
   scope `user`, or scope `project` or `local` with this project as its `projectPath` — glob
   `skills/*/references/layer.md` under its `installPath`. Skip a plugin that is disabled: its key
@@ -77,10 +81,26 @@ tests run against, how to detect the technology). Find the installed ones in thr
   `.claude/settings.json`, or `~/.claude/settings.json`, the first file that names it deciding. When
   `installed_plugins.json` is not readable, go four levels above this skill's own base directory (the marketplace
   folder), glob `*/*/skills/*/references/layer.md`, and use only the newest version folder of each plugin — but
-  count such a skill as installed only when the next rule confirms it.
+  count such a skill as installed only when the host's skill list (below) confirms it.
+- **Codex:** `~/.codex/plugins/cache/<marketplace>/<plugin>/<version>/` (under `$CODEX_HOME` instead of `~/.codex` when
+  it is set). Glob `*/*/*/skills/*/references/layer.md` in `cache/`. A disabled plugin stays in the cache: skip one
+  with `enabled = false` under `[plugins."<plugin>@<marketplace>"]` in `~/.codex/config.toml` or the project's
+  `.codex/config.toml`.
+- **Copilot CLI:** `~/.copilot/installed-plugins/<marketplace>/<plugin>/`, without a version folder (under
+  `$COPILOT_HOME` instead of `~/.copilot` when it is set). Glob `*/*/skills/*/references/layer.md` in `installed-plugins/`.
+  A disabled plugin stays in the folder: skip one whose key `<plugin>@<marketplace>` is `false` under `enabledPlugins` in
+  `~/.copilot/settings.json`.
+
+Never search `~/.codex/` or the home directory as a whole: the hosts also keep a checkout of the complete marketplace
+(`~/.codex/.tmp/marketplaces/`, `~/.cache/copilot/marketplaces/`, `~/.claude/plugins/marketplaces/`), which holds the
+`layer.md` of every plugin, installed or not. When the host's folder is not readable, use the skill list alone: take the
+rows of the skills on it from the Plugins table of the catalog.
+
+### What counts as installed
 
 **The host's own skill list decides what is installed.** Where the host tells you which skills this session offers
-(Claude Code lists them, a plugin skill as `<plugin>:<skill>`, such as `aiup-jooq:jooq-persistence`), a skill is
+(Claude Code and Codex list a plugin skill as `<plugin>:<skill>`, such as `aiup-jooq:jooq-persistence`, Codex also with
+the path of its `SKILL.md`; Copilot CLI lists the bare name, `jooq-persistence`), a skill is
 installed exactly when it is on that list: a `layer.md` whose skill is not listed belongs to a disabled, uninstalled,
 or cached plugin and does not count. Where the host gives no list, every `layer.md` found above counts.
 

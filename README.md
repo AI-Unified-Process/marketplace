@@ -163,7 +163,31 @@ goals, scope, and constraints. A copy-ready [vision template](docs/templates/vis
 This example is a REST API with Spring Boot and jOOQ; install the layer plugins of your project, or one combined
 stack plugin instead.
 
-### Any agent from Git
+### OpenAI Codex
+
+```sh
+codex plugin marketplace add AI-Unified-Process/marketplace
+codex plugin add aiup-core@ai-unified-process-marketplace
+codex plugin add aiup-flyway@ai-unified-process-marketplace
+codex plugin add aiup-jooq@ai-unified-process-marketplace
+codex plugin add aiup-spring-boot@ai-unified-process-marketplace
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add AI-Unified-Process/marketplace
+copilot plugin install aiup-core@ai-unified-process-marketplace
+copilot plugin install aiup-flyway@ai-unified-process-marketplace
+copilot plugin install aiup-jooq@ai-unified-process-marketplace
+copilot plugin install aiup-spring-boot@ai-unified-process-marketplace
+```
+
+Codex and Copilot CLI install no dependencies, so name every plugin. In Codex, call a skill as
+`$aiup-core:requirements`; in Copilot CLI, as `/requirements`. See
+[Install with Codex and GitHub Copilot](docs/installation/codex-and-copilot.md), also for Copilot in VS Code.
+
+### Agents without a marketplace
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
@@ -173,8 +197,9 @@ npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
 ```
 
 [`npx skills`](https://skills.sh) installs the skills of each plugin folder straight from this repository for Cursor,
-Codex, Copilot, Gemini CLI, OpenCode, and other agents; it needs no account. It installs skills only: add the MCP
-servers from the plugin's `mcp.json` yourself ([Agent Plugins and manual setup](docs/installation/other-agents.md)).
+Gemini CLI, OpenCode, and other agents that cannot use this marketplace; it needs no account. It installs skills only:
+add the MCP servers from the plugin's `mcp.json` yourself
+([Agent Plugins and manual setup](docs/installation/other-agents.md)).
 
 ### Create the first artifacts
 
@@ -238,6 +263,7 @@ can review gaps before adopting the result as a baseline.
 ## Installation
 
 - [Claude Code](docs/installation/claude-code.md) — add the marketplace and install plugins directly.
+- [Codex and GitHub Copilot](docs/installation/codex-and-copilot.md) — add the marketplace and install plugins directly.
 - [Agent Plugins and manual setup](docs/installation/other-agents.md) — `npx skills`, direct packages, skill
   locations, MCP examples, and host-specific caveats.
 

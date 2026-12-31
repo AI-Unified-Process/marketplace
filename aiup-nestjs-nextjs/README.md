@@ -64,16 +64,34 @@ The linked `SKILL.md` files are the authoritative reference for detailed inputs,
 /plugin install aiup-nestjs-nextjs
 ```
 
-See the marketplace [installation guides](../docs/installation/) for other agents and manual adoption.
+### OpenAI Codex
 
-### Other agents (npx skills)
+```sh
+codex plugin marketplace add AI-Unified-Process/marketplace
+codex plugin add aiup-core@ai-unified-process-marketplace
+codex plugin add aiup-nestjs-nextjs@ai-unified-process-marketplace
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add AI-Unified-Process/marketplace
+copilot plugin install aiup-core@ai-unified-process-marketplace
+copilot plugin install aiup-nestjs-nextjs@ai-unified-process-marketplace
+```
+
+Codex and Copilot CLI install no dependencies, so every plugin is named. Both add the MCP servers of the plugins.
+See [Install with Codex and GitHub Copilot](../docs/installation/codex-and-copilot.md).
+
+### Agents without a marketplace (npx skills)
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
 npx skills add AI-Unified-Process/marketplace/aiup-nestjs-nextjs
 ```
 
-[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for agents
+without a plugin marketplace, such as Cursor, Gemini CLI, and OpenCode, and installs no
 dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
 MCP configuration by hand (see `rules/mcp-servers.md`). See [Agent Plugins and manual
 installation](../docs/installation/other-agents.md).

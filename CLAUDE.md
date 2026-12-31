@@ -158,7 +158,7 @@ Why: [`docs/design/plugin-independence.md`](docs/design/plugin-independence.md).
   declare `aiup-dotnet`, whose module layout and test setup they read; `aiup-dotnet` declares only core. A layer skill that reads a file of another
   plugin must declare that plugin as a dependency. The Agent Plugins manifest has no dependency field and `npx skills`
   installs one plugin folder at a time, so its users install core, and `aiup-spring-boot`, `aiup-nestjs`, or `aiup-dotnet` where it is
-  declared, explicitly.
+  declared, explicitly. Codex and Copilot CLI install from the marketplace, also without dependencies.
 - **Combined stack plugins** — UI, backend, and data access in one plugin. `aiup-vaadin-jooq`, `aiup-angular-jpa`,
   `aiup-nestjs-nextjs`, and `aiup-blazor-dotnet` are deprecated (superseded by the layer plugins, removed with
   aiup-core 4.0.0). Require core.
@@ -227,7 +227,7 @@ Each plugin contains:
 
 ## Skill file references
 
-Hosts other than the Claude Code marketplace install skills **one folder at a time**: `npx skills` copies each skill
+Hosts without a plugin marketplace install skills **one folder at a time**: `npx skills` copies each skill
 to `.claude/skills/<skill>`, `.agents/skills/<skill>`, `.github/skills/<skill>`, and so on; older Tessl installs
 symlink it as `tessl__<skill>`; manual installs copy single skill folders. The agent then sees only that folder (VS
 Code's skill tool reports its `Base directory` plus a listing of the files inside it), so a link such as `../implement/references/project-layout.md`
@@ -764,8 +764,9 @@ files, and 4(d) only applies when a NOTICE file exists. Both are now enforced:
 
 ## Releasing
 
-Claude Code installs the plugins from the marketplace in this repository, and other agents with `npx skills` from
-GitHub; nothing is published to a registry. skills.sh scans the skills it lists. Key facts:
+Claude Code, Codex, and Copilot CLI install the plugins from the marketplace in this repository (Codex and Copilot CLI
+without dependencies), and agents without a marketplace with `npx skills` from GitHub; the documentation names them in
+this order. Nothing is published to a registry. skills.sh scans the skills it lists. Key facts:
 
 - **Each plugin has two version files that must be bumped together**: `.claude-plugin/plugin.json`
   (used by Claude Code, which updates an installed plugin only when its version changes) and the root
