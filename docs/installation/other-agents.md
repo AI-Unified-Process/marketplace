@@ -10,7 +10,10 @@ AI Unified Process is a methodology implemented as portable Agent Skills. Every 
 [Agent Plugins](https://agent-plugins.org) package with a root `plugin.json`, `mcp.json`, and `skills/` directory.
 Clients that implement the standard can load a plugin directly from a checkout of this repository.
 
-Use this page when adopting the packages directly or configuring skills and MCP servers by hand.
+Claude Code, OpenAI Codex, and GitHub Copilot CLI install the plugins from the marketplace in this repository: see
+[Install with Claude Code](claude-code.md) and [Install with Codex and GitHub Copilot](codex-and-copilot.md). Use this
+page for agents that cannot use the marketplace, such as Cursor, Gemini CLI, and OpenCode, or when adopting the packages
+directly or configuring skills and MCP servers by hand.
 
 ## What is portable
 
@@ -40,7 +43,7 @@ the command or UI used to add a local package.
 ## Install the skills with npx skills
 
 [`npx skills`](https://skills.sh) reads the skills of one plugin folder straight from GitHub and installs them for the
-agents it detects (Claude Code, Cursor, Codex, Copilot, Gemini CLI, OpenCode, and more). It needs no account:
+agents it detects (Cursor, Gemini CLI, OpenCode, and more). It needs no account:
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
@@ -73,7 +76,7 @@ skill names) so those globs have something to find.
 
 ## OpenAI Codex
 
-Codex discovers repository skills from `.agents/skills/` between the current working directory and repository root,
+Prefer the [marketplace](codex-and-copilot.md#openai-codex). For a manual setup, Codex discovers repository skills from `.agents/skills/` between the current working directory and repository root,
 and user-level skills from `$HOME/.agents/skills/`. It supports symlinked skill directories. For example:
 
 ```sh
@@ -106,7 +109,7 @@ configuration. HTTP definitions use a URL; local servers use a command and argum
 
 ## GitHub Copilot
 
-Copilot can discover skills from repository locations including `.github/skills/`, `.claude/skills/`, and
+Prefer the [marketplace](codex-and-copilot.md#github-copilot-cli). For a manual setup, Copilot can discover skills from repository locations including `.github/skills/`, `.claude/skills/`, and
 `.agents/skills/`. For a manual MCP setup in VS Code, place shared server definitions in `.vscode/mcp.json`:
 
 ```jsonc
@@ -117,9 +120,6 @@ Copilot can discover skills from repository locations including `.github/skills/
   }
 }
 ```
-
-Copilot environments that support Claude Code plugin marketplaces can alternatively use the commands from the
-[Claude Code installation guide](claude-code.md).
 
 ### Skill folders and Codespaces
 
@@ -169,6 +169,7 @@ servers and `type: "local"` with a command array for local servers:
 
 ## Invocation differences
 
+- Codex calls a skill of a marketplace plugin as `$<plugin>:<skill>`, for example `$aiup-core:requirements`.
 - When slash commands are unavailable, say "specify UC-001", "implement UC-001", or "test TC-001". The agent can
   match the request to a skill's description.
 - Pass identifiers in the chat message when the host does not support positional slash-command arguments.

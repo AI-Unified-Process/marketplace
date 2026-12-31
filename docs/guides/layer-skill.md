@@ -24,8 +24,8 @@ and conventions. Write a skill when those conventions are not in the code yet, o
 | no `references/layer.md`       | It is a layer skill once the user names it for a layer in `/stack`. Because there is nothing to read, `/stack` asks what its tests run against, and it is never detected from the code |
 
 Either way the skill must be installed where the host finds it: in the project's skill folder (`.claude/skills/`,
-`.github/skills/`, `.codex/skills/`, …), in `~/.claude/skills/`, or as a plugin from any marketplace. In Claude Code
-the session's skill list decides: a skill that is disabled or uninstalled does not count, even when its files are
+`.github/skills/`, `.agents/skills/`, …), in the user's (`~/.claude/skills/`, `~/.agents/skills/`), or as a plugin from
+any marketplace of Claude Code, Codex, or Copilot CLI. Where the host shows the agent a skill list, that list decides: a skill that is disabled or uninstalled does not count, even when its files are
 still on disk.
 
 ## references/layer.md

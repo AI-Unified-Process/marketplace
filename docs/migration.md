@@ -71,14 +71,18 @@ A project coming from `aiup-blazor-dotnet`:
 /plugin install aiup-blazor
 ```
 
+Codex and Copilot CLI: remove the combined plugin (`codex plugin remove <plugin>@ai-unified-process-marketplace`,
+`copilot plugin uninstall <plugin>@ai-unified-process-marketplace`) and install the layer plugins as in
+[Install with Codex and GitHub Copilot](installation/codex-and-copilot.md). They install no dependencies either.
+
 `npx skills`: remove the skills of the combined plugin from the project (`npx skills remove`) and add the layer
 plugins, for example `npx skills add AI-Unified-Process/marketplace/aiup-flyway`. It installs no dependencies: add
 `aiup-core` and, with `aiup-jooq`, `aiup-jpa`, `aiup-vaadin`, or `aiup-shadleaf`, also `aiup-spring-boot`, with `aiup-drizzle`,
 also `aiup-nestjs`, and with `aiup-efcore` or `aiup-blazor`, also `aiup-dotnet` explicitly. See [Agent Plugins and manual setup](installation/other-agents.md).
 
 Projects that installed the plugins with Tessl keep the versions Tessl installed: the plugins are no longer published
-to the Tessl registry. Remove the Tessl-installed skills and install the plugins with `npx skills` or
-Claude Code.
+to the Tessl registry. Remove the Tessl-installed skills and install the plugins from the marketplace
+(Claude Code, Codex, Copilot CLI) or with `npx skills`.
 
 ## 2. Record the architecture
 

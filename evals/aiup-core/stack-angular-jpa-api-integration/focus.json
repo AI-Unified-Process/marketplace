@@ -1,3 +1,5 @@
 {
-  "*": "docs/architecture/stack.md"
+  "*": "docs/architecture/stack.md",
+  "Integration layer is the API": "docs/architecture/stack.md",
+  "API contract and commands": "docs/architecture/stack.md"
 }
