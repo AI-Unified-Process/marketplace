@@ -67,7 +67,28 @@ for existing tests, for a query the integration layer cannot reach, or when the 
 
 `aiup-core` and `aiup-dotnet` are installed with it as plugin dependencies.
 
-### Other agents (npx skills)
+### OpenAI Codex
+
+```sh
+codex plugin marketplace add AI-Unified-Process/marketplace
+codex plugin add aiup-core@ai-unified-process-marketplace
+codex plugin add aiup-dotnet@ai-unified-process-marketplace
+codex plugin add aiup-efcore@ai-unified-process-marketplace
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add AI-Unified-Process/marketplace
+copilot plugin install aiup-core@ai-unified-process-marketplace
+copilot plugin install aiup-dotnet@ai-unified-process-marketplace
+copilot plugin install aiup-efcore@ai-unified-process-marketplace
+```
+
+Codex and Copilot CLI install no dependencies, so every plugin is named. Both add the MCP servers of the plugins.
+See [Install with Codex and GitHub Copilot](../docs/installation/codex-and-copilot.md).
+
+### Agents without a marketplace (npx skills)
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
@@ -75,7 +96,8 @@ npx skills add AI-Unified-Process/marketplace/aiup-dotnet
 npx skills add AI-Unified-Process/marketplace/aiup-efcore
 ```
 
-[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for agents
+without a plugin marketplace, such as Cursor, Gemini CLI, and OpenCode, and installs no
 dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
 MCP configuration by hand. See [Agent Plugins and manual installation](../docs/installation/other-agents.md).
 

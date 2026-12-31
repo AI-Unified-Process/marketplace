@@ -68,15 +68,30 @@ for detailed inputs, outputs, and behavior.
 /plugin install aiup-core
 ```
 
-See the marketplace [installation guides](../docs/installation/) for other agents and manual adoption.
+### OpenAI Codex
 
-### Other agents (npx skills)
+```sh
+codex plugin marketplace add AI-Unified-Process/marketplace
+codex plugin add aiup-core@ai-unified-process-marketplace
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add AI-Unified-Process/marketplace
+copilot plugin install aiup-core@ai-unified-process-marketplace
+```
+
+See [Install with Codex and GitHub Copilot](../docs/installation/codex-and-copilot.md).
+
+### Agents without a marketplace (npx skills)
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
 ```
 
-[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects. See [Agent Plugins
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for agents
+without a plugin marketplace, such as Cursor, Gemini CLI, and OpenCode. See [Agent Plugins
 and manual installation](../docs/installation/other-agents.md).
 
 ## Prerequisites

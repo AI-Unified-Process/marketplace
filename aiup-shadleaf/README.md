@@ -62,11 +62,33 @@ port fakes the page tests use.
 /plugin install aiup-shadleaf
 ```
 
-Claude Code installs `aiup-core` and `aiup-spring-boot` with this plugin; `npx skills` does not, so name them as above.
+Claude Code installs `aiup-core` and `aiup-spring-boot` with this plugin; Codex, Copilot CLI, and `npx skills` do not, so name
+them as above.
 Install the plugins of the other layers (`aiup-flyway`, `aiup-jooq` or `aiup-jpa`) the same way. See the marketplace
 [installation guides](../docs/installation/) for other agents and manual adoption.
 
-### Other agents (npx skills)
+### OpenAI Codex
+
+```sh
+codex plugin marketplace add AI-Unified-Process/marketplace
+codex plugin add aiup-core@ai-unified-process-marketplace
+codex plugin add aiup-spring-boot@ai-unified-process-marketplace
+codex plugin add aiup-shadleaf@ai-unified-process-marketplace
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add AI-Unified-Process/marketplace
+copilot plugin install aiup-core@ai-unified-process-marketplace
+copilot plugin install aiup-spring-boot@ai-unified-process-marketplace
+copilot plugin install aiup-shadleaf@ai-unified-process-marketplace
+```
+
+Codex and Copilot CLI install no dependencies, so every plugin is named. Both add the MCP servers of the plugins.
+See [Install with Codex and GitHub Copilot](../docs/installation/codex-and-copilot.md).
+
+### Agents without a marketplace (npx skills)
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
@@ -74,7 +96,8 @@ npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
 npx skills add AI-Unified-Process/marketplace/aiup-shadleaf
 ```
 
-[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for agents
+without a plugin marketplace, such as Cursor, Gemini CLI, and OpenCode, and installs no
 dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
 MCP configuration by hand (see `rules/mcp-servers.md`).
 

@@ -112,14 +112,34 @@ Every skill writes its rows into the Markers table of `docs/architecture/stack.m
 Install the plugins of the other layers (migration, persistence, UI) the same way. See the marketplace
 [installation guides](../docs/installation/) for other agents and manual adoption.
 
-### Other agents (npx skills)
+### OpenAI Codex
+
+```sh
+codex plugin marketplace add AI-Unified-Process/marketplace
+codex plugin add aiup-core@ai-unified-process-marketplace
+codex plugin add aiup-spring-boot@ai-unified-process-marketplace
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add AI-Unified-Process/marketplace
+copilot plugin install aiup-core@ai-unified-process-marketplace
+copilot plugin install aiup-spring-boot@ai-unified-process-marketplace
+```
+
+Codex and Copilot CLI install no dependencies, so every plugin is named. Both add the MCP servers of the plugins.
+See [Install with Codex and GitHub Copilot](../docs/installation/codex-and-copilot.md).
+
+### Agents without a marketplace (npx skills)
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
 npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
 ```
 
-[`npx skills`](https://skills.sh) installs the skills of one plugin folder for the agents it detects and installs no
+[`npx skills`](https://skills.sh) installs the skills of one plugin folder for agents
+without a plugin marketplace, such as Cursor, Gemini CLI, and OpenCode, and installs no
 dependencies, so every plugin above is named. It copies skills only: add the MCP servers of `mcp.json` to the agent's
 MCP configuration by hand (see `rules/mcp-servers.md`). See [Agent Plugins and manual
 installation](../docs/installation/other-agents.md).

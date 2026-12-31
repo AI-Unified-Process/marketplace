@@ -72,7 +72,31 @@ non-goals over a long feature wish list.
 Install the layer plugins of your stack. The combined stack plugins are deprecated. See the full
 [Claude Code installation guide](installation/claude-code.md).
 
-### Any agent from Git
+### OpenAI Codex
+
+```sh
+codex plugin marketplace add AI-Unified-Process/marketplace
+codex plugin add aiup-core@ai-unified-process-marketplace
+codex plugin add aiup-flyway@ai-unified-process-marketplace
+codex plugin add aiup-jooq@ai-unified-process-marketplace
+codex plugin add aiup-spring-boot@ai-unified-process-marketplace
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add AI-Unified-Process/marketplace
+copilot plugin install aiup-core@ai-unified-process-marketplace
+copilot plugin install aiup-flyway@ai-unified-process-marketplace
+copilot plugin install aiup-jooq@ai-unified-process-marketplace
+copilot plugin install aiup-spring-boot@ai-unified-process-marketplace
+```
+
+Codex and Copilot CLI install no dependencies, so name every plugin. In Codex, call a skill as
+`$aiup-core:requirements`; in Copilot CLI, as `/requirements`. See
+[Install with Codex and GitHub Copilot](installation/codex-and-copilot.md), also for Copilot in VS Code.
+
+### Agents without a marketplace
 
 ```sh
 npx skills add AI-Unified-Process/marketplace/aiup-core
@@ -81,12 +105,10 @@ npx skills add AI-Unified-Process/marketplace/aiup-jooq
 npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
 ```
 
-`npx skills` installs the skills of each plugin folder straight from this repository for most coding agents, without
-an account. It installs skills only; see [Agent Plugins and manual installation](installation/other-agents.md) for
-the MCP servers and the coverage agent.
-
-For direct Agent Plugins adoption or manual setup in Codex, Cursor, Copilot, Gemini CLI, and OpenCode, see
-[Agent Plugins and manual installation](installation/other-agents.md).
+`npx skills` installs the skills of each plugin folder straight from this repository for Cursor, Gemini CLI, OpenCode,
+and other agents that cannot use this marketplace, without an account. It installs skills only; see
+[Agent Plugins and manual installation](installation/other-agents.md) for the MCP servers, for a manual setup, and for
+loading a plugin directory directly.
 
 ## 4. Run the core workflow
 
