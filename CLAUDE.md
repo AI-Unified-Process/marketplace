@@ -21,8 +21,7 @@ marketplace/
 │   ├── plugin.json               # Agent Plugins manifest (agent-plugins.org)
 │   ├── mcp.json                  # Agent Plugins MCP config
 │   ├── agents/                   # Sub-agents (Claude Code)
-│   │   ├── spec-reviewer.md        # Read-only semantic review (Part B) of /spec-review
-│   │   └── uc-coverage-layered.md  # Read-only coverage auditor; markers from docs/architecture/stack.md
+│   │   └── spec-reviewer.md        # Read-only semantic review (Part B) of /spec-review
 │   └── skills/                   # All workflow steps as skills (slash commands)
 │       ├── requirements/
 │       ├── entity-model/
@@ -39,7 +38,7 @@ marketplace/
 │       ├── stack/                # writes docs/architecture/stack.md (layer → skill)
 │       ├── use-case-implement/   # runs the layer skills bottom-up
 │       ├── use-case-test/        # runs the layer test skills from the integration layer up
-│       ├── use-case-coverage/    # front door to uc-coverage-layered; `html` renders docs/coverage/<id>.html
+│       ├── use-case-coverage/    # front door to the sub-agent references/uc-coverage-layered.md; `html` renders docs/coverage/<id>.html
 │       ├── test-case-implement/  # runs the E2E test skill for a TC-* journey
 │       ├── test-case-coverage/   # front door to uc-coverage-layered for a TC-* journey
 │       ├── user-guide/           # docs/user_guide/ from the use cases at Tested or Done
@@ -571,9 +570,13 @@ Within one slice it keeps the layer plugins' rules on authorization and external
 
 #### Coverage sub-agent
 
-`agents/uc-coverage.md` (combined stacks) and `aiup-core/agents/uc-coverage-layered.md` are read-only auditors.
+`agents/uc-coverage.md` (combined stacks) and
+`aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md` are read-only auditors.
 Rules a change must keep:
 
+- The layered agent lies in the skill folder, because `npx skills` copies nothing else. The `agents` field of
+  `aiup-core/.claude-plugin/plugin.json` registers it and replaces the scan of `agents/`: a new agent of `aiup-core` is
+  added there too (`scripts/validate-plugin-manifests.sh`).
 - The agent never writes: its tools are `Read, Grep, Glob` (the same holds for `spec-reviewer`, the agent of
   `/spec-review`).
 - With `html`, `/use-case-coverage` and `/test-case-coverage` render the report as `docs/coverage/<id>.html` with

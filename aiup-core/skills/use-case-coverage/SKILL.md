@@ -33,9 +33,8 @@ and tests that are supposed to realize it, and report the result.
 
 This skill is the front door to the read-only `uc-coverage-layered` sub-agent of `aiup-core`. The audit
 checklist — how coverage units are derived, which markers to search for, how each unit is judged —
-lives in `agents/uc-coverage-layered.md` at the plugin root (locate it with a glob for
-`**/agents/uc-coverage-layered.md`) and is **deliberately not repeated
-here**, so the two cannot drift apart. Your job is argument parsing, delegation, faithful
+lives in [references/uc-coverage-layered.md](references/uc-coverage-layered.md) in this skill's folder, the file Claude Code
+loads as that sub-agent, and is **deliberately not repeated here**, so the two cannot drift apart. Your job is argument parsing, delegation, faithful
 presentation of the report, and offering the next step.
 
 The report is the deliverable. **You do not fix what it finds.**
@@ -173,7 +172,8 @@ the status line after a yes, this page is the only file the skill writes, and on
   value ahead of the current one, and the current one at `Approved` or later; for `Tested` also a green run of the test suite. In a sweep, ask once for
   all of them. After a yes, change the value of the first `**Status:**` line only, in the language of the
   specification (`Implementiert`, `Getestet`), and remind the user to commit it. Without a yes, or when no one can
-  answer, leave the line alone. Every other status, and any step back, stays the user's to set. After a scoped audit, see
+  answer, leave the line alone. Every other status, and any step back, stays the user's to set. This holds for use cases only:
+  a test case's status (`Automated`) is never offered to be set. After a scoped audit, see
   [Scoped Audit](#scoped-audit).
 - Open questions are not yours to close: offer `/open-questions answer OQ-XXX` for an `Open` one
   and the skill that resolves an `Answered` one, and never record a gap of the report as a question.
@@ -205,12 +205,10 @@ report — the matrix itself stays exactly as the agent returned it:
 ## Hosts without sub-agents
 
 Sub-agents are Claude Code-specific and are not part of the Agent Plugins standard. Where the host
-has none, locate `agents/uc-coverage-layered.md` with a glob for `**/agents/uc-coverage-layered.md` — hosts that
-install skills one folder at a time do not expose the plugin root, so never resolve it relative to
-this skill's folder — and follow it yourself, start to finish, as an instruction document; its
-checklist does not depend on Claude Code. If it genuinely is not there, say so rather than
-improvising an audit from memory. The
-checklist *is* the skill.
+has none, or does not list `uc-coverage-layered`, read [references/uc-coverage-layered.md](references/uc-coverage-layered.md) in
+this skill's folder and follow it yourself, start to finish, as an instruction document; its
+checklist does not depend on Claude Code. If it is not there, the installation is incomplete: say so
+rather than improvising an audit from memory. The checklist *is* the skill.
 
 Running it inline costs you the agent's tool restriction and its clean context, so two rules apply
 on top of it: re-read the specification and the code from disk instead of relying on what you
@@ -246,7 +244,7 @@ thirty audits**:
 - Do not write or edit code, tests, or specifications. You write two things and no others: the HTML page of
   [HTML Report](#html-report), only with `html`, and the value of the `**Status:**` line, only after the user's yes
   (see [After the Report](#after-the-report)).
-- Do not restate or paraphrase the agent's audit checklist in this file; `agents/uc-coverage-layered.md`
+- Do not restate or paraphrase the agent's audit checklist in this file; `references/uc-coverage-layered.md`
   owns it.
 - Do not soften, upgrade, or drop a verdict, and do not present a summary in place of the matrix.
 - Do not tell the agent what you expect it to find.

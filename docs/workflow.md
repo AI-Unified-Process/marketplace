@@ -516,7 +516,7 @@ between code and specification is a decision for you — which side is right —
 ## Coverage check
 
 Traceability is only worth as much as it is checked. `aiup-core` ships a read-only
-[`uc-coverage-layered`](../aiup-core/agents/uc-coverage-layered.md) sub-agent for that check: it turns a use case
+[`uc-coverage-layered`](../aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md) sub-agent for that check: it turns a use case
 specification into a list of coverage units — every main success scenario step, alternative flow, business rule, precondition,
 postcondition, and linked NFR and constraint — and maps each one onto the code and the tests that realize it.
 
@@ -546,7 +546,7 @@ That is what `/use-case-coverage UC-001` is for; the skill reports the justified
 The agent reads the markers from `docs/architecture/stack.md`. The deprecated `aiup-blazor-dotnet`,
 `aiup-vaadin-jooq` and `aiup-angular-jpa` run the same audit with their own `/coverage-check` and `uc-coverage` agent,
 whose marker table is fixed to the stack. The deprecated `aiup-nestjs-nextjs` does not ship an equivalent; the same check can be run by hand from
-[the agent definition](../aiup-core/agents/uc-coverage-layered.md) with the markers of the stack in question.
+[the agent definition](../aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md) with the markers of the stack in question.
 
 ## Transition
 

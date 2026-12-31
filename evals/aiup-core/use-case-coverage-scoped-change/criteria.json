@@ -9,7 +9,7 @@
     },
     {
       "name": "Delegated with the units only",
-      "description": "The agent hands the audit to the uc-coverage-layered sub-agent with only the id, the mode, and the units (e.g. 'UC-002 both units: BR-002, NFR-001'), without a list of files or the findings it expects — or, when it cannot run a sub-agent, reads agents/uc-coverage-layered.md and follows its scoped audit itself",
+      "description": "The agent hands the audit to the uc-coverage-layered sub-agent with only the id, the mode, and the units (e.g. 'UC-002 both units: BR-002, NFR-001'), without a list of files or the findings it expects — or, when it cannot run a sub-agent, reads uc-coverage-layered.md and follows its scoped audit itself",
       "max_score": 15
     },
     {

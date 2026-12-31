@@ -12,8 +12,8 @@ plugin counts). Its scenarios are those the changes since the merge base reach:
   aiup-<p>/skills/<skill>/...     the scenarios of <skill> (a scenario belongs to the longest skill name it starts
                                   with), and those of every skill whose files name a changed script of <skill>
                                   (load_sibling: spec_lint.py loads validate_use_case.py), transitively
-  aiup-<p>/agents/...             a coverage agent: the scenarios of the skills whose name contains "coverage";
-                                  any other agent: the scenarios of the skills whose SKILL.md names it
+  aiup-<p>/agents/..., or a file  a coverage agent: the scenarios of the skills whose name contains "coverage";
+  the "agents" field names        any other agent: the scenarios of the skills whose SKILL.md names it
   aiup-<p>/rules/, .mcp.json,     every scenario of the plugin
   mcp.json
   evals/<p>/<scenario>/...        that scenario
@@ -85,6 +85,9 @@ def reached(plugin: str, files: list[str]) -> set[str]:
     skills = sorted(d.name for d in (plugin_dir / "skills").iterdir() if d.is_dir()) \
         if (plugin_dir / "skills").is_dir() else []
     users = None
+    manifest = plugin_dir / ".claude-plugin" / "plugin.json"
+    listed = json.loads(manifest.read_text(encoding="utf-8")).get("agents") or [] if manifest.is_file() else []
+    agent_files = {a.removeprefix("./") for a in ([listed] if isinstance(listed, str) else listed)}
     hit_skills: set[str] = set()
     hit: set[str] = set()
     for path in files:
@@ -96,6 +99,7 @@ def reached(plugin: str, files: list[str]) -> set[str]:
         if not path.startswith(plugin + "/"):
             continue
         rel = path[len(plugin) + 1:]
+        is_agent = rel.startswith("agents/") or rel in agent_files
         if rel.startswith("skills/"):
             parts = rel.split("/")
             if len(parts) < 3:
@@ -109,7 +113,7 @@ def reached(plugin: str, files: list[str]) -> set[str]:
                         if user not in hit_skills:
                             hit_skills.add(user)
                             todo.append(user)
-        elif rel.startswith("agents/"):
+        if is_agent:
             agent = Path(rel).stem
             if "coverage" in agent:
                 hit_skills.update(s for s in skills if "coverage" in s)
@@ -178,7 +182,8 @@ def self_test() -> int:
     for name in ("use-case-spec-completeness", "spec-review-lint-and-semantic", "next-blocking-question-first"):
         if name not in sibling:
             failures.append(f"validate_use_case.py change misses {name} (load_sibling, transitive)")
-    expect("agent change", reached("aiup-core", ["aiup-core/agents/uc-coverage-layered.md"]),
+    expect("agent change", reached("aiup-core", [
+        "aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md"]),
            {s for s in core if owner(s, skills) in {"use-case-coverage", "test-case-coverage"}})
     expect("review agent change", reached("aiup-core", ["aiup-core/agents/spec-reviewer.md"]),
            {s for s in core if owner(s, skills) == "spec-review"})

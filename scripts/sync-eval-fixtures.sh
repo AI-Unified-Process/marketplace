@@ -7,7 +7,8 @@
 # loads the real plugins in their place for `claude plugin eval`). Those fixtures must be copies of what users install: a stale copy makes
 # the scenario grade an old contract (markers, Handover, integration layer) and hides the regressions the evals are
 # there to catch (#47). A layer-skill folder is replaced by aiup-*/skills/<skill>/ as a whole; an agent file by the
-# file of the same name in the scenario's own plugin's agents/, else in aiup-core/agents/.
+# file of the same name in the scenario's own plugin's agents/, else in aiup-core/agents/ or the references/ of an
+# aiup-core skill.
 #
 # The seeded docs/architecture/stack.md of a scenario is project content, but its header, explanations, E2E scope
 # line, and marker rows follow the stack template and the layer skills; scripts/sync_eval_stack_files.py keeps those
@@ -78,9 +79,13 @@ for fixture in evals/aiup-*/*/agents/*.md; do
   elif [[ -f aiup-core/agents/$name ]]; then
     source=aiup-core/agents/$name
   else
-    echo "ERROR: $fixture: no $plugin/agents/$name or aiup-core/agents/$name" >&2
-    missing=1
-    continue
+    sources=(aiup-core/skills/*/references/"$name")
+    if (( ${#sources[@]} != 1 )); then
+      echo "ERROR: $fixture: no $plugin/agents/$name, aiup-core/agents/$name, or aiup-core/skills/*/references/$name" >&2
+      missing=1
+      continue
+    fi
+    source=${sources[0]}
   fi
   sync_file "$fixture" "$source"
 done
