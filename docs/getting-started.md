@@ -238,7 +238,7 @@ the missing use cases instead of modeling an activity without one, and `/test-ca
 a specified use case.
 
 `/use-case-test` ends by handing off to a coverage check it does not run itself: `/use-case-coverage UC-001` in
-`aiup-core` delegates to the read-only [`uc-coverage-layered`](../aiup-core/agents/uc-coverage-layered.md) sub-agent,
+`aiup-core` delegates to the read-only [`uc-coverage-layered`](../aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md) sub-agent,
 which reads the markers of `docs/architecture/stack.md` and reports which parts of the specification still have no code
 or no test behind them. Run it when you want the audit — typically before accepting a use case as done, when it judges
 implementation and tests together in one matrix. Add `html` (`/use-case-coverage UC-001 html`) to also save the

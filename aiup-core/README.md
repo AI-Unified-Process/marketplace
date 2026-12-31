@@ -52,7 +52,7 @@ The six Construction skills from `/stack` on drive the layer plugins (`aiup-flyw
 your project, run `/stack` once,
 then `/use-case-implement UC-001`, `/use-case-test UC-001`, and `/use-case-coverage UC-001`; a journey goes
 through `/test-case-implement TC-001` and `/test-case-coverage TC-001`. `/use-case-coverage` delegates to the read-only
-[`uc-coverage-layered`](agents/uc-coverage-layered.md) sub-agent. With a combined stack plugin, use its own
+[`uc-coverage-layered`](skills/use-case-coverage/references/uc-coverage-layered.md) sub-agent. With a combined stack plugin, use its own
 `/implement` and test skills instead; `aiup-vaadin-jooq`, `aiup-angular-jpa`, `aiup-blazor-dotnet`, and `aiup-nestjs-nextjs` are deprecated
 (see the [migration guide](../docs/migration.md)).
 

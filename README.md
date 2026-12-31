@@ -126,7 +126,7 @@ and the operations of an API contract agreed with a partner system, which the AP
 | [`aiup-nestjs-nextjs`](aiup-nestjs-nextjs/) | NestJS and Drizzle with Next.js (deprecated)  | Drizzle migrations, implementation, Vitest, Supertest, React Testing Library, Playwright                                                        |
 
 The coverage audit belongs to `aiup-core`: `/use-case-coverage` and `/test-case-coverage` run the read-only
-[`uc-coverage-layered`](aiup-core/agents/uc-coverage-layered.md) sub-agent on demand. It reports which parts of the
+[`uc-coverage-layered`](aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md) sub-agent on demand. It reports which parts of the
 specification have no code or no test behind them, and which code has no specification behind it, and judges
 implementation and tests together, and with `html` saves the report as a page under `docs/coverage/`; `/use-case-test` and `/test-case-implement` end by handing off to it rather than
 running it themselves, so a construction round stays fast. Of the combined stack plugins, the
@@ -174,8 +174,7 @@ npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
 
 [`npx skills`](https://skills.sh) installs the skills of each plugin folder straight from this repository for Cursor,
 Codex, Copilot, Gemini CLI, OpenCode, and other agents; it needs no account. It installs skills only: add the MCP
-servers from the plugin's `mcp.json` yourself, and keep `aiup-core/agents/uc-coverage-layered.md` at hand for the
-coverage audits ([Agent Plugins and manual setup](docs/installation/other-agents.md)).
+servers from the plugin's `mcp.json` yourself ([Agent Plugins and manual setup](docs/installation/other-agents.md)).
 
 ### Create the first artifacts
 
@@ -247,7 +246,8 @@ Every plugin directory contains:
 - a Claude Code manifest and MCP configuration;
 - an Agent Plugins v1.0.0 `plugin.json` and `mcp.json`;
 - portable Agent Skills under `skills/`;
-- sub-agent definitions under `agents/`, where the plugin ships one.
+- sub-agent definitions under `agents/`, where the plugin ships one (the coverage auditor of `aiup-core` lies in the
+  `use-case-coverage` skill folder).
 
 CI keeps the two plugin manifest formats and their MCP definitions in sync, and verifies that every
 skill and document carries its copyright header and that each plugin ships `LICENSE` and `NOTICE`.

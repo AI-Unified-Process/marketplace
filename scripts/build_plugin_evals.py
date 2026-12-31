@@ -66,8 +66,9 @@ def skill_owner(skill: str) -> Path | None:
 
 
 def agent_owner(agent_file: str) -> Path | None:
-    hits = sorted(ROOT.glob(f"aiup-*/agents/{agent_file}"))
-    return hits[0].parent.parent if hits else None
+    # an agent lies in agents/ or, when hosts without sub-agents need it as a checklist, in a skill's references/
+    hits = sorted([*ROOT.glob(f"aiup-*/agents/{agent_file}"), *ROOT.glob(f"aiup-*/skills/*/references/{agent_file}")])
+    return ROOT / hits[0].relative_to(ROOT).parts[0] if hits else None
 
 
 def dependencies(plugin: Path, seen: set[Path] | None = None) -> set[Path]:

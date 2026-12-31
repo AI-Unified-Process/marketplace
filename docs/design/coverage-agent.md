@@ -9,8 +9,8 @@ Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
 The coverage audit is a **read-only** sub-agent that checks whether a `UC-XXX` or `TC-XXX` is completely implemented
 and completely tested. There are two kinds of it:
 
-- **`aiup-core/agents/uc-coverage-layered.md`** — the agent of every project that combines layer plugins, and the
-  one that is maintained. It has no marker table of its own: it reads the Markers table of
+- **`aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md`** — the agent of every project that combines
+  layer plugins, and the one that is maintained. It has no marker table of its own: it reads the Markers table of
   `docs/architecture/stack.md`, in which every layer skill keeps its rows, so the markers it searches for are
   always those of the layers the project actually has. Its front doors are `/use-case-coverage` (a use case) and
   `/test-case-coverage` (a journey), both in `aiup-core`.
@@ -82,3 +82,11 @@ stack file), or, for a combined plugin, in the skill and its agent copy together
 
 Sub-agents are Claude Code-specific and are not part of the Agent Plugins standard; every front door therefore also
 tells hosts without sub-agents to run the checklist from the agent file directly.
+
+**Why the layered agent lies in a skill folder.** `npx skills` copies skill folders only, so an agent file under
+`agents/` never reached the hosts that need it as a checklist, and the audit stopped there. The file now ships with
+`/use-case-coverage`, and the `agents` field of `aiup-core/.claude-plugin/plugin.json` registers it in Claude Code under
+the same name, `aiup-core:uc-coverage-layered`. That field replaces the default scan of `agents/`, so it names every
+agent of the plugin; `scripts/validate-plugin-manifests.sh` checks that. A short agent that loads the checklist by glob
+was rejected: a glob starts in the user's project and does not reach the plugin cache reliably. `/test-case-coverage`
+holds no copy: it already needs the sections and the script of `/use-case-coverage`, and says so when that skill is missing.

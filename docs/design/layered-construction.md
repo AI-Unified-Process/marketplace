@@ -121,7 +121,7 @@ layer plugins can. Rules that hold it together:
   `/vaadin-e2e-test` and `/shadleaf-e2e-test` each carry a copy. The two are identical and must stay so; the script does
   not check them yet.
 - **Markers come from the project.** Each layer skill ships `references/markers.md` and keeps its own rows in the
-  Markers table of `docs/architecture/stack.md` in sync; `agents/uc-coverage-layered.md` reads that table instead of a fixed
+  Markers table of `docs/architecture/stack.md` in sync; `uc-coverage-layered` reads that table instead of a fixed
   marker list, so core needs no knowledge of any stack's markers and no glob into another plugin.
 - **Names never collide with combined stacks.** Core's orchestrators are `use-case-<step>` and `test-case-<step>`
   names, next to `/use-case-spec` and `/test-case`, and layer skills are `<technology>-<layer>[-test]`, so old and

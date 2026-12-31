@@ -9,7 +9,7 @@
     },
     {
       "name": "Delegated to the auditor",
-      "description": "The agent hands the audit to the uc-coverage-layered sub-agent with only the id and mode (e.g. 'TC-001 both'), without a list of files or expected findings — or, when it cannot run a sub-agent, reads agents/uc-coverage-layered.md and follows its checklist itself",
+      "description": "The agent hands the audit to the uc-coverage-layered sub-agent with only the id and mode (e.g. 'TC-001 both'), without a list of files or expected findings — or, when it cannot run a sub-agent, reads uc-coverage-layered.md and follows its checklist itself",
       "max_score": 10
     },
     {

@@ -52,8 +52,7 @@ npx skills add AI-Unified-Process/marketplace/aiup-spring-boot
 Install `aiup-core` and the layer plugins of your project, or one combined stack plugin, one folder each; adding the
 repository root instead lists every skill of every plugin, where the combined stack plugins share names such as
 `implement`. `npx skills update` updates them. It copies skills only, so step 3 of the manual installation below
-still apply: translate the MCP servers, and keep `aiup-core/agents/uc-coverage-layered.md` at hand for the coverage
-audits.
+still applies: translate the MCP servers.
 
 ## Manual installation
 
@@ -61,9 +60,7 @@ Without an Agent Plugins loader:
 
 1. Clone this repository next to the target project or add it as a submodule.
 2. Copy or symlink the skill folders from `aiup-core/skills/` and from the `skills/` of one combined stack plugin or
-   of the layer plugins of your project into the location scanned by the coding agent. With layer plugins, keep
-   `aiup-core/agents/uc-coverage-layered.md` at hand: `/use-case-coverage` and `/test-case-coverage` run it as a
-   sub-agent, and a host without sub-agents runs its checklist directly.
+   of the layer plugins of your project into the location scanned by the coding agent.
 3. Translate the MCP servers from the plugins' `mcp.json` into the host's MCP configuration.
 4. Start the agent in the target project and ask it to generate requirements from `docs/vision.md`.
 
@@ -134,9 +131,10 @@ skills; otherwise run `npx skills add` in the Codespace — for example as the `
 `.devcontainer/devcontainer.json` — before opening Copilot Chat.
 
 The plugin-level `rules/` and `agents/` directories are not skills and are not copied: the skills that need
-`agents/uc-coverage.md` or `agents/uc-coverage-layered.md` locate it with a glob and say so if it is missing.
-`/spec-review` needs no file of `agents/`: without the `spec-reviewer` sub-agent it does the semantic review itself
-with the checklist in its own `references/` folder.
+`agents/uc-coverage.md` of a deprecated combined plugin locate it with a glob and say so if it is missing.
+The skills of `aiup-core` need no file of `agents/`: without the sub-agents, `/use-case-coverage` and `/spec-review` follow
+the checklist in their own `references/` folder. `/test-case-coverage` uses the one of `/use-case-coverage`, so install
+both.
 
 ## Gemini CLI
 
@@ -177,7 +175,7 @@ servers and `type: "local"` with a command array for local servers:
 - HTTP MCP is not supported by every client. A stdio-only client needs an HTTP-to-stdio bridge for remote servers.
 - Sub-agents are not part of the Agent Plugins standard. `/use-case-coverage` in `aiup-core` works either way: it
   delegates to the sub-agent where there is one, and otherwise falls back to following
-  [`uc-coverage-layered`](../../aiup-core/agents/uc-coverage-layered.md) as an instruction document. Where a host has
+  [`uc-coverage-layered`](../../aiup-core/skills/use-case-coverage/references/uc-coverage-layered.md) as an instruction document. Where a host has
   neither, point the assistant at that file directly — the checklist is host-independent. `/coverage-check` in
   the deprecated `aiup-blazor-dotnet`, `aiup-vaadin-jooq` and `aiup-angular-jpa` does the same with the plugin's `uc-coverage` agent.
   `/spec-review` delegates its semantic review to the `spec-reviewer` sub-agent where there is one, and otherwise

@@ -26,12 +26,15 @@ Audit the test case $ARGUMENTS against the journey test and the code that are su
 result.
 
 This skill is a front door to the read-only `uc-coverage-layered` sub-agent of `aiup-core`, the same agent
-`/use-case-coverage` uses. The audit checklist lives in `agents/uc-coverage-layered.md` at the plugin root (locate
-it with a glob for `**/agents/uc-coverage-layered.md`) and is **deliberately not repeated here**. How a report is
+`/use-case-coverage` uses. The audit checklist lives in the folder of that skill, as
+`references/uc-coverage-layered.md` (locate it with a glob for
+`**/*use-case-coverage/references/uc-coverage-layered.md`), and is **deliberately not repeated here**. How a report is
 presented, compared with an earlier run, and run on a host without sub-agents is owned by `/use-case-coverage`:
 locate it with a glob for `**/*use-case-coverage/SKILL.md` (the folder may carry a host prefix such as
 `tessl__use-case-coverage`) and apply its sections "Delegation", "Repeated Runs", "Hosts without sub-agents", and
-"HTML Report" as written. Your job is argument parsing, delegation, faithful presentation, and offering the next step.
+"HTML Report" as written. When the `use-case-coverage` skill is not installed, stop before the audit and say that this
+skill needs it (`npx skills add AI-Unified-Process/marketplace/aiup-core --skill use-case-coverage` installs it); never
+improvise the audit from memory. Your job is argument parsing, delegation, faithful presentation, and offering the next step.
 
 The report is the deliverable. **You do not fix what it finds.**
 
@@ -96,7 +99,7 @@ With no id: if the conversation has just been working on a specific `TC-*`, prop
 
 - Do not write or edit code, tests, or specifications — including the `**Status:**` line. The only file you write is
   the HTML page, and only with `html`.
-- Do not restate or paraphrase the agent's audit checklist in this file; `agents/uc-coverage-layered.md` owns it.
+- Do not restate or paraphrase the agent's audit checklist in this file; `uc-coverage-layered.md` owns it.
 - Do not soften, upgrade, or drop a verdict, and do not present a summary in place of the matrix.
 - Do not tell the agent what you expect it to find.
 - Do not claim that a build or a test suite was run.

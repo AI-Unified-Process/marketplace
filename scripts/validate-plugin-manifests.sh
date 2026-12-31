@@ -85,6 +85,18 @@ for dir in aiup-*/; do
     fi
   done < <(jq -r '(.dependencies // [])[]? | objects | [.name // "", .version // ""] | @tsv' "$claude" 2>/dev/null)
 
+  # The "agents" field replaces Claude Code's scan of agents/: a file it does not name is never loaded.
+  if jq -e 'has("agents")' "$claude" > /dev/null; then
+    listed=$(jq -r '.agents | if type == "array" then .[] else . end' "$claude")
+    while IFS= read -r agent; do
+      [ -f "$plugin/$agent" ] || error "$claude: agents names $agent, which is not a file"
+    done <<< "$listed"
+    for agent in "$plugin"/agents/*.md; do
+      [ -f "$agent" ] || continue
+      printf '%s\n' "$listed" | grep -qxF "./${agent#"$plugin"/}" || error "$claude: agents does not name ./${agent#"$plugin"/}"
+    done
+  fi
+
   # A "rules" directory declared in a manifest that does not exist ships no rules.
   for manifest in "$root" "$claude"; do
     rules=$(jq -r '.rules // empty | if type == "array" then .[] else . end' "$manifest")
